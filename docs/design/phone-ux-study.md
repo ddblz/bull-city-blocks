@@ -112,3 +112,22 @@ Order: 1, then 2, then 3 and 4 (they can go in either order; 4 matters most in p
 ## Not covered
 
 Tablets and desktop (other issues); a real-device check (this is emulation in Chromium, with the browser's own scroll behaviour; address-bar resizing on real phones makes the usable height somewhat smaller, so the numbers are optimistic); how humans, not a script, would play (the tap counts are a floor).
+
+## After #79
+
+Round two (#79) did recommendations 1 to 5 above in one change. Measured with the same script (`SEATS=6,10 TURNS=8`, mid-game; games are capped at 200 s, so some "mid" figures are earlier turns):
+
+| Phone | Seats | Screens, mid-game (was) | Screens, mid-game (now) | Pinned | Scrolls/turn (was) | Scrolls/turn (now) |
+|---|---|---|---|---|---|---|
+| 390×844 | 6 | 2.7 | 1.0 | 26% | 2.3 | 0 |
+| 390×844 | 10 | 2.8 | 1.2 | 26% | 1.9 | 0 |
+| 360×740 | 6 | 2.2 | 1.6 | 37% | 2.3 | 0 |
+| 360×740 | 10 | 1.5 | 1.8 | (see note) | 0.8 | 0 |
+| 844×390 | 6 | 9.5 | 1.7 | 38% | 7.3 | 0 |
+| 844×390 | 10 | 9.1 | 2.0 | 38% | 7.7 | 0 |
+| 740×360 | 6 | 6.3 | 2.4 | 41% | 2.2 | 0 |
+| 740×360 | 10 | 6.3 | 2.6 | 41% | 1.2 | 0 |
+
+Note: the 360×740 10-seat run ended its game early, so its pinned figure was not recorded. "Pinned" is measured by the script as the height of the header, the hand and the dock (the landscape rail is beside the table and not counted).
+
+Against the targets in the issue: **no scrolling to act is met everywhere** (0 scrolls per turn, down from up to 9.8), and portrait on 390×844 is at about one screen. Not met: pinned chrome is 26% on 390×844 (target 20%) and 37% on 360×740 (target 25%); landscape is 1.7–2.6 screens (target 1.3) because the districts and bank still sit below the opponents; 360×740 is 1.6–1.8 screens (target 1.5). Ideas for a third round: put your districts and bank beside the opponents in landscape, drop the hint line when nothing is selected, and fold the header's second row into the first.

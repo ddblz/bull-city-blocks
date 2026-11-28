@@ -2,7 +2,7 @@
 //   node apps/web/e2e/phone-study.mjs [http://localhost:5173] [screenshot-dir]
 // Plays games with 2, 6 and 10 seats in portrait and landscape phones and prints, for each, how many
 // screens tall the table is, where its parts sit, and the taps and scrolls a turn takes.
-// ORIENTATION=portrait|landscape, PHONE=<name, e.g. 740x360>, SEATS=2,6,10 and TURNS=<n> narrow or shorten the run.
+// GAME_MS caps a game's time; ORIENTATION=portrait|landscape, PHONE=<name, e.g. 740x360>, SEATS=2,6,10 and TURNS=<n> narrow or shorten the run.
 import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -20,6 +20,8 @@ const PHONES = [
 );
 const SEATS = (process.env.SEATS ?? "2,6,10").split(",").map(Number);
 const TURNS = Number(process.env.TURNS ?? 12);
+/** A game that has not reached TURNS by then is measured as it stands. */
+const GAME_MS = Number(process.env.GAME_MS ?? 240000);
 
 /** Where the parts of the table sit: the document's height in screens, and the screen each part starts on. */
 const PARTS = {
@@ -36,16 +38,24 @@ const measure = (page) =>
     const h = innerHeight;
     const out = { screens: +(document.documentElement.scrollHeight / h).toFixed(1), parts: {} };
     let pinned = 0;
+    const counted = new Set();
+    const pinnedAncestor = (el) => {
+      for (let e = el; e; e = e.parentElement)
+        if (["fixed", "sticky"].includes(getComputedStyle(e).position)) return e;
+      return null;
+    };
     for (const [name, sel] of Object.entries(parts)) {
       const el = [...document.querySelectorAll(sel)].find(
         (e) => e.offsetParent !== null || getComputedStyle(e).position === "fixed",
       );
       if (!el) continue;
-      const fixed =
-        ["fixed", "sticky"].includes(getComputedStyle(el).position) ||
-        getComputedStyle(el.parentElement).position === "fixed";
+      const fixed = pinnedAncestor(el);
       const top = el.getBoundingClientRect().top + scrollY;
-      if (fixed) pinned += el.getBoundingClientRect().height;
+      // the side rail on a phone on its side is beside the table, not on top of it
+      if (fixed && !counted.has(fixed) && fixed.getBoundingClientRect().width > innerWidth / 2) {
+        counted.add(fixed);
+        pinned += fixed.getBoundingClientRect().height;
+      }
       out.parts[name] = fixed ? "pinned" : `screen ${Math.floor(top / h) + 1}`;
     }
     out.pinnedPx = Math.round(pinned);
@@ -78,6 +88,11 @@ async function start(browser, phone, bots) {
 async function playTurn(page, count) {
   const tap = async (locator, options = {}) => {
     const box = await locator.boundingBox();
+    const pinned = await locator.evaluate((el) => {
+      for (let e = el; e; e = e.parentElement)
+        if (["fixed", "sticky"].includes(getComputedStyle(e).position)) return true;
+      return false;
+    });
     const view = await page.evaluate(() => {
       const top = document.querySelector(".table-bar")?.getBoundingClientRect().bottom ?? 0;
       const bottom = Math.min(
@@ -88,7 +103,7 @@ async function playTurn(page, count) {
       );
       return { top, bottom };
     });
-    if (box && (box.y < view.top || box.y + box.height > view.bottom)) count.scrolls++;
+    if (!pinned && box && (box.y < view.top || box.y + box.height > view.bottom)) count.scrolls++;
     count.taps++;
     await locator.click({ timeout: 4000, ...options });
   };
@@ -165,7 +180,8 @@ try {
       const seen = {};
       let first = null;
       let mid = null;
-      for (let i = 0; i < 4000 && count.turns < TURNS; i++) {
+      const began = Date.now();
+      for (let i = 0; i < 4000 && count.turns < TURNS && Date.now() - began < GAME_MS; i++) {
         if (await answerDialog(page, seen).catch(() => true)) continue;
         if (await mine()) {
           if (!first) first = await measure(page);
