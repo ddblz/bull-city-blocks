@@ -516,9 +516,11 @@
   .hand-fan li + li {
     margin-left: -3.7rem;
   }
+  /* a lifted card must not cover the sliver of the next one, which is what you tap */
   .hand-fan li:hover,
   .hand-fan li:focus-within,
   .hand-fan li.is-selected {
+    z-index: auto;
     transform: none;
   }
   .hand-fan .card-face {
