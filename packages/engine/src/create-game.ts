@@ -64,7 +64,7 @@ export function createGame(
     hand: hands[i] ?? [],
     bank: [],
     tableau: [],
-    prefs: { autoPass: rules.autoPassDefault },
+    prefs: { autoPass: rules.autoPassDefault, autoPay: false },
     delayed: false,
   }));
   const districts: Record<District["id"], District> = {};

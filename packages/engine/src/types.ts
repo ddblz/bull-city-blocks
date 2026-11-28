@@ -9,6 +9,8 @@ export type CardInstanceId = string;
 export interface PlayerPrefs {
   /** SPEC §3.6: starts at the ruleset's `autoPassDefault` (on in base). */
   autoPass: boolean;
+  /** SPEC §3.4: pay debts for me, with the cheapest cards. Starts off. */
+  autoPay: boolean;
 }
 
 /** One set of a district in a player's tableau (SPEC §3.5). */
@@ -66,7 +68,7 @@ export type Move =
   /** §3.6: accept the awaited action, or play an Appeal from your hand against it. */
   | { type: "respond"; player: PlayerId; appeal?: CardInstanceId }
   /** §3.6: change your auto-pass preference. Always legal, never a play, not listed by legalMoves. */
-  | { type: "setPref"; player: PlayerId; autoPass: boolean }
+  | { type: "setPref"; player: PlayerId; autoPass?: boolean; autoPay?: boolean }
   /** §3.4: any mix of bank and tableau cards toward the awaited debt. */
   | { type: "pay"; player: PlayerId; cards: CardInstanceId[] };
 
@@ -101,7 +103,7 @@ export type GameEvent =
       /** What the action does (or would have done), so logs can name what was taken. */
       effect: Effect;
     }
-  | { type: "prefSet"; player: PlayerId; autoPass: boolean }
+  | { type: "prefSet"; player: PlayerId; autoPass?: boolean; autoPay?: boolean }
   | { type: "gameOver"; result: PlayerId | "stall" };
 
 /** What a targeted action does to one target if it stands (§4.5–4.6). */

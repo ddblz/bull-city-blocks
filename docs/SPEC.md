@@ -53,6 +53,11 @@ When the draw pile is empty, shuffle the discard pile to form a new draw pile. I
 - You pay with any combination of bank cards and tableau cards (properties, Landmarks, Icons). **No change is given.**
 - If you can't cover a debt, you pay everything you have and the rest is forgiven.
 - **When there's no choice to make, payment happens automatically.** If the debt is at least as large as everything you own, the engine pays all of it for you. No information is revealed by this, because banks and tableaux are public.
+- **Autopay is a per-player preference, and you can change it at any time. It starts off.**
+  - **Off:** when you have a choice, you pick the cards to pay with.
+  - **On:** when you owe a debt you can cover, the engine pays it for you at once, choosing the cards by this rule, in this order: (1) **overpay as little as possible**; (2) among the choices that overpay equally, **use cash (your bank) before properties** and other tableau cards, which means the fewest tableau cards; (3) then the **fewest cards**; (4) then the lowest card ids, so the choice is always the same.
+  - A debt you can't cover is paid in full by the rule above for everyone, and the rest is forgiven.
+  - Nothing is revealed: banks and tableaux are public, and your hand is never used.
 - Cards in your hand can never be used to pay.
 - Properties you receive as payment go into your tableau. Cash and upgrade cards (Landmarks and Icons) go to your bank.
 

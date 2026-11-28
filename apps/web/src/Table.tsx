@@ -194,6 +194,16 @@ export function Table({ state, send }: Props) {
               />{" "}
               Auto-pass (accept actions automatically when you can't Appeal)
             </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={me.prefs?.autoPay ?? false}
+                onChange={(e) =>
+                  play({ type: "setPref", player: me.id, autoPay: e.target.checked })
+                }
+              />{" "}
+              Autopay (pay debts for me: least overpaid, cash before property)
+            </label>
           </section>
         </div>
       )}

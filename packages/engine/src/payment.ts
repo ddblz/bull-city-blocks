@@ -59,9 +59,57 @@ export function pay(s: GameState, cards: readonly CardInstanceId[], events: Game
 }
 
 /**
- * §3.4 auto-pay for the debt at the head of the queue: if the debtor owes at least everything
- * payable they own, the engine pays it all (or forgives it if they own nothing). Returns whether
- * the debt was settled.
+ * §3.4 autopay with the debtor's choice on: the cards that cover `amount` with the least overpay,
+ * then the fewest tableau cards (so cash goes first), then the fewest cards, then the earliest in
+ * id order. Null when everything they can pay doesn't cover it. Deterministic.
+ */
+export function cheapestPayment(
+  s: GameState,
+  p: PlayerState,
+  amount: number,
+): CardInstanceId[] | null {
+  const ok = new Set(payableCards(s, p));
+  const bank = p.bank.filter((c) => ok.has(c)).sort();
+  const tableau = p.tableau
+    .flatMap(setCards)
+    .filter((c) => ok.has(c))
+    .sort();
+  const cards = [...bank, ...tableau].filter((c) => (s.cards[c]?.value ?? 0) > 0);
+  interface Pick {
+    tableau: number;
+    count: number;
+    cards: CardInstanceId[];
+  }
+  const best: (Pick | undefined)[] = [{ tableau: 0, count: 0, cards: [] }];
+  for (const card of cards) {
+    const value = s.cards[card]?.value ?? 0;
+    const inTableau = bank.includes(card) ? 0 : 1;
+    for (let sum = best.length - 1 + value; sum >= value; sum--) {
+      const before = best[sum - value];
+      if (!before) continue;
+      const now = best[sum];
+      const tableauCards = before.tableau + inTableau;
+      if (
+        !now ||
+        tableauCards < now.tableau ||
+        (tableauCards === now.tableau && before.count + 1 < now.count)
+      )
+        best[sum] = {
+          tableau: tableauCards,
+          count: before.count + 1,
+          cards: [...before.cards, card],
+        };
+    }
+  }
+  for (let sum = amount; sum < best.length; sum++) if (best[sum]) return best[sum]?.cards ?? null;
+  return null;
+}
+
+/**
+ * §3.4 auto-pay for the debt at the head of the queue. If the debtor owes at least everything
+ * payable they own, the engine pays it all (or forgives it if they own nothing). With their
+ * autopay preference on it also pays when there is a choice, with `cheapestPayment`. Returns
+ * whether the debt was settled.
  */
 export function autoPayHead(s: GameState, events: GameEvent[]): boolean {
   const debt = s.pending[0];
@@ -71,8 +119,12 @@ export function autoPayHead(s: GameState, events: GameEvent[]): boolean {
     settle(s, debt.amount, events);
     return true;
   }
-  if (!s.rules.payments.autoPay || debt.amount < totalValue(s, payable)) return false;
+  const debtor = playerOf(s, debt.debtor);
+  const forced = s.rules.payments.autoPay && debt.amount >= totalValue(s, payable);
+  // with the preference on, a debt they can't cover is paid in full, as the forced payment would
+  const chosen = debtor.prefs.autoPay ? (cheapestPayment(s, debtor, debt.amount) ?? payable) : null;
+  if (!forced && !chosen) return false;
   events.push({ type: "autoResolved", player: debt.debtor, kind: "pay" });
-  pay(s, payable, events);
+  pay(s, forced ? payable : (chosen ?? payable), events);
   return true;
 }

@@ -128,9 +128,11 @@ export function applyMove(
 ): Result<{ state: GameState; events: GameEvent[] }> {
   const problem =
     move.type === "setPref"
-      ? state.players.some((x) => x.id === move.player)
-        ? null
-        : "unknown player"
+      ? !state.players.some((x) => x.id === move.player)
+        ? "unknown player"
+        : move.autoPass === undefined && move.autoPay === undefined
+          ? "nothing to set"
+          : null
       : move.type === "pay"
         ? checkPay(state, move.player, move.cards)
         : legalMoves(state, move.player).some((m) => moveKey(m) === moveKey(move))
@@ -185,8 +187,14 @@ export function applyMove(
       respond(s, move.appeal, events);
       break;
     case "setPref":
-      p.prefs.autoPass = move.autoPass;
-      events.push({ type: "prefSet", player: p.id, autoPass: move.autoPass });
+      if (move.autoPass !== undefined) p.prefs.autoPass = move.autoPass;
+      if (move.autoPay !== undefined) p.prefs.autoPay = move.autoPay;
+      events.push({
+        type: "prefSet",
+        player: p.id,
+        ...(move.autoPass !== undefined && { autoPass: move.autoPass }),
+        ...(move.autoPay !== undefined && { autoPay: move.autoPay }),
+      });
       break;
   }
   resolvePending(s, events);

@@ -136,6 +136,16 @@ const cases: [GameEvent, string, string][] = [
     "You turned auto-pass off",
     "Ana turned auto-pass off",
   ],
+  [
+    { type: "prefSet", player: "me", autoPay: true },
+    "You turned autopay on",
+    "Ana turned autopay on",
+  ],
+  [
+    { type: "prefSet", player: "me", autoPass: true, autoPay: false },
+    "You turned auto-pass on and autopay off",
+    "Ana turned auto-pass on and autopay off",
+  ],
   [{ type: "gameOver", result: "me" }, "You won the game!", "Ana won the game!"],
 ];
 
@@ -193,9 +203,7 @@ describe("describeEvent (#41)", () => {
     expect(say({ type: "debtSettled", debtor: "sam", creditor: "me", forgiven: 0 })).toBe(
       "Sam settled up with you",
     );
-    expect(say({ type: "autoResolved", player: "sam", kind: "pay" })).toMatch(
-      /^Auto-pay paid for Sam: /,
-    );
+    expect(say({ type: "autoResolved", player: "sam", kind: "pay" })).toBe("Auto-pay paid for Sam");
   });
 
   it("names a card it can no longer see from its card id", () => {
