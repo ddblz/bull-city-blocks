@@ -62,10 +62,10 @@ timeoutMove(state: GameState): Move   // the fixed default move for whoever is a
 ```
 
 - `GameState` holds `phase` (`play`, `respond`, `pay`, `discard` or `gameOver`; the draw happens automatically when a turn starts, including the first turn inside `createGame`), `currentPlayer`, `startingPlayer`, `result`, `playsRemaining`, a `pending` stack (debts and Appeal chains waiting for a response), `players[]` (hand, bank, tableau, **prefs**), `deck`, `discard`, `rng` (seeded PRNG state), `turn` and `round`.
-- `Move` is a discriminated union, for example `{type:"playProperty"}`, `{type:"bank"}`, `{type:"playAction"}`, `{type:"respond"}`, `{type:"pay"}`, `{type:"endTurn"}`, `{type:"discard"}`, `{type:"moveWild"}`, `{type:"setPref"}`. `setPref` is allowed at any time and is never counted as a play.
+- `Move` is a discriminated union, for example `{type:"playProperty"}`, `{type:"bank"}`, `{type:"playAction"}`, `{type:"respond"}`, `{type:"pay"}`, `{type:"endTurn"}`, `{type:"discard"}`, `{type:"moveWild"}`, `{type:"setPref"}`. `setPref` (it sets `autoPass`, `autoPay` or both) is allowed at any time and is never counted as a play.
 - **Auto-resolution happens inside `applyMove`.** After every move, the engine repeatedly resolves the next pending step while either of these holds:
   - The awaited player has auto-pass on and no Appeal in hand. The engine accepts for them.
-  - The awaited player owes at least everything they own. The engine pays it all.
+  - The awaited player owes at least everything they own, or has autopay on (SPEC §3.4, `cheapestPayment` in `payment.ts`). The engine pays for them.
 
   Because auto-resolution is part of `applyMove`, it is deterministic and replays identically. Each auto-resolved step emits an `autoResolved` event, so the UI can show what happened.
 - **The clock lives outside the engine.** The server starts a timer whenever `awaiting()` changes. If the timer expires, the server calls `applyMove(state, timeoutMove(state))`. The engine never reads time.
@@ -102,7 +102,7 @@ stateDiagram-v2
 | T4 | The target plays Appeal, or the attacker re-Appeals. If the awaited player has auto-pass on and no Appeal, the engine accepts for them and goes straight to T5 or T6 |
 | T5 | The action stands and requires payment |
 | T6 | The action was cancelled, or it resolved without payment |
-| T7 | All targets have paid. Payment is automatic when a target owes at least everything they own |
+| T7 | All targets have paid. Payment is automatic when a target owes at least everything they own, or has autopay on |
 | T8 | `endTurn` is played, or no plays remain |
 | T9 | Hand is at or under the limit, so the turn passes to the next player |
 | W | A player has 3 complete districts: they win, checked after every move |

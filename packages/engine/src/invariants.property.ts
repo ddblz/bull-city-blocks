@@ -35,7 +35,9 @@ function shouldHaveAutoResolved(s: GameState): boolean {
   if (s.phase === "pay" && step?.type === "debt") {
     const payable = payableCards(s, playerOf(s, step.debtor));
     return (
-      payable.length === 0 || (s.rules.payments.autoPay && step.amount >= totalValue(s, payable))
+      payable.length === 0 ||
+      playerOf(s, step.debtor).prefs.autoPay ||
+      (s.rules.payments.autoPay && step.amount >= totalValue(s, payable))
     );
   }
   return false;
@@ -76,10 +78,18 @@ function play(n: number, seed: number, choices: Iterable<number>): GameState {
     expect(applyMove(s, timeout).ok, JSON.stringify(timeout)).toBe(true);
     if (step % 15 === 0) expect(timeoutMove(JSON.parse(JSON.stringify(s)))).toEqual(timeout);
     const moves = legalMoves(s, awaitedPlayer(s) as string);
+    // Now and then someone switches autopay (any player, any time: §3.4), so invariant 7 covers it.
+    const pref: Move = {
+      type: "setPref",
+      player: ids[(choice >>> 3) % n] as string,
+      autoPay: choice % 2 === 0,
+    };
     const move =
-      choice % (moves.length + 1) === moves.length
-        ? timeout
-        : (moves[choice % (moves.length + 1)] as Move);
+      choice % 11 === 0
+        ? pref
+        : choice % (moves.length + 1) === moves.length
+          ? timeout
+          : (moves[choice % (moves.length + 1)] as Move);
     // 2 & 4. A legal move applies without error, and never writes to its (frozen) input.
     const result = applyMove(s, move);
     if (!result.ok) throw new Error(result.error);

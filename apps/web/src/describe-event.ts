@@ -77,7 +77,7 @@ export function describeEvent(event: GameEvent, ctx: Context): string {
           : `${who(event.debtor)} settled up with ${who(event.creditor)}`;
       case "autoResolved":
         return event.kind === "pay"
-          ? `auto-pay paid for ${who(event.player)}: the debt was at least everything on the table`
+          ? `auto-pay paid for ${who(event.player)}`
           : `auto-pass answered for ${who(event.player)} (no Appeal in hand)`;
       case "responded":
         return event.appeal
@@ -86,7 +86,10 @@ export function describeEvent(event: GameEvent, ctx: Context): string {
       case "actionResolved":
         return resolved(event);
       case "prefSet":
-        return `${who(event.player)} turned auto-pass ${event.autoPass ? "on" : "off"}`;
+        return `${who(event.player)} turned ${[
+          ...(event.autoPass === undefined ? [] : [`auto-pass ${event.autoPass ? "on" : "off"}`]),
+          ...(event.autoPay === undefined ? [] : [`autopay ${event.autoPay ? "on" : "off"}`]),
+        ].join(" and ")}`;
       case "gameOver":
         return event.result === "stall"
           ? "the game stalled at the round limit; nobody won"
