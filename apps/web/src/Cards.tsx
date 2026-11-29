@@ -9,6 +9,7 @@ export function Face(props: {
   compact?: boolean;
   selected?: boolean;
   complete?: boolean;
+  tab?: boolean;
 }) {
   const card = props.view.cards[props.id];
   if (!card) return <span className="card">{instanceLabel(props.id, props.view)}</span>;
@@ -19,6 +20,7 @@ export function Face(props: {
       compact={props.compact ?? false}
       selected={props.selected ?? false}
       complete={props.complete ?? false}
+      tab={props.tab ?? false}
     />
   );
 }

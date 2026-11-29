@@ -12,6 +12,8 @@ interface Props {
   selected?: boolean;
   /** In a complete set. */
   complete?: boolean;
+  /** A tab for a phone's pinned hand (#83): the band, icon, name and value in a small, whole card. */
+  tab?: boolean;
 }
 
 /** A card's face (#57): a 5:7 card with its district band, value badge, name, rent ladder or effect. */
@@ -21,15 +23,17 @@ export function CardFace({
   compact = false,
   selected = false,
   complete = false,
+  tab = false,
 }: Props) {
   const m = faceModel(card, view);
+  const small = compact || tab;
   const bandStyle =
     m.band.length > 1
       ? undefined
       : m.band[0] && { background: m.band[0].background, color: m.band[0].color };
   return (
     <div
-      className={`card-face card-face--${m.kind}${compact ? " card-face--compact" : ""}${selected ? " is-selected" : ""}${complete ? " is-complete" : ""}`}
+      className={`card-face card-face--${m.kind}${small ? " card-face--compact" : ""}${tab ? " card-face--tab" : ""}${selected ? " is-selected" : ""}${complete ? " is-complete" : ""}`}
       role="img"
       aria-label={m.description}
     >
@@ -63,7 +67,7 @@ export function CardFace({
           <path d={ICON_PATHS[m.icon]} />
         </svg>
         <span className="card-face__name">{m.kind === "cash" ? m.value : m.name}</span>
-        {!compact &&
+        {!small &&
           m.lines.map((line) => (
             <span key={line} className="card-face__line">
               {line}

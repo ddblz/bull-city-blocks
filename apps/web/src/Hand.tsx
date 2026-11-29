@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Face, MoveButton } from "./Cards";
-import { instanceLabel } from "./card";
+import { faceModel } from "./card-face";
+import { usePhone } from "./layout-mode";
 import type { MoveGroups } from "./move-groups";
 import { handColumns } from "./table-summary";
 import type { Move, View } from "./types";
@@ -21,6 +22,9 @@ export function Hand(props: {
   endTurn?: ReactNode;
 }) {
   const { groups, selected } = props;
+  const phone = usePhone();
+  const card = selected ? props.view.cards[selected] : undefined;
+  const detail = card && faceModel(card, props.view);
   const moves = selected ? groups.hand[selected] : undefined;
   const discard = selected ? groups.discard[selected] : undefined;
   const flow = selected ? props.flowButton(selected) : null;
@@ -36,15 +40,36 @@ export function Hand(props: {
               aria-pressed={selected === id}
               onClick={() => props.onSelect(id)}
             >
-              <Face id={id} view={props.view} selected={selected === id || props.open === id} />
+              <Face
+                id={id}
+                view={props.view}
+                selected={selected === id || props.open === id}
+                tab={phone}
+              />
             </button>
           </li>
         ))}
       </ul>
       <section className="hand-actions" aria-label="Moves for the selected card">
         {selected === null && <p className="status">Select a card to play, bank or discard it.</p>}
-        {selected !== null && (
-          <strong className="picked">{instanceLabel(selected, props.view)}</strong>
+        {detail && (
+          <p className="card-detail">
+            <strong>{detail.name}</strong>
+            <span>
+              {[
+                ...new Set([
+                  detail.tag,
+                  ...(detail.band.length ? detail.band.map((b) => b.text) : [detail.bandText]),
+                  detail.value,
+                ]),
+              ]
+                .filter((x) => x !== detail.name)
+                .join(" · ")}
+            </span>
+            {detail.lines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </p>
         )}
         {moves?.play && <MoveButton move={moves.play} label="Play" onPlay={props.onPlay} />}
         {flow}

@@ -213,6 +213,11 @@ async function phoneChecks(page, bots) {
     (await page.locator(".card-select[aria-pressed=true]").count()) === 1,
     `${n}: a tap selects`,
   );
+  const shown = await page.locator(".card-detail").evaluate((el) => ({
+    text: (el.textContent ?? "").trim(),
+    cut: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1,
+  }));
+  check(shown.text.length > 0 && !shown.cut, `${n}: a selected card shows its full text`);
   const bar = await page.locator(".hand-actions").boundingBox();
   check(
     bar && bar.y + bar.height <= (landscape ? 390 : 900) && bar.height >= 44,
