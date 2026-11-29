@@ -203,7 +203,6 @@ export function HowToPlay() {
           <li>
             Tap <strong>End turn</strong> when you are done, or when you have used your plays.
           </li>
-          <li>Watch the log: it tells you what the others did while you waited.</li>
         </ol>,
         <p key="b">
           <a className="button-link" href="#/">

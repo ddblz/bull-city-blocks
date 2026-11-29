@@ -42,10 +42,8 @@ export function howToPlay(rules: RuleSet, content: Content) {
   };
 }
 
-export type Guide = ReturnType<typeof howToPlay>;
-
 /** The guide for the baseline rules, from the files in the repository (no server needed). */
-export function baseGuide(): Guide {
+export function baseGuide() {
   const rules = loadRuleset("base", [base]);
   const content = parseContent(durham);
   if (!rules.ok || !content.ok) throw new Error("the base rules or the content didn't load");

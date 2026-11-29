@@ -47,7 +47,6 @@ export function Landing() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Paste it here"
-              autoComplete="off"
             />
           </label>
           <button type="submit">Join a room</button>
