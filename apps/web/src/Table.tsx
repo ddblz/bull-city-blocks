@@ -258,6 +258,11 @@ function Log(props: { entries: HistoryEntry[]; ctx: Context; onRecap?: (() => vo
   return (
     <section className="log">
       <h2>Log</h2>
+      <p>
+        <a className="help-link" href="#/how-to-play" target="_blank" rel="noreferrer">
+          How to play
+        </a>
+      </p>
       {props.onRecap && (
         <button type="button" onClick={props.onRecap}>
           Show what happened since your last move

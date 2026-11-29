@@ -1,0 +1,104 @@
+/* The landing page and the instructions (#77) */
+.landing h1 {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+.landing .pitch {
+  max-width: 40rem;
+  font-size: 1.1rem;
+}
+.landing .start {
+  display: grid;
+  gap: var(--space-md);
+  margin: var(--space-md) 0;
+  padding: var(--space-md);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-1);
+}
+.landing .start .primary {
+  width: 100%;
+  margin: 0;
+  font-size: 1.2rem;
+}
+.landing .start form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.landing .start label {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.landing .start input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.button-link,
+.help-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--primary);
+  font-weight: 700;
+}
+.button-link {
+  padding: 0 var(--space-md);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+.how-to-play {
+  max-width: 44rem;
+}
+.how-to-play section {
+  margin: var(--space-lg, 1.5rem) 0;
+}
+.how-to-play h2 {
+  margin-bottom: var(--space-xs);
+  scroll-margin-top: var(--space-md);
+}
+.how-to-play .toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+button.link {
+  min-height: var(--tap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  text-decoration: underline;
+}
+.how-to-play .actions {
+  padding-left: 1.2rem;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.how-to-play table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.how-to-play th,
+.how-to-play td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.how-to-play .dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
