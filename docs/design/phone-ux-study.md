@@ -131,3 +131,26 @@ Round two (#79) did recommendations 1 to 5 above in one change. Measured with th
 Note: the 360×740 10-seat run ended its game early, so its pinned figure was not recorded. "Pinned" is measured by the script as the height of the header, the hand and the dock (the landscape rail is beside the table and not counted).
 
 Against the targets in the issue: **no scrolling to act is met everywhere** (0 scrolls per turn, down from up to 9.8), and portrait on 390×844 is at about one screen. Not met: pinned chrome is 26% on 390×844 (target 20%) and 37% on 360×740 (target 25%); landscape is 1.7–2.6 screens (target 1.3) because the districts and bank still sit below the opponents; 360×740 is 1.6–1.8 screens (target 1.5). Ideas for a third round: put your districts and bank beside the opponents in landscape, drop the hint line when nothing is selected, and fold the header's second row into the first.
+
+## After round three (#83)
+
+Round three put your districts and bank beside the opponents in landscape, folded the status into the header, showed the moves bar only while a card is selected, trimmed the pinned parts, and made the pinned hand readable (small whole tabs; the selected card's full text in the moves bar; slightly smaller type on a phone on its side). Measured with `phone-study.mjs` (`SEATS=6,10 TURNS=8`, games capped at 200 s, so a "mid-game" figure is the last turn reached). "Pinned" is the share of the screen taken by the header, the hand and the dock, with the moves bar counted only in the "selected" column when a card happened to be selected at that moment. "4 sets + bank" and "5 opponents" are the height of that block, as a share of the screen, projected from the stacks and minis on screen.
+
+| Phone | Seats | Screens, mid-game | Pinned, idle | Pinned, card selected | 4 sets + bank | 5 opponents | Scrolls/turn |
+|---|---|---|---|---|---|---|---|
+| 390×844 | 6 | 1.0 | 21% | 21% | 0.36 | 0.30 | 0 |
+| 390×844 | 10 | 1.1 | 21% | 21% | 0.36 | 0.31 | 0 |
+| 360×740 | 6 | 1.2 | 24% | 24% | 0.42 | 0.37 | 0 |
+| 360×740 | 10 | 1.5 | 24% | 24% | 0.41 | 0.48 | 0 |
+| 844×390 | 6 | 1.6 | 25% | 34% | 1.0 | 0.49 | 0 |
+| 844×390 | 10 | 1.4 | 25% | 25% | 0.77 | 0.65 | 0 |
+| 740×360 | 6 | 1.5 | 27% | 39% | 0.85 | 0.73 | 0 |
+| 740×360 | 10 | 1.6 | 27% | 27% | 1.0 | 0.61 | 0 |
+
+Against the targets in #83:
+
+- **Met:** zero scrolls per turn everywhere; portrait table height at most 1.5 screens (1.0 to 1.5); pinned chrome when idle at most 25% on 360×740 (24%) and at most 30% in landscape (25–27%); four sets plus the bank within 0.6 screen (0.36) and five opponents within 0.4 screen (0.30–0.31) on 390×844; a selected card shows its full text, in both orientations.
+- **Not met:** landscape table height is 1.4–1.6 screens (target 1.3). Pinned chrome on 390×844 is 21% idle (target 20%, a point over).
+- **Worth knowing:** with a card selected, the moves bar adds about 9–12 points of pinned chrome in landscape (34–39%). The five-opponent block is 0.48 screen on 360×740 (the 0.4 target was for 390×844), and 0.5–0.7 in landscape, where it shares the screen with your side of the table.
+
+Ideas for a fourth round, if landscape height matters more: the opponents' mini tableaux could show one line per opponent in landscape (name, cards, cash, sets as chips), or the districts and bank could sit above the hand instead of beside the opponents.

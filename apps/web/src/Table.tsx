@@ -115,7 +115,7 @@ export function Table({ state, send }: Props) {
         .filter((x) => x.affected).length
     : 0;
   return (
-    <section className="table" data-tab={tab}>
+    <section className="table" data-tab={tab} data-selected={selected !== null}>
       <TableBar
         game={game}
         status={waitingText(game, view, state.seat, nameOf, seatName)}
@@ -192,7 +192,8 @@ export function Table({ state, send }: Props) {
                   play({ type: "setPref", player: me.id, autoPass: e.target.checked })
                 }
               />{" "}
-              Auto-pass (accept actions automatically when you can't Appeal)
+              Auto-pass
+              <span className="wide"> (accept actions automatically when you can't Appeal)</span>
             </label>
             <label>
               <input
@@ -202,7 +203,11 @@ export function Table({ state, send }: Props) {
                   play({ type: "setPref", player: me.id, autoPay: e.target.checked })
                 }
               />{" "}
-              Autopay (pay debts for me: least overpaid, cash before property)
+              Autopay
+              <span className="wide">
+                {" "}
+                (pay debts for me: least overpaid, cash before property)
+              </span>
             </label>
           </section>
         </div>

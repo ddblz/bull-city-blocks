@@ -284,7 +284,7 @@
 @media (max-width: 639px), (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
   :root {
     --nav-h: 3rem;
-    --hand-h: 4rem;
+    --hand-h: 4.8rem;
     --safe-b: env(safe-area-inset-bottom, 0px);
   }
   .page:has(.table) {
@@ -301,8 +301,11 @@
     display: block;
   }
   .table {
-    /* room for the hand, its moves and the dock */
-    padding-bottom: calc(var(--nav-h) + var(--hand-h) + 4rem + var(--safe-b));
+    /* room for the pinned hand and the dock, and for the moves bar once a card is selected */
+    padding-bottom: calc(var(--nav-h) + var(--hand-h) + 0.75rem + var(--safe-b));
+  }
+  .table[data-selected="true"] {
+    padding-bottom: calc(var(--nav-h) + var(--hand-h) + 3.75rem + var(--safe-b));
   }
   .wide {
     display: none;
@@ -311,22 +314,26 @@
     display: inline;
   }
   .table-bar {
-    gap: 0.25rem;
-    padding: 0.3rem 0;
+    gap: 0.15rem 0.25rem;
+    padding: 0.2rem 0;
   }
   .table-bar .chip {
-    padding: 0.05rem 0.5rem;
-    font-size: 0.72rem;
+    padding: 0 0.45rem;
+    font-size: 0.7rem;
+    line-height: 1.5;
   }
   .table-bar .clock svg {
-    width: 1.8rem;
-    height: 1.8rem;
+    width: 1.5rem;
+    height: 1.5rem;
   }
   .table-bar > button {
     display: none;
   }
+  /* the status shares the header's row when it fits, and wraps under it when it doesn't */
   .status-line {
-    font-size: 0.8rem;
+    flex: 1 1 9rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
   }
   .recap-banner {
     display: block;
@@ -504,57 +511,93 @@
   }
   .hand-fan {
     display: flex;
+    gap: 0.25rem;
     height: var(--hand-h);
-    padding: 0.35rem var(--space-md) 0;
-    overflow: hidden clip;
+    padding: 0.3rem var(--space-md) 0;
+    overflow: hidden;
     overflow-x: auto;
   }
   .hand-fan li {
     flex: none;
-    width: 7.25rem;
+    width: auto;
   }
-  .hand-fan li + li {
-    margin-left: -3.7rem;
-  }
-  /* a lifted card must not cover the sliver of the next one, which is what you tap */
+  /* a lifted card must not cover its neighbour */
   .hand-fan li:hover,
   .hand-fan li:focus-within,
   .hand-fan li.is-selected {
     z-index: auto;
     transform: none;
   }
-  .hand-fan .card-face {
-    width: 7.25rem;
-  }
   .hand-fan li.is-selected .card-face {
     box-shadow: 0 0 0 3px var(--primary);
   }
+  /* the moves bar only exists while a card is selected: End turn is in the dock */
   .hand-actions {
+    display: none;
     position: static;
     min-height: 2.6rem;
     padding: 0 var(--space-md);
     border-top: 0;
   }
-  .hand-actions .picked {
-    flex: 1 1 100%;
-    font-size: 0.8rem;
+  .table[data-selected="true"] .hand-actions {
+    display: flex;
   }
+  /* the selected card in full, in plain text, beside its moves (#83) */
+  .card-detail {
+    flex: 1 1 12rem;
+    min-width: 0;
+    margin: 0.2rem 0;
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
+  .card-detail > * {
+    display: block;
+  }
+  .card-detail > span {
+    color: var(--on-surface-muted);
+  }
+  /* Auto-pass and Autopay side by side */
   .controls {
-    margin: var(--space-sm) 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-md);
+    margin: var(--space-xs) 0;
   }
 }
 
 /* On its side: the dock becomes a rail down the right edge, so the screen's short height is kept */
 @media (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
   :root {
+    /* a little smaller type, so more fits on a screen this short */
+    font-size: 87.5%;
     --rail: 5rem;
-    --hand-h: 4.2rem;
   }
   .page:has(.table) {
     padding-right: calc(var(--rail) + var(--space-sm));
   }
   .table {
-    padding-bottom: calc(var(--hand-h) + 3.5rem);
+    padding-bottom: calc(var(--hand-h) + 0.75rem);
+  }
+  .table[data-selected="true"] {
+    padding-bottom: calc(var(--hand-h) + 3.75rem);
+  }
+  /* your districts and bank beside the opponents, as two sides of a table */
+  .table {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: var(--space-md);
+    align-items: start;
+  }
+  .table > * {
+    grid-column: 1 / -1;
+  }
+  .table > .strip,
+  .table > .peek {
+    grid-column: 1;
+  }
+  .table > .mine {
+    grid-column: 2;
+    grid-row: 3 / span 2;
   }
   .table-nav {
     top: 0;
@@ -573,12 +616,13 @@
     right: var(--rail);
     bottom: 0;
   }
-  .strip,
-  .stacks {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .table > .strip {
+    grid-row: 3;
+  }
+  .table > .peek {
+    grid-row: 4;
   }
   .status-line {
-    flex: 1 1 auto;
     min-width: 0;
   }
 }
