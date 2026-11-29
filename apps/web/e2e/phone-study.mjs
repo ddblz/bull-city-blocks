@@ -58,8 +58,34 @@ const measure = (page) =>
       }
       out.parts[name] = fixed ? "pinned" : `screen ${Math.floor(top / h) + 1}`;
     }
+    // the moves bar only shows while a card is selected, so "idle" is the pinned height less the bar
+    const bar = document.querySelector(".hand-actions");
+    const barPx = bar && bar.offsetParent !== null ? bar.getBoundingClientRect().height : 0;
     out.pinnedPx = Math.round(pinned);
-    out.freePct = Math.round(100 * (1 - pinned / h));
+    out.pinnedIdlePct = Math.round((100 * (pinned - barPx)) / h);
+    out.pinnedPct = Math.round((100 * pinned) / h);
+    // how tall four sets and the bank, and five opponents, would be: the block as it is now, plus
+    // the rows still missing at the block's own row height
+    const cols = (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length;
+    const rowsFor = (el, n) => Math.ceil(n / cols(el));
+    const hold = document.querySelector(".holdings");
+    const sets = document.querySelector(".stacks");
+    const strip = document.querySelector(".strip");
+    if (hold && sets?.children.length) {
+      const row = sets.getBoundingClientRect().height / rowsFor(sets, sets.children.length);
+      const extra = Math.max(0, rowsFor(sets, 4) - rowsFor(sets, sets.children.length));
+      out.districtsBankScreens = +((hold.getBoundingClientRect().height + extra * row) / h).toFixed(
+        2,
+      );
+    }
+    if (strip?.children.length) {
+      const row = strip.getBoundingClientRect().height / rowsFor(strip, strip.children.length);
+      const extra = rowsFor(strip, 5) - rowsFor(strip, strip.children.length);
+      out.fiveOpponentsScreens = +(
+        (strip.getBoundingClientRect().height + extra * row) /
+        h
+      ).toFixed(2);
+    }
     return out;
   }, PARTS);
 
@@ -191,8 +217,11 @@ try {
         } else await page.waitForTimeout(150);
       }
       mid ??= await measure(page);
-      if (shots && [6, 10].includes(seats))
+      if (shots && [6, 10].includes(seats)) {
         await page.screenshot({ path: `${shots}/${phone.name}-${seats}p-mid.png`, fullPage: true });
+        // what is on screen without scrolling
+        await page.screenshot({ path: `${shots}/${phone.name}-${seats}p-view.png` });
+      }
       rows.push({
         phone: phone.name,
         seats,
@@ -211,9 +240,9 @@ try {
   await browser.close();
 }
 console.log(
-  "\n| phone | seats | screens (turn 1) | screens (mid) | pinned chrome | taps/turn | scrolls/turn |\n|---|---|---|---|---|---|---|",
+  "\n| phone | seats | screens (mid) | pinned, idle | pinned, card selected | 4 sets + bank | 5 opponents | scrolls/turn |\n|---|---|---|---|---|---|---|---|",
 );
 for (const r of rows)
   console.log(
-    `| ${r.phone} | ${r.seats} | ${r.first?.screens} | ${r.mid?.screens} | ${r.mid?.pinnedPx}px (${100 - r.mid?.freePct}%) | ${r.perTurn.taps} | ${r.perTurn.scrolls} |`,
+    `| ${r.phone} | ${r.seats} | ${r.mid?.screens} | ${r.mid?.pinnedIdlePct}% | ${r.mid?.pinnedPct}% | ${r.mid?.districtsBankScreens ?? "n/a"} | ${r.mid?.fiveOpponentsScreens ?? "n/a"} | ${r.perTurn.scrolls} |`,
   );
