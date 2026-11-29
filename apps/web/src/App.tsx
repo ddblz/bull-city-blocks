@@ -1,38 +1,21 @@
 import { useEffect, useState } from "react";
-import { createRoom } from "./connection";
+import { HowToPlay } from "./HowToPlay";
+import { Landing } from "./Landing";
 import { RoomPage } from "./RoomPage";
+import { parseRoute } from "./route";
 
-/** Hash routes: `#/` is the home page, `#/room/<id>` a room. A room link is all players need. */
-const roomFromHash = () => /^#\/room\/([\w-]+)$/.exec(location.hash)?.[1] ?? null;
-
+/** Hash routes (route.ts): a room link is all players need. */
 export function App() {
-  const [room, setRoom] = useState(roomFromHash);
-  const [error, setError] = useState<string | null>(null);
+  const [route, setRoute] = useState(() => parseRoute(location.hash));
   useEffect(() => {
-    const onHash = () => setRoom(roomFromHash());
+    const onHash = () => {
+      setRoute(parseRoute(location.hash));
+      scrollTo(0, 0);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  if (room) return <RoomPage room={room} />;
-  return (
-    <main className="page">
-      <h1>Bull City Blocks</h1>
-      <p>Collect Durham's districts, charge rent, and finish three complete districts to win.</p>
-      <button
-        type="button"
-        onClick={() =>
-          createRoom().then(
-            (id) => {
-              location.hash = `#/room/${id}`;
-            },
-            (e: Error) => setError(e.message),
-          )
-        }
-      >
-        Create a room
-      </button>
-      {error && <p className="error">{error}</p>}
-    </main>
-  );
+  if (route.page === "room") return <RoomPage room={route.id} />;
+  return route.page === "how-to-play" ? <HowToPlay /> : <Landing />;
 }

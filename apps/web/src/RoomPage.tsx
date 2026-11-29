@@ -67,6 +67,9 @@ function Lobby({ room, name }: { room: string; name: string }) {
     <main className="page">
       <header className="room-head">
         <h1>Room {room}</h1>
+        <a className="help-link" href="#/how-to-play" target="_blank" rel="noreferrer">
+          How to play
+        </a>
         {!started && (
           <p className="share">
             <code>{link}</code>
