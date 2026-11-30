@@ -181,8 +181,9 @@ describe("rent line (§3.5)", () => {
 
 describe("hand layout and selection", () => {
   it("overlaps every card but the last, which stays whole", () => {
-    expect(handColumns(1)).toBe("10.5rem");
-    expect(handColumns(2)).toBe("repeat(1, minmax(2.75rem, 10.5rem)) 10.5rem");
-    expect(handColumns(8)).toBe("repeat(7, minmax(2.75rem, 10.5rem)) 10.5rem");
+    const w = "var(--hand-card, 10.5rem)"; // the width is a CSS variable, smaller on a wide table
+    expect(handColumns(1)).toBe(w);
+    expect(handColumns(2)).toBe(`repeat(1, minmax(2.75rem, ${w})) ${w}`);
+    expect(handColumns(8)).toBe(`repeat(7, minmax(2.75rem, ${w})) ${w}`);
   });
 });

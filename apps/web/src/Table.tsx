@@ -184,7 +184,7 @@ export function Table({ state, send }: Props) {
             endTurn={phone ? undefined : endTurn}
           />
           <section className="controls">
-            <label>
+            <label title="Accept actions automatically when you can't Appeal">
               <input
                 type="checkbox"
                 checked={me.prefs?.autoPass ?? false}
@@ -195,7 +195,7 @@ export function Table({ state, send }: Props) {
               Auto-pass
               <span className="wide"> (accept actions automatically when you can't Appeal)</span>
             </label>
-            <label>
+            <label title="Pay debts for me: least overpaid, cash before property">
               <input
                 type="checkbox"
                 checked={me.prefs?.autoPay ?? false}
