@@ -34,6 +34,7 @@ describe("turn loop", () => {
       { type: "bank", player: p, card: cash },
       { type: "bank", player: p, card: action },
       { type: "bank", player: p, card: rent },
+      { type: "bank", player: p, card: landmark }, // upgrades can be banked too (§3.2)
       { type: "playAction", player: p, card: action }, // Walk-Off Win (§4.5, since #7)
       // A Bull City Wild can join any district (§4.2, since #9); the Landmark has no complete set.
       ...Object.keys(s.districts).map((district) => ({

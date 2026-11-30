@@ -147,4 +147,35 @@ describe("upgrades (§4.3)", () => {
     ]);
     expect(rentFor(state, me.id, "duke")).toBe(15);
   });
+
+  it("§3.2 a Landmark or Icon can be banked at its value, with or without a district to play it on", () => {
+    const { s, me } = arena(3, [LANDMARK, ICON]); // no complete district: nothing to play them on
+    expect(upgrades(s, me.id)).toEqual([]);
+    for (const card of [LANDMARK, ICON]) {
+      const move: Move = { type: "bank", player: me.id, card };
+      expect(legalMoves(s, me.id)).toContainEqual(move);
+    }
+    let t = apply(s, { type: "bank", player: me.id, card: LANDMARK }).state;
+    t = apply(t, { type: "bank", player: me.id, card: ICON }).state;
+    expect(t.players.find((p) => p.id === me.id)?.bank).toEqual([LANDMARK, ICON]);
+    expect(t.players.find((p) => p.id === me.id)?.hand).toEqual([]);
+    expect(t.playsRemaining).toBe(1);
+  });
+
+  it("§3.2 a banked Landmark and Icon pay a debt at their card values", () => {
+    const { s, me, them } = arena(3, ["rent-downtown-duke:1:1"]);
+    giveSet(s, me, "duke", DUKE);
+    s.deck.splice(s.deck.indexOf(LANDMARK), 1);
+    s.deck.splice(s.deck.indexOf(ICON), 1);
+    them.bank.push(LANDMARK, ICON); // $3 + $4 banked, owing $8: they can't cover it, so it's automatic
+    const { state } = apply(s, {
+      type: "playRent",
+      player: me.id,
+      card: "rent-downtown-duke:1:1",
+      district: "duke",
+    });
+    const paid = state.players.find((p) => p.id === me.id)?.bank;
+    expect(paid).toEqual(expect.arrayContaining([LANDMARK, ICON]));
+    expect(state.players.find((p) => p.id === them.id)?.bank).toEqual([]);
+  });
 });
