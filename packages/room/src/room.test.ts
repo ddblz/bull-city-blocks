@@ -218,3 +218,126 @@ describe("Room snapshots (#40)", () => {
     for (const cut of [1, 7, 20]) expect(play(cut)).toEqual(straight);
   });
 });
+
+describe("Room steal cards, end to end (#86)", () => {
+  type Saved = ReturnType<Room["snapshot"]>;
+  type Game = NonNullable<Saved["game"]>;
+
+  /** Three humans; the current player ("me") and the next ("them") get a clean table, then `stage` runs. */
+  function staged(
+    stage: (g: Game, me: Game["players"][number], them: Game["players"][number]) => void,
+  ) {
+    const room = newRoom();
+    for (const name of ["Ana", "Ben", "Cy"]) join(room, name);
+    room.handle(0, { type: "start" });
+    const saved = JSON.parse(JSON.stringify(room.snapshot())) as Saved;
+    const g = saved.game as Game;
+    for (const p of g.players) {
+      g.deck.push(...p.hand, ...p.bank, ...p.tableau.flatMap((t) => t.cards));
+      p.hand = [];
+      p.bank = [];
+      p.tableau = [];
+      p.delayed = false;
+    }
+    const at = g.players.findIndex((p) => p.id === g.currentPlayer);
+    const me = g.players[at] as Game["players"][number];
+    const them = g.players[(at + 1) % g.players.length] as Game["players"][number];
+    stage(g, me, them);
+    let n = 3;
+    return {
+      room: Room.restore({ ...options, makeId: () => `id-${++n}` }, saved),
+      seat: at,
+      game: g,
+    };
+  }
+  /** Moves cards (from anywhere) into `to`. */
+  function put(g: Game, cards: string[], to: string[]) {
+    const lists = [
+      g.deck,
+      ...g.players.flatMap((p) => [p.hand, p.bank, ...p.tableau.map((t) => t.cards)]),
+    ];
+    for (const c of cards) for (const l of lists) if (l.includes(c)) l.splice(l.indexOf(c), 1);
+    to.push(...cards);
+  }
+  it("§4.5 a Buyout played through the room moves the property and queues the attacker's payment", () => {
+    const { room, seat } = staged((g, me, them) => {
+      put(g, ["buyout:1:1"], me.hand);
+      them.tableau.push({ district: "hayti", cards: [] });
+      put(g, ["lawson-st:1:1"], them.tableau[0]?.cards as string[]);
+      put(g, ["cash-5:1:1", "cash-1:1:1"], me.bank); // more than the $2 owed: the attacker chooses
+    });
+    const me = `p${seat + 1}`;
+    const them = `p${((seat + 1) % 3) + 1}`;
+    const out = room.handle(seat, {
+      type: "intent",
+      move: {
+        type: "playAction",
+        player: me,
+        card: "buyout:1:1",
+        target: them,
+        take: "lawson-st:1:1",
+      },
+    });
+    expect(last(out, seat, "error")).toBeUndefined();
+    const view = last(out, seat, "state")?.view;
+    expect(view?.players.find((p) => p.id === me)?.tableau).toEqual([
+      { district: "hayti", cards: ["lawson-st:1:1"] },
+    ]);
+    expect(view?.players.find((p) => p.id === them)?.tableau).toEqual([]);
+    expect(view?.pending).toEqual([{ type: "debt", debtor: me, creditor: them, amount: 2 }]);
+  });
+
+  it("§4.5 Swap Meet and Hostile Takeover played through the room change the tables", () => {
+    const { room, seat } = staged((g, me, them) => {
+      put(g, ["swap-meet:1:1", "hostile-takeover:1:1"], me.hand);
+      me.tableau.push({ district: "rtp", cards: [] });
+      put(g, ["southpoint:1:1"], me.tableau[0]?.cards as string[]);
+      them.tableau.push(
+        { district: "duke", cards: [] },
+        { district: "old-west-durham", cards: [] },
+      );
+      put(g, ["erwin-rd:1:1"], them.tableau[0]?.cards as string[]);
+      put(g, ["ninth-st:1:1", "hillsborough-rd:1:1"], them.tableau[1]?.cards as string[]);
+    });
+    const me = `p${seat + 1}`;
+    const them = `p${((seat + 1) % 3) + 1}`;
+    const swap = room.handle(seat, {
+      type: "intent",
+      move: {
+        type: "playAction",
+        player: me,
+        card: "swap-meet:1:1",
+        target: them,
+        take: "erwin-rd:1:1",
+        give: "southpoint:1:1",
+      },
+    });
+    expect(last(swap, seat, "error")).toBeUndefined();
+    const afterSwap = last(swap, seat, "state")?.view.players;
+    expect(afterSwap?.find((p) => p.id === me)?.tableau).toEqual([
+      { district: "duke", cards: ["erwin-rd:1:1"] },
+    ]);
+    expect(
+      afterSwap
+        ?.find((p) => p.id === them)
+        ?.tableau.map((t) => t.district)
+        .sort(),
+    ).toEqual(["old-west-durham", "rtp"]);
+    const takeover = room.handle(seat, {
+      type: "intent",
+      move: {
+        type: "playAction",
+        player: me,
+        card: "hostile-takeover:1:1",
+        target: them,
+        district: "old-west-durham",
+      },
+    });
+    expect(last(takeover, seat, "error")).toBeUndefined();
+    const end = last(takeover, seat, "state")?.view;
+    expect(end?.players.find((p) => p.id === me)?.tableau.map((t) => t.district)).toEqual([
+      "duke",
+      "old-west-durham",
+    ]);
+  });
+});

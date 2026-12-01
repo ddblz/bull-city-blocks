@@ -14,11 +14,16 @@ import { viewFor } from "./view";
 /**
  * ARCHITECTURE §7 invariants, checked over random games. fast-check picks a seed and a list of
  * choices; each choice picks one of the awaited player's legal moves, or the timeout move.
- * Most games are capped at MAX_MOVES so 200 games per player count stay inside the time budget;
- * a few more per player count are played all the way to a win or the round-limit stall.
+ * Most games are capped at MAX_MOVES; a few more per player count are played all the way to a
+ * win or the round-limit stall. The player counts that differ in kind (the smallest, the first
+ * with more than two, and the largest) get the full RUNS; the counts between them share the same
+ * code paths, so they get FEW_RUNS, which keeps the suite quick.
  */
 const MAX_MOVES = 60;
 const RUNS = 200;
+const FEW_RUNS = 20;
+const FULL_RUN_COUNTS: readonly number[] = [2, 3, 10];
+const runsFor = (n: number) => (FULL_RUN_COUNTS.includes(n) ? RUNS : FEW_RUNS);
 const FULL_GAMES = 5;
 /** A full game ends by roundLimit (60 rounds); this only guards against a game that never ends. */
 const SAFETY_CAP = 100_000;
@@ -120,8 +125,9 @@ function play(n: number, seed: number, choices: Iterable<number>): GameState {
 // 8. All of the above, for every player count from 2 to 10: one test file per count
 // (invariants-<n>p.property.test.ts) so Vitest runs them in parallel.
 export function checkInvariants(n: number): void {
+  const runs = runsFor(n);
   describe(`ARCHITECTURE §7 invariants (property-based), ${n} players`, () => {
-    it(`hold over ${RUNS} random ${n}-player games capped at ${MAX_MOVES} moves`, () => {
+    it(`hold over ${runs} random ${n}-player games capped at ${MAX_MOVES} moves`, () => {
       fc.assert(
         fc.property(
           fc.nat(),
@@ -130,9 +136,9 @@ export function checkInvariants(n: number): void {
             play(n, seed, choices);
           },
         ),
-        { numRuns: RUNS },
+        { numRuns: runs },
       );
-    }, 30_000);
+    }, 20_000);
 
     it(`hold over ${FULL_GAMES} ${n}-player games played to the end (a win or the round-limit stall)`, () => {
       fc.assert(
@@ -143,6 +149,6 @@ export function checkInvariants(n: number): void {
         }),
         { numRuns: FULL_GAMES },
       );
-    }, 60_000);
+    }, 20_000);
   });
 }

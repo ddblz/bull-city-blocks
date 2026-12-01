@@ -99,4 +99,25 @@ describe("bots", () => {
     expect(move).toEqual({ type: "pay", player: debtor.id, cards: ["cash-1:1:1"] });
     expect(applyMove(s, move).ok).toBe(true);
   });
+
+  it("§3.2 greedy banks a Landmark or Icon it has no other use for, after cash", () => {
+    const g = createGame(rules, content, ["p1", "p2"], "bank");
+    if (!g.ok) throw new Error(g.error);
+    const s: GameState = JSON.parse(JSON.stringify(g.value));
+    const me = s.players.find((p) => p.id === s.currentPlayer);
+    if (!me) throw new Error("no current player");
+    s.deck.push(...me.hand);
+    me.hand = [];
+    for (const card of ["golden-belt:1:1", "dpac:1:1"]) {
+      s.deck.splice(s.deck.indexOf(card), 1);
+      me.hand.push(card);
+    }
+    const pick = () => greedy(viewFor(s, me.id), legalMoves(s, me.id), new Rng("x"));
+    expect(pick()).toEqual({ type: "bank", player: me.id, card: "golden-belt:1:1" });
+    // With cash in hand, cash is banked first.
+    s.deck.splice(s.deck.indexOf("cash-1:1:1"), 1);
+    me.hand.push("cash-1:1:1");
+    expect(pick()).toEqual({ type: "bank", player: me.id, card: "cash-1:1:1" });
+    expect(applyMove(s, pick()).ok).toBe(true);
+  });
 });

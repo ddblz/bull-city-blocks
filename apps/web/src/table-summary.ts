@@ -49,4 +49,6 @@ export function rentLine(set: PropertySet, view: View): string {
 
 /** Columns for the overlapping hand: every card but the last shrinks to fit, the last stays whole. */
 export const handColumns = (n: number) =>
-  n <= 1 ? "10.5rem" : `repeat(${n - 1}, minmax(2.75rem, 10.5rem)) 10.5rem`;
+  n <= 1
+    ? "var(--hand-card, 10.5rem)"
+    : `repeat(${n - 1}, minmax(2.75rem, var(--hand-card, 10.5rem))) var(--hand-card, 10.5rem)`;

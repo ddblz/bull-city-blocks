@@ -5,7 +5,7 @@ import type { Policy } from "./policy";
  * A simple priority bot. In Play: complete a district (by playing a property, a Hostile Takeover,
  * or a Buyout / Swap Meet that completes a set), else draw with Walk-Off Win, else play the rent or
  * Food Truck Rodeo with the highest expected payout, else play a property (joining its biggest
- * set), else bank cash, else end the turn. It pays and discards its lowest-value cards (bank before
+ * set), else bank cash, else bank a Landmark or Icon, else end the turn. It pays and discards its lowest-value cards (bank before
  * tableau) and Appeals steals of its best set. Ties go to the first legal move: deterministic.
  */
 export const greedy: Policy = (view, legal) => {
@@ -97,8 +97,14 @@ export const greedy: Policy = (view, legal) => {
     return d === undefined ? -1 : (openSet(d)?.cards.length ?? 0);
   });
   if (property.score >= 0) return property.move;
-  const cash = legal.find((m) => m.type === "bank" && view.cards[m.card]?.kind === "cash");
-  return cash ?? (legal.find((m) => m.type === "endTurn") as Move) ?? (legal[0] as Move);
+  const bank = (kinds: string[]) =>
+    legal.find((m) => m.type === "bank" && kinds.includes(view.cards[m.card]?.kind ?? ""));
+  return (
+    bank(["cash"]) ??
+    bank(["landmark", "icon"]) ??
+    (legal.find((m) => m.type === "endTurn") as Move) ??
+    (legal[0] as Move)
+  );
 };
 
 /** Expected payout of a rent play: the rent (doubled by a Rent Hike) times the players charged. */

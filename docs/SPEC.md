@@ -39,7 +39,7 @@ Every number in **bold** is a ruleset parameter and can be changed by a variant.
 1. **Draw:** draw **2** cards. If your hand is empty at the start of your turn, draw **5** instead.
 2. **Play:** make up to **3** plays. A play is one of:
    - Put a property into your **tableau**.
-   - Put a cash card, or an action or rent card face-down as cash at its value, into your **bank**.
+   - Put a cash card, or an action, rent, Landmark or Icon card face-down as cash at its value, into your **bank**. A Landmark or Icon can be banked whether or not you have a district to play it on.
    - Play an action or rent card for its effect. It then goes to the discard pile.
    - Play a Landmark or Icon onto one of your complete districts (§3.5).
    You may also **rearrange your wild properties** during your turn. This is free and does not count as a play. Each wild can be moved once per turn.

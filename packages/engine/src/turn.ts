@@ -108,7 +108,13 @@ export function legalMoves(state: GameState, player: PlayerId): Move[] {
     for (const card of p.hand) {
       const kind = state.cards[card]?.kind;
       if (kind === "property") moves.push({ type: "playProperty", player, card });
-      if (kind === "cash" || kind === "action" || kind === "rent")
+      if (
+        kind === "cash" ||
+        kind === "action" ||
+        kind === "rent" ||
+        kind === "landmark" ||
+        kind === "icon"
+      )
         moves.push({ type: "bank", player, card });
     }
     moves.push(...rentMoves(state, player), ...actionMoves(state, player));

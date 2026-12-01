@@ -133,9 +133,6 @@
   height: 0.7rem;
   border-radius: 50%;
 }
-.tray details .cards {
-  margin-top: var(--space-sm);
-}
 
 /* Your districts and bank: side by side on wide screens */
 .holdings {
@@ -743,4 +740,258 @@ dialog.sheet:has(.map-panel) {
 .map-list {
   margin: var(--space-sm) 0;
   padding-left: 1.2rem;
+}
+
+/* Stacked districts and a compact bank (desktop and tablets): a card is a tile, tiles overlap, so a
+   district is one card wide however many properties it holds. Phones use SetStack instead (#79). */
+.district-grid.is-stacked {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 10.5rem));
+  align-items: start;
+}
+.stack-tiles {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm) 0;
+  list-style: none;
+}
+.stack-tile {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  box-sizing: border-box;
+  height: 1.9rem;
+  margin-top: -0.45rem;
+  padding: 0.2rem 0.5rem 0;
+  border: 1.5px solid var(--line);
+  border-left: 0.4rem solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-1);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.stack-tile:first-child {
+  margin-top: 0;
+}
+.stack-tile:hover,
+.stack-tile:focus-within {
+  z-index: 2;
+}
+.stack-tile__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stack-tile__value {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+.stack-tile.kind-landmark,
+.stack-tile.kind-icon {
+  border-color: var(--secondary, #c9a227);
+  background: var(--surface-sunken);
+}
+.stack-tile .card-actions {
+  display: contents;
+}
+.stack-tile .card-actions button {
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.4rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+/* The bank: tiles side by side, not overlapped */
+.stack-tiles.bank-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-xs);
+  padding: 0;
+}
+.bank-tiles .stack-tile {
+  margin-top: 0;
+  height: 1.7rem;
+  padding-top: 0.15rem;
+}
+
+/*
+ * A wide table (#91): the whole table fits the window. Header, opponents and the hand keep their
+ * size; your board scrolls inside itself if it has to, and the log sits in a column of its own, so
+ * the page doesn't scroll. Phones and phones on their side keep their own layout above.
+ */
+@media (min-width: 1024px) and (min-height: 600px) {
+  :root {
+    --hand-card: 8rem;
+  }
+  .page:has(.table) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100dvh;
+    max-width: none;
+    padding-top: 0;
+    padding-bottom: var(--space-xs);
+    overflow: hidden;
+  }
+  .page:has(.table) .room-head {
+    margin: 0;
+    padding: 0.2rem 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .page:has(.table) .room-head h1 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .page:has(.table) details.rules summary {
+    padding: 0.1rem 0;
+    font-size: 0.85rem;
+  }
+  .table {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: var(--space-md);
+    min-height: 0;
+  }
+  .table > .table-bar,
+  .table > .recap-slot {
+    grid-column: 1 / -1;
+  }
+  .table > .trays {
+    grid-column: 2;
+    grid-row: 3;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 27rem;
+    margin: var(--space-xs) 0;
+    overflow: auto;
+  }
+  .table > .trays .tray {
+    padding: var(--space-xs) var(--space-sm);
+  }
+  .table > .trays .tray__stats {
+    margin: 0.1rem 0;
+  }
+  .table-bar .status-line {
+    flex-basis: auto;
+  }
+  .table > .mine {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 3 / span 2;
+    min-height: 0;
+    margin: 0;
+  }
+  .table > .log {
+    grid-column: 2;
+    grid-row: 4;
+    min-height: 0;
+    overflow: auto;
+  }
+  .hand h2 {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .table > .log h2 {
+    margin: var(--space-xs) 0;
+    font-size: 1rem;
+  }
+  .table > .log p {
+    margin: 0 0 var(--space-xs);
+  }
+  .table-nav {
+    display: none;
+  }
+  .holdings {
+    flex: 1;
+    gap: var(--space-sm);
+    min-height: 0;
+    overflow: auto;
+  }
+  .holdings h3 {
+    margin: 0 0 var(--space-xs);
+    font-size: 0.95rem;
+  }
+  .hand {
+    flex: none;
+  }
+  .hand-fan li {
+    width: var(--hand-card);
+  }
+  .hand-fan .card-face {
+    width: var(--hand-card);
+  }
+  .hand-fan {
+    padding-top: 0.6rem;
+  }
+  .hand-actions {
+    min-height: 2.6rem;
+  }
+  .hand .controls {
+    display: none;
+  }
+  .table > .mine > .controls {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 0 var(--space-md);
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  .table > .mine > .controls .wide {
+    display: none;
+  }
+}
+
+/* Opponent trays and the steal popup (#89): tap a set or the bank to see just those cards */
+.chip-button {
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.15rem 0.7rem;
+  border-width: 1px;
+  border-color: var(--line);
+  font-weight: 400;
+}
+.chip-button[aria-expanded="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+@media (pointer: coarse) {
+  .chip-button {
+    min-height: var(--tap);
+  }
+}
+.tray__open {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--line);
+}
+.tray__open h4 {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.holdings-list {
+  margin: var(--space-xs) 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.holdings-list ul {
+  margin: 0 0 var(--space-xs);
+  padding-left: 1rem;
+  color: var(--on-surface-muted);
+}
+.holdings-list .is-full {
+  color: var(--tertiary);
 }

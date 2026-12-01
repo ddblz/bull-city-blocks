@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Face } from "./Cards";
-import { districtName, totalValue } from "./card";
+import { totalValue } from "./card";
 import { districtColor } from "./district-colors";
+import { type HeldSet, holdingsOf } from "./holdings";
 import { MiniSet } from "./Stacks";
-import { districtsDone, setStatus } from "./table-summary";
+import { districtsDone, rentLine } from "./table-summary";
 import type { View } from "./types";
 
 type Seat = View["players"][number];
@@ -61,14 +62,21 @@ export function Opponents(props: Shared) {
 
 function Tray({ p, view, nameOf, awaited: awaitedId }: Shared & { p: Seat }) {
   const awaited = awaitedId === p.id;
-  const cards = [
-    ...p.bank,
-    ...p.tableau.flatMap((s) => [
-      ...s.cards,
-      ...(s.landmark ? [s.landmark] : []),
-      ...(s.icon ? [s.icon] : []),
-    ]),
-  ];
+  // Each set and the bank open on their own tap (#89), so you see just what you ask for.
+  const [open, setOpen] = useState<string[]>([]);
+  const toggle = (key: string) =>
+    setOpen((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
+  const { sets, bank, bankTotal } = holdingsOf(view, p.id);
+  const keyOf = (s: HeldSet) => s.set.cards[0] ?? s.set.district;
+  const faces = (cards: string[]) => (
+    <ul className="cards faces">
+      {cards.map((id) => (
+        <li key={id}>
+          <Face id={id} view={view} compact />
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <li className={awaited ? "tray is-awaited" : "tray"}>
       <div className="tray__head">
@@ -78,37 +86,57 @@ function Tray({ p, view, nameOf, awaited: awaitedId }: Shared & { p: Seat }) {
       </div>
       <p className="tray__stats">
         <span>{p.handCount} in hand</span>
-        <span>${totalValue(p.bank, view)} bank</span>
+        <span>${bankTotal} bank</span>
         <span>
           {districtsDone(p, view)}/{view.rules.districtsToWin} districts
         </span>
       </p>
       <ul className="chips">
-        {p.tableau.map((set) => {
-          const { full, label } = setStatus(set, view);
-          return (
-            <li key={set.cards[0] ?? set.district} className={full ? "chip is-full" : "chip"}>
+        {sets.map((s) => (
+          <li key={keyOf(s)}>
+            <button
+              type="button"
+              className={s.full ? "chip chip-button is-full" : "chip chip-button"}
+              aria-expanded={open.includes(keyOf(s))}
+              onClick={() => toggle(keyOf(s))}
+            >
               <span
                 className="dot"
-                style={{ background: districtColor(set.district) }}
+                style={{ background: districtColor(s.set.district) }}
                 aria-hidden="true"
               />
-              {districtName(set.district, view)} {label}
-            </li>
-          );
-        })}
+              {s.name} {s.label}
+            </button>
+          </li>
+        ))}
+        {bank.length > 0 && (
+          <li>
+            <button
+              type="button"
+              className="chip chip-button"
+              aria-expanded={open.includes("bank")}
+              onClick={() => toggle("bank")}
+            >
+              Bank ${bankTotal}
+            </button>
+          </li>
+        )}
       </ul>
-      {cards.length > 0 && (
-        <details>
-          <summary>Their cards</summary>
-          <ul className="cards faces">
-            {cards.map((id) => (
-              <li key={id}>
-                <Face id={id} view={view} compact />
-              </li>
-            ))}
-          </ul>
-        </details>
+      {sets
+        .filter((s) => open.includes(keyOf(s)))
+        .map((s) => (
+          <section key={keyOf(s)} className="tray__open" aria-label={`${s.name}, ${s.label}`}>
+            <h4>
+              {s.name} {s.label} · {rentLine(s.set, view)}
+            </h4>
+            {faces(s.cards)}
+          </section>
+        ))}
+      {open.includes("bank") && bank.length > 0 && (
+        <section className="tray__open" aria-label="Bank">
+          <h4>Bank ${bankTotal}</h4>
+          {faces(bank)}
+        </section>
       )}
     </li>
   );
