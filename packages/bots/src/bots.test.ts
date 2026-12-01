@@ -120,4 +120,79 @@ describe("bots", () => {
     expect(pick()).toEqual({ type: "bank", player: me.id, card: "cash-1:1:1" });
     expect(applyMove(s, pick()).ok).toBe(true);
   });
+
+  /** A 2-player game where the player to move holds `hand` and the sets in `sets`, nothing else. */
+  function holding(
+    hand: string[],
+    sets: { district: string; cards: string[]; landmark?: string }[],
+  ) {
+    const g = createGame(rules, content, ["p1", "p2"], "upgrades");
+    if (!g.ok) throw new Error(g.error);
+    const s: GameState = JSON.parse(JSON.stringify(g.value));
+    const me = s.players.find((p) => p.id === s.currentPlayer);
+    if (!me) throw new Error("no current player");
+    for (const p of s.players) {
+      s.deck.push(...p.hand, ...p.bank);
+      p.hand = [];
+      p.bank = [];
+    }
+    const take = (ids: string[]) => {
+      for (const id of ids) s.deck.splice(s.deck.indexOf(id), 1);
+      return ids;
+    };
+    me.hand = take(hand);
+    me.tableau = sets.map((x) => ({
+      district: x.district,
+      cards: take(x.cards),
+      ...(x.landmark ? { landmark: take([x.landmark])[0] as string } : {}),
+    }));
+    const pick = () => greedy(viewFor(s, me.id), legalMoves(s, me.id), new Rng("x"));
+    return { s, me, pick };
+  }
+  const DUKE = ["west-campus:1:1", "east-campus:1:1", "erwin-rd:1:1"];
+  const OWD = ["ninth-st:1:1", "hillsborough-rd:1:1"];
+
+  it("§4.3 greedy plays a Landmark on a complete district instead of banking it", () => {
+    const { s, me, pick } = holding(["golden-belt:1:1"], [{ district: "duke", cards: DUKE }]);
+    const move = pick();
+    expect(move).toEqual({
+      type: "playUpgrade",
+      player: me.id,
+      card: "golden-belt:1:1",
+      district: "duke",
+    });
+    expect(applyMove(s, move).ok).toBe(true);
+  });
+
+  it("§4.3 greedy plays an Icon on a district that has a Landmark", () => {
+    const { me, pick } = holding(
+      ["dpac:1:1"],
+      [{ district: "duke", cards: DUKE, landmark: "golden-belt:1:1" }],
+    );
+    expect(pick()).toEqual({
+      type: "playUpgrade",
+      player: me.id,
+      card: "dpac:1:1",
+      district: "duke",
+    });
+  });
+
+  it("§4.3 greedy puts an upgrade on the district with the higher rent", () => {
+    const { me, pick } = holding(
+      ["golden-belt:1:1"],
+      [
+        { district: "old-west-durham", cards: OWD },
+        { district: "duke", cards: DUKE },
+      ],
+    );
+    expect(pick()).toMatchObject({ type: "playUpgrade", player: me.id, district: "duke" });
+  });
+
+  it("§3.2 greedy still banks an upgrade it has no district for", () => {
+    const { me, pick } = holding(
+      ["golden-belt:1:1", "dpac:1:1"],
+      [{ district: "duke", cards: [DUKE[0] as string] }],
+    );
+    expect(pick()).toEqual({ type: "bank", player: me.id, card: "golden-belt:1:1" });
+  });
 });

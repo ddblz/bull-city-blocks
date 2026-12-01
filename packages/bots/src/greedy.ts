@@ -3,7 +3,8 @@ import type { Policy } from "./policy";
 
 /**
  * A simple priority bot. In Play: complete a district (by playing a property, a Hostile Takeover,
- * or a Buyout / Swap Meet that completes a set), else draw with Walk-Off Win, else play the rent or
+ * or a Buyout / Swap Meet that completes a set), else draw with Walk-Off Win, else put a Landmark
+ * or Icon on the district with the highest rent now, else play the rent or
  * Food Truck Rodeo with the highest expected payout, else play a property (joining its biggest
  * set), else bank cash, else bank a Landmark or Icon, else end the turn. It pays and discards its lowest-value cards (bank before
  * tableau) and Appeals steals of its best set. Ties go to the first legal move: deterministic.
@@ -82,6 +83,15 @@ export const greedy: Policy = (view, legal) => {
     legal.find(stealCompletes) ??
     legal.find((m) => action(m) === "walkOffWin");
   if (complete) return complete;
+  // An upgrade raises the rent of a district we already hold, so play it before cashing that rent in.
+  const upgrade = best((m) => {
+    if (m.type !== "playUpgrade") return -1;
+    return Math.max(
+      0,
+      ...tableau.filter((s) => s.district === m.district).map((s) => setRent(view, s)),
+    );
+  });
+  if (upgrade.score > 0) return upgrade.move;
   const others = view.players.length - 1;
   const rodeoTargets = Math.min(others, view.rules.actions.foodTruckRodeo.maxTargets ?? others);
   const rent = best((m) =>
@@ -107,19 +117,23 @@ export const greedy: Policy = (view, legal) => {
   );
 };
 
+/** What one set charges now: its ladder step plus the bonus of any Landmark and Icon on it. */
+function setRent(view: PlayerView, set: PropertySet): number {
+  const ladder = view.districts[set.district]?.rent ?? [];
+  const { landmarkBonus, iconBonus } = view.rules.upgrades;
+  const step = ladder[Math.min(set.cards.length, ladder.length) - 1] ?? 0;
+  return step + (set.landmark ? landmarkBonus : 0) + (set.icon ? iconBonus : 0);
+}
+
 /** Expected payout of a rent play: the rent (doubled by a Rent Hike) times the players charged. */
 function rentPayout(
   view: PlayerView,
   tableau: readonly PropertySet[],
   m: Extract<Move, { type: "playRent" }>,
 ): number {
-  const ladder = view.districts[m.district]?.rent ?? [];
-  const { landmarkBonus, iconBonus } = view.rules.upgrades;
   let rent = 0;
-  for (const set of tableau.filter((s) => s.district === m.district)) {
-    const step = ladder[Math.min(set.cards.length, ladder.length) - 1] ?? 0;
-    rent = Math.max(rent, step + (set.landmark ? landmarkBonus : 0) + (set.icon ? iconBonus : 0));
-  }
+  for (const set of tableau.filter((s) => s.district === m.district))
+    rent = Math.max(rent, setRent(view, set));
   const others = view.players.length - 1;
   const targets = m.target ? 1 : Math.min(others, view.rules.rent.pair.maxTargets ?? others);
   return rent * (m.hike ? 2 : 1) * targets;
