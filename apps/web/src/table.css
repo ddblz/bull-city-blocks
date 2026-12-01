@@ -133,9 +133,6 @@
   height: 0.7rem;
   border-radius: 50%;
 }
-.tray details .cards {
-  margin-top: var(--space-sm);
-}
 
 /* Your districts and bank: side by side on wide screens */
 .holdings {
@@ -953,4 +950,48 @@ dialog.sheet:has(.map-panel) {
   .table > .mine > .controls .wide {
     display: none;
   }
+}
+
+/* Opponent trays and the steal popup (#89): tap a set or the bank to see just those cards */
+.chip-button {
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.15rem 0.7rem;
+  border-width: 1px;
+  border-color: var(--line);
+  font-weight: 400;
+}
+.chip-button[aria-expanded="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+@media (pointer: coarse) {
+  .chip-button {
+    min-height: var(--tap);
+  }
+}
+.tray__open {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--line);
+}
+.tray__open h4 {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.holdings-list {
+  margin: var(--space-xs) 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.holdings-list ul {
+  margin: 0 0 var(--space-xs);
+  padding-left: 1rem;
+  color: var(--on-surface-muted);
+}
+.holdings-list .is-full {
+  color: var(--tertiary);
 }

@@ -11,17 +11,19 @@ export type Step =
   | { kind: "done"; move: Move }
   | { kind: "none" };
 
-const fieldOf = (move: Move, field: Field): string | null =>
+export const fieldOf = (move: Move, field: Field): string | null =>
   ((move as Partial<Record<Field, string>>)[field] ?? null) as string | null;
+
+/** The candidate moves that agree with everything picked so far. */
+export const matching = (candidates: readonly Move[], picked: Picked): Move[] =>
+  candidates.filter((m) => Object.entries(picked).every(([f, v]) => fieldOf(m, f as Field) === v));
 
 /**
  * The next step in building one of `candidates` (the legal moves for one card). Each step offers
  * only values that some remaining legal move has, so every finished move is in `legalMoves`.
  */
 export function nextStep(candidates: readonly Move[], picked: Picked): Step {
-  const left = candidates.filter((m) =>
-    Object.entries(picked).every(([f, v]) => fieldOf(m, f as Field) === v),
-  );
+  const left = matching(candidates, picked);
   const [first] = left;
   if (first === undefined) return { kind: "none" };
   for (const field of FIELDS) {
