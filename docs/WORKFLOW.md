@@ -85,7 +85,9 @@ The server-side settings behind these are in §7. `.claude/settings.json` is onl
 | PR closed without merging | Removes `in-progress` from each linked issue |
 | `ready` added to an issue | Removes `draft` |
 
-**One-off cleanup.** Issues that were closed before the workflow existed (#87, #94, #95) still carry `in-progress`. After the workflow is merged, the owner runs *Actions → Labels → Run workflow* with `issues` set to `87 94 95`. That removes the working labels from those issues, and only if they are closed.
+**Why `pull_request`, not `pull_request_target`.** GitHub restricts `pull_request_target` on public repositories by default, so a workflow using it fails with `startup_failure` on every PR (it did, 11 times, until this was changed). The workflow runs on `pull_request` instead. All of this project's PRs are from branches in this repository, so its token has the permissions the workflow declares; a PR from a fork would get a read-only token and simply not be labelled. The job checks out the PR's *base* commit, so the script that runs with the write token comes from the base branch, never from the PR's own code. The alternative, an owner-set Actions policy that allows `pull_request_target`, was not chosen: it widens a security-sensitive setting for little gain.
+
+**One-off cleanup.** Issues that were closed before the workflow worked still carry `in-progress`; the PR that fixed the trigger (#126) lists them. After the workflow is merged, the owner runs *Actions → Labels → Run workflow* with `issues` set to that list. That removes the working labels from those issues, and only if they are closed.
 
 ## 5. Commands (Claude Code skills in `.claude/skills/`)
 
