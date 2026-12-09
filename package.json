@@ -15,7 +15,8 @@
     "dev:worker": "pnpm --filter @bull-city-blocks/worker dev",
     "play": "node --disable-warning=ExperimentalWarning --import ./scripts/ts-register.mjs apps/server/src/main.ts",
     "bot-skill": "node --disable-warning=ExperimentalWarning --import ./scripts/ts-register.mjs packages/sim/bin/bot-skill.mjs",
-    "sim": "node --disable-warning=ExperimentalWarning --import ./scripts/ts-register.mjs packages/sim/bin/sim.mjs"
+    "sim": "node --disable-warning=ExperimentalWarning --import ./scripts/ts-register.mjs packages/sim/bin/sim.mjs",
+    "flow": "node --disable-warning=ExperimentalWarning --import ./scripts/ts-register.mjs scripts/flow.cli.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
