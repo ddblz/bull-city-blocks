@@ -195,7 +195,7 @@ describe("flow open", () => {
     expect(extractCriteria(issue().body)).toEqual(["first thing", "second thing"]);
     const plan = planOpen({ ...input, summary: ["adds flow"], followUps: ["tidy labels"] });
     if (!plan.ok) throw new Error(plan.message);
-    expect(plan.body).toContain("Closes #104");
+    expect(plan.body).toContain("Closes #104\n\n## Summary");
     expect(plan.body).toContain("- [ ] first thing\n- [ ] second thing\n");
     expect(plan.body).not.toContain("[x]");
     expect(plan.body).not.toContain("not a criterion");

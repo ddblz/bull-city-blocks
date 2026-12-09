@@ -176,7 +176,7 @@ export function buildPrBody(
   template: string,
   o: Notes & { issueNumber: number; criteria: string[] },
 ): string {
-  let body = template.replace(/^Closes #\s*$/m, `Closes #${o.issueNumber}`);
+  let body = template.replace(/^Closes #[ \t]*$/m, `Closes #${o.issueNumber}`);
   body = replaceSection(body, "Summary", o.summary?.length ? bullets(o.summary) : undefined);
   body = replaceSection(
     body,
