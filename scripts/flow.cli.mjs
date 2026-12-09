@@ -3,6 +3,7 @@
 // Never merges, approves or changes settings, and never reads or prints a token.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { parseArgs } from "node:util";
 import {
   checkIssue,
   countUnresolved,
@@ -22,33 +23,29 @@ const USAGE = `Usage: pnpm flow <command>
   issue <N>       check issue N is open and ready, print it, add in-progress
   status          PR state, checks, mergeable, review comments (non-zero if merged/closed)
   guard-push      run before every push: fails on a merged/closed PR or a branch behind main
-  open <N> [--summary <text>]... [--follow-up <text>]... [--title <text>] [--dry-run]`;
+  open <N> [--summary <text>]... [--follow-up <text>]... [--dry-run]`;
 
-function currentBranch() {
-  try {
-    return git("symbolic-ref", "--short", "HEAD");
-  } catch {
-    return null;
-  }
-}
+const currentBranch = () => git("rev-parse", "--abbrev-ref", "HEAD").replace(/^HEAD$/, "") || null;
 
 function branchPr(branch) {
   if (!branch) return null;
-  const prs = api(`repos/{owner}/{repo}/pulls?state=all&per_page=100&head={owner}:${branch}`);
-  const found = pickPullRequest(prs);
+  const found = pickPullRequest(
+    api(`repos/{owner}/{repo}/pulls?state=all&per_page=100&head={owner}:${branch}`),
+  );
   return found ? api(`repos/{owner}/{repo}/pulls/${found.number}`) : null;
 }
 
-function readThreads(number) {
+function unresolvedComments(number) {
   try {
-    return api(`repos/{owner}/{repo}/pulls/${number}/ccr/review_threads`);
+    return countUnresolved(api(`repos/{owner}/{repo}/pulls/${number}/ccr/review_threads`));
   } catch {
     return null;
   }
 }
 
-function fetchMain() {
+function behindMain() {
   git("fetch", "--quiet", "origin", "main");
+  return Number(git("rev-list", "--count", "HEAD..origin/main"));
 }
 
 function finish({ ok, message }) {
@@ -56,23 +53,9 @@ function finish({ ok, message }) {
   return ok ? 0 : 1;
 }
 
-function parseOpenArgs(args) {
-  const opts = { summary: [], followUps: [], dryRun: false, title: undefined };
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i];
-    if (a === "--dry-run") opts.dryRun = true;
-    else if (a === "--summary") opts.summary.push(args[++i]);
-    else if (a === "--follow-up") opts.followUps.push(args[++i]);
-    else if (a === "--title") opts.title = args[++i];
-    else throw new Error(`Unknown option ${a}`);
-  }
-  return opts;
-}
-
 function issueNumber(arg) {
   const n = Number(arg);
-  if (!Number.isInteger(n) || n < 1)
-    throw new Error(`Expected an issue number, got "${arg ?? ""}".`);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`Expected an issue number, got "${arg}".`);
   return n;
 }
 
@@ -81,7 +64,7 @@ function main([command, ...args]) {
     case "issue": {
       const n = issueNumber(args[0]);
       const result = checkIssue(api(`repos/{owner}/{repo}/issues/${n}`));
-      if (result.ok && result.addInProgress) {
+      if (result.addInProgress) {
         api(`repos/{owner}/{repo}/issues/${n}/labels`, "-X", "POST", "-f", "labels[]=in-progress");
       }
       return finish(result);
@@ -89,71 +72,59 @@ function main([command, ...args]) {
     case "status": {
       const branch = currentBranch();
       const pr = branchPr(branch);
-      const checks = pr
-        ? api(`repos/{owner}/{repo}/commits/${pr.head.sha}/check-runs?per_page=100`).check_runs
-        : [];
+      const runs = pr
+        ? api(`repos/{owner}/{repo}/commits/${pr.head.sha}/check-runs?per_page=100`)
+        : {};
+      const unresolved = pr ? unresolvedComments(pr.number) : null;
       return finish(
         evaluateStatus({
           branch: branch ?? "(detached HEAD)",
           pr,
-          checks,
-          unresolved: pr ? countUnresolved(readThreads(pr.number)) : null,
-          localSha: git("rev-parse", "HEAD"),
+          checks: runs.check_runs ?? [],
+          unresolved,
         }),
       );
     }
     case "guard-push": {
       const branch = currentBranch();
-      fetchMain();
-      return finish(
-        evaluateGuardPush({
-          branch,
-          pr: branchPr(branch),
-          behindMain: Number(git("rev-list", "--count", "HEAD..origin/main")),
-        }),
-      );
+      return finish(evaluateGuardPush({ branch, pr: branchPr(branch), behindMain: behindMain() }));
     }
     case "open": {
       const n = issueNumber(args[0]);
-      const opts = parseOpenArgs(args.slice(1));
+      const { values: opts } = parseArgs({
+        args: args.slice(1),
+        options: {
+          summary: { type: "string", multiple: true },
+          "follow-up": { type: "string", multiple: true },
+          "dry-run": { type: "boolean" },
+        },
+      });
       const branch = currentBranch();
-      fetchMain();
-      const base = git("merge-base", "origin/main", "HEAD");
+      const behind = behindMain(); // also fetches origin/main
+      const guard = evaluateGuardPush({ branch, pr: null, behindMain: behind });
+      if (!guard.ok) return finish(guard);
       const plan = planOpen({
         issue: api(`repos/{owner}/{repo}/issues/${n}`),
         template: readFileSync(".github/pull_request_template.md", "utf8"),
-        numstat: git("diff", "--numstat", "--no-renames", base, "HEAD"),
+        numstat: git(
+          "diff",
+          "--numstat",
+          "--no-renames",
+          git("merge-base", "origin/main", "HEAD"),
+          "HEAD",
+        ),
         branch,
         existingPr: branchPr(branch),
         summary: opts.summary,
-        followUps: opts.followUps,
-        title: opts.title,
+        followUps: opts["follow-up"],
       });
-      if (!plan.ok) return finish(plan);
       console.log(plan.message);
-      if (opts.dryRun) {
-        console.log(`\nTitle: ${plan.title}\n\n${plan.body}`);
-        return 0;
-      }
-      const guard = evaluateGuardPush({
-        branch,
-        pr: null,
-        behindMain: Number(git("rev-list", "--count", "HEAD..origin/main")),
-      });
-      if (!guard.ok) return finish(guard);
-      const pr = api(
-        "repos/{owner}/{repo}/pulls",
-        "-X",
-        "POST",
-        "-f",
-        `title=${plan.title}`,
-        "-f",
-        `head=${branch}`,
-        "-f",
-        "base=main",
-        "-f",
-        `body=${plan.body}`,
-      );
+      if (!plan.ok) return 1;
+      if (opts["dry-run"])
+        return finish({ ok: true, message: `\nTitle: ${plan.title}\n\n${plan.body}` });
+      const fields = { title: plan.title, head: branch, base: "main", body: plan.body };
+      const flags = Object.entries(fields).flatMap(([k, v]) => ["-f", `${k}=${v}`]);
+      const pr = api("repos/{owner}/{repo}/pulls", "-X", "POST", ...flags);
       console.log(`Opened PR #${pr.number}: ${pr.html_url}`);
       return 0;
     }
@@ -166,7 +137,6 @@ function main([command, ...args]) {
 try {
   process.exitCode = main(process.argv.slice(2));
 } catch (error) {
-  const detail = error?.stderr?.toString().trim() || error?.message || String(error);
-  console.error(`flow: ${detail}`);
+  console.error(`flow: ${error?.stderr?.toString().trim() || error?.message || error}`);
   process.exitCode = 2;
 }

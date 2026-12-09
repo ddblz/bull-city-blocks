@@ -14,11 +14,9 @@ export interface PullRequest {
   number: number;
   state: string;
   merged?: boolean;
-  merged_at?: string | null;
   html_url?: string;
   body?: string | null;
-  head: { sha: string; ref?: string };
-  mergeable?: boolean | null;
+  head: { sha: string };
   mergeable_state?: string;
 }
 
@@ -33,16 +31,16 @@ export type Result = { ok: boolean; message: string };
 
 const labelNames = (issue: Issue) => issue.labels.map((l) => l.name);
 
-/** The issue's size: the `size:*` label, else the first word under "## Size". */
+/** The issue's size, from its `size:*` label. */
 export function issueSize(issue: Issue): string {
-  const label = labelNames(issue).find((n) => n.startsWith("size:"));
-  if (label) return label.slice("size:".length);
-  return /^## Size\s*\n+\s*(\S+)/m.exec(issue.body ?? "")?.[1] ?? "unknown";
+  return (
+    labelNames(issue)
+      .find((n) => n.startsWith("size:"))
+      ?.slice(5) ?? "unknown"
+  );
 }
 
-export interface IssueCheck extends Result {
-  addInProgress: boolean;
-}
+type IssueCheck = Result & { addInProgress: boolean };
 
 /** `flow issue N`: stops unless the issue is open, a real issue and labeled `ready`. */
 export function checkIssue(issue: Issue): IssueCheck {
@@ -68,7 +66,7 @@ export function checkIssue(issue: Issue): IssueCheck {
 }
 
 export function prState(pr: PullRequest): PrState {
-  if (pr.merged || pr.merged_at) return "merged";
+  if (pr.merged) return "merged";
   return pr.state === "open" ? "open" : "closed";
 }
 
@@ -79,46 +77,30 @@ export function pickPullRequest(prs: PullRequest[]): PullRequest | null {
   return [...prs].sort((a, b) => b.number - a.number)[0] ?? null;
 }
 
-export interface ChecksSummary {
-  passed: number;
-  failed: number;
-  running: number;
-  failedNames: string[];
-}
-
 const PASSING = new Set(["success", "neutral", "skipped"]);
 
-export function summarizeChecks(runs: CheckRun[]): ChecksSummary {
-  const summary: ChecksSummary = { passed: 0, failed: 0, running: 0, failedNames: [] };
+export function summarizeChecks(runs: CheckRun[]) {
+  const summary = { passed: 0, failed: 0, running: 0 };
   for (const run of runs) {
     if (run.status !== "completed") summary.running++;
     else if (run.conclusion && PASSING.has(run.conclusion)) summary.passed++;
-    else {
-      summary.failed++;
-      summary.failedNames.push(run.name);
-    }
+    else summary.failed++;
   }
   return summary;
 }
 
 /** Issue numbers a PR body closes (`Closes #N`, `Fixes #N`, `Resolves #N`). */
 export function linkedIssues(body: string | null | undefined): number[] {
-  const found = new Set<number>();
-  for (const m of (body ?? "").matchAll(
-    /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)/gi,
-  )) {
-    found.add(Number(m[1]));
-  }
-  return [...found].sort((a, b) => a - b);
+  const re = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)/gi;
+  return [...new Set([...(body ?? "").matchAll(re)].map((m) => Number(m[1])))].sort(
+    (a, b) => a - b,
+  );
 }
 
 /** Review threads as returned by the REST `ccr/review_threads` endpoint. `null` = unavailable. */
 export function countUnresolved(threads: unknown): number | null {
   if (!Array.isArray(threads)) return null;
-  return threads.filter((t) => {
-    const x = (t ?? {}) as Record<string, unknown>;
-    return !(x.isResolved ?? x.is_resolved ?? x.resolved);
-  }).length;
+  return threads.filter((t) => !(t?.isResolved ?? t?.is_resolved)).length;
 }
 
 export interface StatusInput {
@@ -126,7 +108,6 @@ export interface StatusInput {
   pr: PullRequest | null;
   checks: CheckRun[];
   unresolved: number | null;
-  localSha?: string;
 }
 
 /** `flow status`: ok only while the PR is open. Failing checks are reported, not an error. */
@@ -135,24 +116,15 @@ export function evaluateStatus(input: StatusInput): Result {
   if (!pr) return { ok: false, message: `No pull request found for branch ${branch}.` };
   const state = prState(pr);
   const c = summarizeChecks(input.checks);
-  const links = linkedIssues(pr.body);
   const lines = [
     `PR #${pr.number} (${branch}): ${state.toUpperCase()}${pr.html_url ? ` ${pr.html_url}` : ""}`,
-    `Head: ${pr.head.sha.slice(0, 7)}${
-      input.localSha && input.localSha !== pr.head.sha
-        ? ` (local HEAD is ${input.localSha.slice(0, 7)}: unpushed or ahead)`
-        : ""
-    }`,
-    `Checks: ${c.passed} passed, ${c.failed} failed, ${c.running} running${
-      c.failedNames.length ? ` (failed: ${c.failedNames.join(", ")})` : ""
-    }`,
-    `Mergeable: ${pr.mergeable_state ?? (pr.mergeable == null ? "unknown" : String(pr.mergeable))}`,
+    `Head: ${pr.head.sha.slice(0, 7)}`,
+    `Checks: ${c.passed} passed, ${c.failed} failed, ${c.running} running`,
+    `Mergeable: ${pr.mergeable_state ?? "unknown"}`,
     `Unresolved review comments: ${input.unresolved ?? "unknown"}`,
-    `Linked issues: ${links.length ? links.map((n) => `#${n}`).join(", ") : "none"}`,
+    `Linked issues: ${linkedIssues(pr.body).join(", ") || "none"}`,
   ];
-  if (state !== "open") {
-    lines.push(`Stop: the PR is ${state}. Do not push to this branch; restart from main.`);
-  }
+  if (state !== "open") lines.push(`Stop: the PR is ${state}. Do not push to this branch.`);
   return { ok: state === "open", message: lines.join("\n") };
 }
 
@@ -171,9 +143,8 @@ export function evaluateGuardPush(input: GuardInput): Result {
   else if (branch === "main") problems.push("never push to main: work on a branch");
   if (pr && prState(pr) !== "open") {
     problems.push(
-      `PR #${pr.number} for ${branch} is ${prState(pr)}: do not push more commits to it. ` +
-        "Restart the branch from the latest origin/main (cherry-pick or rebase any unmerged " +
-        "commits onto it) and open a new PR.",
+      `PR #${pr.number} for ${branch} is ${prState(pr)}: do not push to it. ` +
+        "Restart the branch from the latest origin/main and open a new PR.",
     );
   }
   if (behindMain > 0) {
@@ -182,16 +153,8 @@ export function evaluateGuardPush(input: GuardInput): Result {
         "merge origin/main into the branch (or restart it from main), then run guard-push again.",
     );
   }
-  if (problems.length) {
-    return {
-      ok: false,
-      message: `guard-push FAILED:\n${problems.map((p) => `- ${p}`).join("\n")}`,
-    };
-  }
-  return {
-    ok: true,
-    message: `guard-push ok: ${branch} is up to date with main${pr ? ` and PR #${pr.number} is open` : ""}.`,
-  };
+  if (!problems.length) return { ok: true, message: `guard-push ok: ${branch} is safe to push.` };
+  return { ok: false, message: `guard-push FAILED:\n${problems.map((p) => `- ${p}`).join("\n")}` };
 }
 
 /** The checkbox items under "## Acceptance criteria", as plain text. */
@@ -201,9 +164,7 @@ export function extractCriteria(body: string | null | undefined): string[] {
   return [...section[1].matchAll(/^\s*[-*]\s+\[[ xX]\]\s+(.+?)\s*$/gm)].map((m) => m[1] as string);
 }
 
-export interface BodyOptions {
-  issueNumber: number;
-  criteria: string[];
+interface Notes {
   summary?: string[] | undefined;
   followUps?: string[] | undefined;
 }
@@ -211,7 +172,10 @@ export interface BodyOptions {
 const bullets = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
 
 /** Fills `.github/pull_request_template.md`: closes line, criteria as unchecked boxes, verification kept. */
-export function buildPrBody(template: string, o: BodyOptions): string {
+export function buildPrBody(
+  template: string,
+  o: Notes & { issueNumber: number; criteria: string[] },
+): string {
   let body = template.replace(/^Closes #\s*$/m, `Closes #${o.issueNumber}`);
   body = replaceSection(body, "Summary", o.summary?.length ? bullets(o.summary) : undefined);
   body = replaceSection(
@@ -229,24 +193,19 @@ export function buildPrBody(template: string, o: BodyOptions): string {
 
 /** Replaces a `## heading` section's content; with `undefined`, leaves the template text as is. */
 function replaceSection(doc: string, heading: string, content: string | undefined): string {
-  if (content === undefined) return doc;
   const start = doc.indexOf(`## ${heading}`);
-  if (start < 0) return `${doc.trimEnd()}\n\n## ${heading}\n${content}\n`;
-  const lineEnd = doc.indexOf("\n", start);
-  const next = lineEnd < 0 ? -1 : doc.indexOf("\n## ", lineEnd);
-  const head = doc.slice(0, lineEnd < 0 ? doc.length : lineEnd + 1);
-  return `${head}${content}\n${next < 0 ? "" : `${doc.slice(next)}`}`;
+  if (content === undefined || start < 0) return doc;
+  const lineEnd = doc.indexOf("\n", start) + 1;
+  const next = doc.indexOf("\n## ", lineEnd);
+  return `${doc.slice(0, lineEnd)}${content}\n${next < 0 ? "" : doc.slice(next)}`;
 }
 
-export interface OpenInput {
+export interface OpenInput extends Notes {
   issue: Issue;
   template: string;
   numstat: string;
   branch: string | null;
   existingPr: PullRequest | null;
-  summary?: string[] | undefined;
-  followUps?: string[] | undefined;
-  title?: string | undefined;
 }
 
 export type OpenPlan =
@@ -264,8 +223,7 @@ export function planOpen(input: OpenInput): OpenPlan {
     return fail(`Stop: PR #${existingPr.number} is already open for ${branch}.`);
   }
   const criteria = extractCriteria(issue.body);
-  if (!criteria.length)
-    return fail(`Stop: #${issue.number} has no acceptance criteria checkboxes.`);
+  if (!criteria.length) return fail(`Stop: #${issue.number} has no acceptance criteria.`);
   const size = measureDiff(input.numstat);
   if (!size.ok) {
     return fail(
@@ -273,15 +231,11 @@ export function planOpen(input: OpenInput): OpenPlan {
         `Comment on #${issue.number} asking the owner to split it.`,
     );
   }
-  const body = buildPrBody(input.template, {
-    issueNumber: issue.number,
-    criteria,
-    summary: input.summary,
-    followUps: input.followUps,
-  });
+  const { template, summary, followUps } = input;
+  const body = buildPrBody(template, { issueNumber: issue.number, criteria, summary, followUps });
   return {
     ok: true,
-    title: input.title ?? issue.title,
+    title: issue.title,
     body,
     size,
     message: `Diff size: ${size.counted} counted lines (limit ${MAX_CHANGED_LINES}), ${size.excluded} excluded.`,
