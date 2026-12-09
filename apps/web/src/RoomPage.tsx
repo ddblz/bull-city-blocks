@@ -96,11 +96,7 @@ function Lobby({ room, name }: { room: string; name: string }) {
                 <li key={s.seat} className={s.bot ? "seat is-bot" : "seat"}>
                   <strong>{s.name}</strong>
                   {s.seat === lobby.host && <span className="tag">host</span>}
-                  {s.bot && (
-                    <span className="tag">
-                      {s.bot} bot{s.skill ? ` · skill ${s.skill}` : ""}
-                    </span>
-                  )}
+                  {s.bot && <span className="tag">{s.bot} bot</span>}
                   {s.seat === state.seat && <span className="tag">you</span>}
                   {host && s.bot && (
                     <button

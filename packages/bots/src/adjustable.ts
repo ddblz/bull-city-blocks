@@ -2,8 +2,8 @@ import type { Move } from "@bull-city-blocks/engine";
 import { argmax, scoreMoves } from "./greedy";
 import type { Policy } from "./policy";
 
-export const MIN_SKILL = 1;
-export const MAX_SKILL = 10;
+const MIN_SKILL = 1;
+const MAX_SKILL = 10;
 export const DEFAULT_SKILL = 5;
 
 /** Whether `skill` is an integer from 1 to 10. */
@@ -14,10 +14,10 @@ export function isSkill(skill: unknown): skill is number {
 }
 
 /**
- * The softmax temperature for a skill, in the units of {@link scoreMoves} (priority tiers are 10
+ * The softmax temperature for a skill, in the units of `scoreMoves` (priority tiers are 10
  * apart). Skill 1 is hot enough to be nearly uniform; each step cools it, and skill 10 is 0: greedy.
  */
-export function skillTemperature(skill: number): number {
+function skillTemperature(skill: number): number {
   if (skill >= MAX_SKILL) return 0;
   return 10 ** (4 - (skill - MIN_SKILL) / 2);
 }
