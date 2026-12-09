@@ -13,6 +13,8 @@ interface Shared {
   nameOf: (player: string) => string;
   /** The player the game is waiting on. */
   awaited: string | null;
+  /** Sets and banks that changed in the last move (#99), as `player:first card` and `player:bank`. */
+  changed?: string[];
 }
 
 /** Opponents (#58): trays of what's public. On a phone (#59) the Table view shows a strip of chips instead. */
@@ -60,7 +62,8 @@ export function Opponents(props: Shared) {
   );
 }
 
-function Tray({ p, view, nameOf, awaited: awaitedId }: Shared & { p: Seat }) {
+function Tray({ p, view, nameOf, awaited: awaitedId, changed = [] }: Shared & { p: Seat }) {
+  const lit = (key: string) => changed.includes(`${p.id}:${key}`);
   const awaited = awaitedId === p.id;
   // Each set and the bank open on their own tap (#89), so you see just what you ask for.
   const [open, setOpen] = useState<string[]>([]);
@@ -78,7 +81,7 @@ function Tray({ p, view, nameOf, awaited: awaitedId }: Shared & { p: Seat }) {
     </ul>
   );
   return (
-    <li className={awaited ? "tray is-awaited" : "tray"}>
+    <li className={`${awaited ? "tray is-awaited" : "tray"}${lit("sets") ? " is-changed" : ""}`}>
       <div className="tray__head">
         <strong>{nameOf(p.id)}</strong>
         {awaited && <span className="tag">their move</span>}
@@ -96,7 +99,7 @@ function Tray({ p, view, nameOf, awaited: awaitedId }: Shared & { p: Seat }) {
           <li key={keyOf(s)}>
             <button
               type="button"
-              className={s.full ? "chip chip-button is-full" : "chip chip-button"}
+              className={`${s.full ? "chip chip-button is-full" : "chip chip-button"}${lit(keyOf(s)) ? " is-changed" : ""}`}
               aria-expanded={open.includes(keyOf(s))}
               onClick={() => toggle(keyOf(s))}
             >
@@ -113,7 +116,7 @@ function Tray({ p, view, nameOf, awaited: awaitedId }: Shared & { p: Seat }) {
           <li>
             <button
               type="button"
-              className="chip chip-button"
+              className={lit("bank") ? "chip chip-button is-changed" : "chip chip-button"}
               aria-expanded={open.includes("bank")}
               onClick={() => toggle("bank")}
             >

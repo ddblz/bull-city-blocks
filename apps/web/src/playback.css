@@ -1,0 +1,72 @@
+/* Laying cards down (#99): CSS transitions only. Reduced motion keeps the captions and highlights. */
+.playback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  margin: var(--space-sm) 0;
+}
+.laydown {
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin: var(--space-sm) 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-1);
+  animation: laydown-in 350ms ease-out both;
+}
+.laydown p {
+  margin: 0;
+  font-weight: 600;
+}
+.laydown--bank {
+  border-style: dashed;
+}
+.laydown__backs i {
+  display: inline-block;
+  width: 1.6rem;
+  height: 2.3rem;
+  margin-right: -0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--primary);
+  animation: laydown-draw 500ms ease-out both;
+}
+.laydown__backs i + i {
+  animation-delay: 120ms;
+}
+.is-changed {
+  outline: 3px solid var(--primary);
+  outline-offset: 1px;
+  animation: changed-pulse 900ms ease-out;
+}
+@keyframes laydown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem) scale(0.9);
+  }
+}
+@keyframes laydown-draw {
+  from {
+    opacity: 0;
+    transform: translateX(-3rem);
+  }
+}
+@keyframes changed-pulse {
+  from {
+    outline-offset: 8px;
+    outline-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .laydown,
+  .laydown__backs i,
+  .is-changed {
+    animation: none;
+  }
+}

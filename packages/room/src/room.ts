@@ -53,6 +53,9 @@ export interface RoomOptions {
   ruleset?: string;
 }
 
+/** Extra clock time for a player who has to watch others' plays first; the web client's slowest playback fits in it. */
+export const PLAYBACK_ALLOWANCE_SECONDS = 13;
+
 /**
  * One game room (ARCHITECTURE §4.3): lobby, host settings, the authoritative game and its event
  * log. Pure and synchronous: every input returns the messages to deliver; timers, sockets and bot
@@ -248,6 +251,17 @@ export class Room {
     if (!this.clock || !this.game || !wait) return null;
     const { turnSeconds, responseSeconds } = this.game.rules.clock;
     return wait.kind === "respond" || wait.kind === "pay" ? responseSeconds : turnSeconds;
+  }
+
+  /**
+   * How long the transport lets the clock run (#99): the clock seconds, plus time for the awaited
+   * player to watch what others just did, so playback never counts against them.
+   */
+  clockTimerSeconds(): number | null {
+    const seconds = this.clockSeconds();
+    const wait = this.awaitingSeat();
+    if (seconds === null || !wait) return null;
+    return this.log.at(-1)?.seat === wait.seat ? seconds : seconds + PLAYBACK_ALLOWANCE_SECONDS;
   }
 
   /** The clock ran out: make the timeout move for whoever is awaited. */

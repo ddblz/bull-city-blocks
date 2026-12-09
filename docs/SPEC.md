@@ -75,8 +75,8 @@ When the draw pile is empty, shuffle the discard pile to form a new draw pile. I
 - The attacker may Appeal your Appeal, and so on. Whoever played the last unanswered Appeal wins the exchange.
 - **Auto-pass is a per-player preference, and you can change it at any time.**
   - **On (the default):** if you have no Appeal in hand, the engine accepts the action for you immediately.
-  - **Off:** you're always asked, even when you can't Appeal. This keeps other players from learning anything about your hand from how fast you respond.
-  - In online play, the server adds a short random delay before showing an auto-pass, so the timing doesn't reveal that you had no Appeal either. Players who want a faster game can still choose Off for full control.
+  - **Off:** you're always asked, even when you can't Appeal. This hides what your hand holds from how fast you respond, and it is the way to play when you want that.
+  - Timing is a **guideline, not a rule**. With human players, bluffing is part of the game: taking your time with no Appeal in hand, or answering quickly while holding one, is a legitimate play. In online play the server adds a short random delay before showing an auto-pass, as a **default** that makes an auto-pass look like a considered answer. It is not a guarantee, and the web client's playback (other players' plays are laid down one at a time, at a speed each player picks) does not try to hide it. The delay is the server's `revealDelayMs` option, which stays adjustable. The engine's rules do not change.
 - If you hold an Appeal, you're always asked, whatever your setting.
 
 ### 3.7 Turn clock (online, optional)
@@ -91,6 +91,7 @@ When the draw pile is empty, shuffle the discard pile to form a new draw pile. I
 | Respond | Accept the action |
 | Pay | Pay automatically using the fewest cards, spending bank cash before properties and lowest-value cards first |
 
+- Online, a player who has to watch other players' plays before their own prompt appears gets **13 extra seconds** on the server's timer, so playback never counts against them. The clock the client shows still counts the ruleset's seconds from when their prompt appears.
 - Simulations ignore the clock.
 
 ### 3.8 Game length limit

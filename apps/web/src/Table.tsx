@@ -7,6 +7,7 @@ import { nextStep } from "./choice-flows";
 import { Districts } from "./Districts";
 import { type Context, describeEvent } from "./describe-event";
 import { Hand } from "./Hand";
+import { LayDown, PlaybackBar } from "./LayDown";
 import { usePhone } from "./layout-mode";
 import type { ClientState } from "./lobby-state";
 import { MapPanel } from "./MapPanel";
@@ -18,6 +19,7 @@ import { buildRecap } from "./recap";
 import { type Picked, pick, selectedCard } from "./selection";
 import { TableBar } from "./TableBar";
 import type { HistoryEntry, Move, StateMessage, View } from "./types";
+import { usePlayback } from "./usePlayback";
 import "./table.css";
 
 interface Props {
@@ -35,9 +37,20 @@ export function Table({ state, send }: Props) {
   const [recapOpen, setRecapOpen] = useState(true);
   // Each (re)connect brings a fresh recap, shown until it's closed.
   useEffect(() => setRecapOpen(state.recap.length > 0), [state.recap]);
-  const { game, lobby, over } = state;
-  const { view } = game;
+  const { lobby } = state;
   const nameOf = (player: string) => lobby.seats.find((s) => s.player === player)?.name ?? player;
+  // #99: other players' plays are laid down before the board shows their effect.
+  const playback = usePlayback(state.game, state.seat, (g) => ({
+    viewer: g.view.viewer,
+    playerName: nameOf,
+    card: (id) => g.view.cards[id] ?? state.cards[id],
+    districtName: (id) => districtName(id, g.view),
+  }));
+  // While playback runs nothing is yours to play yet: no stale moves.
+  const game = playback.busy ? { ...playback.shown, legal: [] } : playback.shown;
+  const over = playback.busy ? null : state.over;
+  const log = state.log.filter((e) => e.seq <= playback.seq);
+  const { view } = game;
   const seatName = (seat: number) => lobby.seats[seat]?.name ?? `Seat ${seat + 1}`;
   const play = (move: Move) => send({ type: "intent", move });
   const groups = groupMoves(game.legal);
@@ -104,7 +117,7 @@ export function Table({ state, send }: Props) {
             ))}
           </ol>
         </details>
-        <Log entries={state.log} ctx={ctx} />
+        <Log entries={log} ctx={ctx} />
       </section>
     );
   }
@@ -124,6 +137,17 @@ export function Table({ state, send }: Props) {
         onUpdates={state.recap.length > 0 && !recapOpen ? () => setRecapOpen(true) : undefined}
       />
       <div className="recap-slot">
+        <PlaybackBar
+          busy={playback.busy}
+          holding={playback.hold}
+          speed={playback.speed}
+          onSpeed={playback.setSpeed}
+          onSkip={playback.skip}
+          onContinue={playback.resume}
+        />
+        {playback.beatNow && playback.upcoming && (
+          <LayDown beat={playback.beatNow} view={playback.upcoming.view} />
+        )}
         {state.recap.length > 0 && !recapOpen && (
           <button type="button" className="recap-banner" onClick={() => setRecapOpen(true)}>
             Since last move{updates > 0 && ` · ${updates} for you`}
@@ -138,10 +162,16 @@ export function Table({ state, send }: Props) {
           />
         )}
       </div>
-      <Opponents view={view} nameOf={nameOf} awaited={awaited} />
+      <Opponents view={view} nameOf={nameOf} awaited={awaited} changed={playback.changed} />
 
       {me && (
-        <div className="mine">
+        <div
+          className={
+            playback.changed.some((c) => c.startsWith(`${view.viewer}:`))
+              ? "mine is-changed"
+              : "mine"
+          }
+        >
           <Districts player={me} view={view} extra={flowButton} />
           {open && chooser && (
             <Chooser
@@ -214,7 +244,7 @@ export function Table({ state, send }: Props) {
       )}
 
       <Log
-        entries={state.log}
+        entries={log}
         ctx={ctx}
         onRecap={state.recap.length > 0 && !recapOpen ? () => setRecapOpen(true) : undefined}
       />

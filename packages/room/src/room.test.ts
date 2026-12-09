@@ -1,7 +1,7 @@
 import type { Move } from "@bull-city-blocks/engine";
 import { describe, expect, it } from "vitest";
 import type { Outgoing } from "./messages";
-import { Room } from "./room";
+import { PLAYBACK_ALLOWANCE_SECONDS, Room } from "./room";
 import { join, last, newRoom, options, to } from "./test-setup";
 
 describe("Room lobby", () => {
@@ -144,6 +144,20 @@ describe("Room game", () => {
     room.timeout(); // §3.7: an idle player's turn ends
     const next = room.awaitingSeat();
     expect(next?.seat === first?.seat ? next?.kind : "passed").toMatch(/discard|passed/);
+  });
+
+  it("§3.7 a player who has to watch others' plays first gets extra clock time, so playback never counts against them (#99)", () => {
+    const room = newRoom();
+    join(room, "Ana");
+    join(room, "Ben");
+    room.handle(0, { type: "configure", clock: true });
+    room.handle(0, { type: "start" });
+    const first = room.awaitingSeat();
+    room.timeout(); // the first player's turn ends; the other player is now awaited
+    const next = room.awaitingSeat();
+    expect(next?.seat).not.toBe(first?.seat);
+    expect(room.clockSeconds()).toBe(90); // what the client shows
+    expect(room.clockTimerSeconds()).toBe(90 + PLAYBACK_ALLOWANCE_SECONDS); // what the transport waits
   });
 
   it("historyFor returns exactly the entries since a player's last move; a reconnect gets it automatically", () => {
