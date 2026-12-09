@@ -647,32 +647,20 @@ dialog.sheet .recap {
   border: 0;
   background: transparent;
 }
-.pay-stacks {
-  display: grid;
-  gap: var(--space-sm);
-  margin: var(--space-sm) 0;
-}
-.cash-stacks {
+.pay-cards {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
-  margin: 0;
+  margin: var(--space-sm) 0;
   padding: 0;
   list-style: none;
 }
-.cash-stack {
+.pay-cards label {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--outline);
-  border-radius: 8px;
 }
-.cash-stack button {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-}
-p.suggested {
+.suggested {
   margin: var(--space-xs) 0;
   padding: var(--space-xs) var(--space-sm);
   border-left: 4px solid var(--primary);

@@ -44,44 +44,19 @@ describe("the payment panel (#101)", () => {
   });
 
   it("shows the overpayment, and the player can still change the selection", () => {
-    const { getByText, getByLabelText, container } = panel(2, ["cash-3:1:1", "cash-5:1:1"]);
+    const { getByText, getByRole, container } = panel(2, ["cash-3:1:1", "cash-5:1:1"]);
     fireEvent.click(getByText("Use suggestion"));
     expect(container.querySelector(".banner")?.textContent).toContain("overpaying by $1");
-    fireEvent.click(getByLabelText("Remove one $3"));
-    fireEvent.click(getByLabelText("Add one $5"));
+    fireEvent.click(getByRole("checkbox", { name: /^\$3/ }));
+    fireEvent.click(getByRole("checkbox", { name: /^\$5/ }));
     expect(container.querySelector(".banner")?.textContent).toContain("Selected $5");
     expect(container.querySelector(".banner")?.textContent).toContain("overpaying by $3");
   });
 
-  it("payable cards show as stacks with counts", () => {
-    const bank = [
-      "cash-1:1:1",
-      "cash-1:1:2",
-      "cash-1:1:3",
-      "cash-2:1:1",
-      "cash-2:1:2",
-      "cash-3:1:1",
-    ];
-    const { container, getByLabelText, getByRole } = panel(2, bank, [
-      "west-campus:1:1",
-      "erwin-rd:1:1",
-    ]);
-    const stacks = [...container.querySelectorAll(".cash-stack")].map((s) => s.textContent);
-    expect(stacks).toHaveLength(3); // 6 bank cards, 3 stacks
-    expect(stacks[2]).toContain("$1 ×3");
-    expect(container.querySelector('section.block[aria-label="Duke, 2/3"]')).toBeTruthy();
-    fireEvent.click(getByLabelText("Add one $1"));
-    fireEvent.click(getByLabelText("Add one $1"));
-    expect(container.querySelector(".banner")?.textContent).toContain("Selected $2");
-    // properties are reachable in the panel too
-    fireEvent.click(getByRole("button", { name: /^West Campus/ }));
-    expect(container.querySelector(".banner")?.textContent).toContain("Selected $6");
-  });
-
-  it("turning suggestions off removes the suggestion but not the stacks", () => {
+  it("turning suggestions off removes the suggestion but not the cards", () => {
     const { container, getByLabelText } = panel(1, ["cash-1:1:1"]);
     fireEvent.click(getByLabelText("Show suggestions"));
     expect(container.querySelector(".suggested")).toBeNull();
-    expect(container.querySelectorAll(".cash-stack")).toHaveLength(1);
+    expect(container.querySelectorAll(".pay-cards li")).toHaveLength(1);
   });
 });

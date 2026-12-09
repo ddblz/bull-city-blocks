@@ -16,7 +16,6 @@ import {
 } from "./choice-flows";
 import { Dialog } from "./Dialog";
 import { holdingsOf, ownerOf } from "./holdings";
-import { PayStacks } from "./PayStacks";
 import { suggest, suggestPayment } from "./suggest";
 import { useSuggestions } from "./suggestions-setting";
 import type { Move, View } from "./types";
@@ -175,6 +174,8 @@ export function PaymentPanel(props: {
   const step = view.pending[0];
   const [showHints, setShowHints] = useSuggestions();
   const hint = showHints ? suggestPayment(view, props.payable, pay.debt) : null;
+  const toggle = (card: string) =>
+    setSelected((s) => (s.includes(card) ? s.filter((c) => c !== card) : [...s, card]));
   return (
     <Dialog label="Pay what you owe">
       <section className="chooser">
@@ -197,12 +198,21 @@ export function PaymentPanel(props: {
           </p>
         )}
         <SuggestionsToggle on={showHints} set={setShowHints} />
-        <PayStacks
-          view={view}
-          payable={props.payable}
-          selected={selected}
-          setSelected={setSelected}
-        />
+        <ul className="pay-cards">
+          {props.payable.map((card) => (
+            <li key={card}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(card)}
+                  onChange={() => toggle(card)}
+                  aria-label={instanceLabel(card, view)}
+                />
+                <Face id={card} view={view} compact selected={selected.includes(card)} />
+              </label>
+            </li>
+          ))}
+        </ul>
         <button
           type="button"
           className="primary"
