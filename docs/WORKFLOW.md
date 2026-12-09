@@ -31,11 +31,13 @@ There are two human gates, and nothing gets past them on its own:
 
 ## 2. Hard guardrails (enforced, not just requested)
 
+The server-side settings behind these are in §7. `.claude/settings.json` is only a second line of defense.
+
 | Guardrail | How it's enforced |
 |---|---|
 | No direct pushes to `main` | GitHub branch protection on `main`: pull request required and force pushes blocked. Claude acts through the owner's GitHub identity, so GitHub's "required approvals" can't be used: the owner's merge **is** the approval |
 | Claude can't merge or approve | `.claude/settings.json` denies `gh pr merge`, approve and merge calls through `gh api`, pushes to `main`, and `DELETE` calls. Cloud sessions also can't change repo settings or branch protection; the GitHub proxy refuses those writes |
-| CI must pass | Required status checks in branch protection (added once #2 lands) |
+| CI must pass | The `main` ruleset requires the single `ci-gate` check (§7) |
 | Small pull requests | CI fails when the diff is over **400 changed lines**, excluding lockfiles, `content/`, `reports/`, `docs/`, test files (`*.test.ts`), fixtures (`fixtures/`, `__fixtures__/`) and stylesheets (`*.css`) |
 | No surprise dependencies | CI fails when `package.json` dependencies change unless the issue has the `deps-approved` label |
 | No secrets in cloud sessions | The environment has no production credentials, and network access is limited to package registries and GitHub |
@@ -91,3 +93,47 @@ Each step requires the owner's go-ahead:
 1. A scheduled task picks up the oldest `ready` issue once a day.
 2. When a pull request opens, a review session starts automatically.
 3. Auto-merge for `size:S` pull requests that touch only `rulesets/` and `reports/`.
+
+## 7. Repository settings (owner only)
+
+§2 lists the guardrails. This section is the **server-side** enforcement behind them. Only the owner can change these settings; Claude sessions are denied by design and must not try. `.claude/settings.json` is a second line of defense for the same rules, not the primary one: it blocks accidents, but a determined session can find a way around a command-pattern deny list, and a GitHub ruleset cannot be bypassed that way.
+
+### 7.1 Ruleset on `main` (Settings → Rules → Rulesets → New branch ruleset)
+
+| Setting | Value | Why |
+|---|---|---|
+| Target | Default branch (`main`), enforcement **Active** | A ruleset in "Evaluate" mode enforces nothing |
+| Restrict deletions | On | `main` can't be deleted |
+| Block force pushes | On | History on `main` can't be rewritten |
+| Require a pull request before merging | On, **1 approval**, **Require review from Code Owners**, dismiss stale approvals on new commits | Nothing reaches `main` without the owner (`.github/CODEOWNERS`). Dismissing stale approvals stops a push after approval from slipping in |
+| Require status checks to pass | Only **`ci-gate`**, with "Require branches to be up to date" on | One stable name. Adding, renaming or removing a CI job never silently drops it from the required set. A PR can't merge before CI has finished, because a pending or missing `ci-gate` blocks it |
+| Bypass list | Empty | Not even the owner can push straight to `main` |
+
+`ci-gate` (in `.github/workflows/ci.yml`) `needs` `check`, `diff-size`, `deps-gate` and `sim-smoke` and runs with `if: always()`. It fails unless all four finished `success`, so a failed, cancelled or skipped job turns it red. To add a CI check: add it to the workflow and to `ci-gate`'s `needs`. Don't touch the ruleset.
+
+### 7.2 A separate GitHub identity for Claude sessions
+
+Claude sessions must not use the owner's token. Otherwise GitHub treats the PR author and the approver as the same person, and "required approvals" can't separate them.
+
+1. Create a GitHub App (preferred) or a machine user, for example `bull-city-blocks-claude`.
+2. Install it on **this repository only**.
+3. Permissions: Contents read & write, Pull requests read & write, Issues read & write, Metadata read. **No** Administration, no Actions/Workflows write, no merge or delete rights. With a machine user, give it **Write** (not Maintain or Admin) as a collaborator.
+4. It must not be a code owner and must not be in the ruleset bypass list. Because the owner is the sole code owner, its approval can't count either.
+5. Store its credentials as the cloud environment's GitHub credential, replacing the owner's token. Rotate them if exposed.
+
+Result: a PR opened by Claude needs the owner's approval, and the Claude identity can't approve or merge it.
+
+### 7.3 How the owner verifies each setting
+
+Record the output in the PR that introduces the settings (not in the repo).
+
+| Check | How | Expected |
+|---|---|---|
+| Ruleset active | `gh api repos/ddblz/bull-city-blocks/rulesets --jq '.[] \| {name, enforcement}'`, or the Rules settings page | `main` ruleset, `enforcement: active` |
+| Rules in effect | `gh api repos/ddblz/bull-city-blocks/rules/branches/main --jq '.[].type'` | includes `deletion`, `non_fast_forward`, `pull_request`, `required_status_checks` |
+| One required check | `gh api repos/ddblz/bull-city-blocks/rules/branches/main --jq '.[] \| select(.type=="required_status_checks") \| .parameters.required_status_checks[].context'` | exactly `ci-gate` |
+| Direct push rejected | `git push origin HEAD:main` from a scratch clone, then the same with `--force` | Both rejected by GitHub |
+| `ci-gate` goes red | Open a throwaway draft PR with a deliberate lint error | `check` fails, `ci-gate` fails, merge button blocked. Close the PR without merging |
+| Can't merge before CI finishes | On any fresh PR, look at the merge box right after the push | Blocked while `ci-gate` is pending |
+| Claude identity limits | A PR opened by the Claude identity | Merge blocked until the owner approves; the identity's own approval or merge attempt is rejected |
+| App permissions | The App's settings page, or `gh api /repos/ddblz/bull-city-blocks/installation` as the App | Only the permissions listed in §7.2, installed on one repository |
