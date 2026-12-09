@@ -672,10 +672,14 @@ dialog.sheet .recap {
   min-width: 2.75rem;
   min-height: 2.75rem;
 }
-.suggested {
+p.suggested {
   margin: var(--space-xs) 0;
   padding: var(--space-xs) var(--space-sm);
   border-left: 4px solid var(--primary);
+}
+button .suggested {
+  display: block;
+  font-size: 0.875rem;
 }
 .tile.is-selected {
   outline: 3px solid var(--primary);

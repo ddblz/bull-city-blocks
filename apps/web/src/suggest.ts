@@ -86,24 +86,30 @@ export function suggest(
     });
   }
   const top = best as { option: string | null; rank: [number, number]; move: Move } | null;
-  return (
-    top && { option: top.option, reason: reasonFor(view, field, top.option, top.rank[1], top.move) }
-  );
+  const reason = top && reasonFor(view, field, top.option, top.rank[1], top.move);
+  return top && reason ? { option: top.option, reason } : null;
 }
 
+/** One line for the winner, or null when it would only claim "$0" (that says nothing). */
 function reasonFor(
   view: View,
   field: Field,
   option: string | null,
   detail: number,
   move: Move,
-): string {
+): string | null {
   if (option === null) return "Keeps your plays";
   switch (field) {
-    case "target":
-      if (move.type === "playAction" && move.district !== undefined)
-        return `Biggest rent: $${detail}`;
-      return `They have the most cash ($${detail})`;
+    case "target": {
+      if (move.type === "playAction" && move.take) {
+        const set = completes(view, move.take);
+        if (set) return `Has a card that completes your ${set} set`;
+      }
+      if (detail <= 0) return null;
+      return move.type === "playAction" && move.district !== undefined
+        ? `Biggest rent: $${detail}`
+        : `They have the most cash ($${detail})`;
+    }
     case "take": {
       const set = completes(view, option);
       return set ? `Completes your ${set} set` : `Highest-value card ($${detail})`;
@@ -111,7 +117,7 @@ function reasonFor(
     case "give":
       return `Lowest-value card ($${-detail})`;
     case "district":
-      return `Biggest rent: $${detail}`;
+      return detail > 0 ? `Biggest rent: $${detail}` : null;
     default:
       return "Doubles the rent";
   }

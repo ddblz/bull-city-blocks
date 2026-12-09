@@ -103,11 +103,21 @@ describe("suggestions for choices (#101)", () => {
   });
 
   it("a tie goes to the first option", () => {
-    const { step, hint } = first("wild-rent:1:1", ({ me, take }) => {
+    const { step, hint } = first("wild-rent:1:1", ({ me, p2, p3, take }) => {
+      me.hand = take(["wild-rent:1:1"]);
+      me.tableau = [setOf("duke", take(["erwin-rd:1:1"]))];
+      p2.bank = take(["cash-1:1:1"]);
+      p3.bank = take(["cash-1:1:2"]);
+    });
+    expect(hint?.option).toBe(step.options[1]); // the first real option; None is not one
+  });
+
+  it("says nothing when the only claim would be $0", () => {
+    const { hint } = first("wild-rent:1:1", ({ me, take }) => {
       me.hand = take(["wild-rent:1:1"]);
       me.tableau = [setOf("duke", take(["erwin-rd:1:1"]))];
     });
-    expect(hint?.option).toBe(step.options[1]); // the first real option; None is not one
+    expect(hint).toBeNull();
   });
 
   it("§3.1 uses only the viewer's view: other players' hands change nothing", () => {

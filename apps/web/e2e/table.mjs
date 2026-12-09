@@ -67,7 +67,7 @@ async function step(page) {
   const pay = mine.locator(".chooser", { hasText: "You owe" });
   const choose = mine.locator(".chooser").filter({ hasNotText: /You owe|Appeals so far/ });
   if (await pay.count()) {
-    for (const box of await pay.getByRole("checkbox").all()) await box.check();
+    await pay.getByRole("button", { name: "Use suggestion" }).click();
     await pay.getByRole("button", { name: /^Pay/ }).click();
   } else if (await mine.getByRole("button", { name: "Accept" }).count()) {
     await mine.getByRole("button", { name: "Accept" }).first().click();
