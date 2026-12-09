@@ -1,5 +1,6 @@
 {
   "permissions": {
+    "allow": ["Bash(pnpm flow *)"],
     "deny": [
       "Bash(git push * main)",
       "Bash(git push * main:*)",
