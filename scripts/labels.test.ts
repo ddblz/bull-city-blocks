@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { closedIssues, type LabelEvent, labelChanges } from "./labels";
 
@@ -112,5 +113,27 @@ describe("labelChanges", () => {
     expect(labelChanges({ type: "cleanup", issues })).toEqual([
       { issue: 4, add: [], remove: ["in-progress"] },
     ]);
+  });
+});
+
+describe("the labels workflow file", () => {
+  const workflow = readFileSync(
+    new URL("../.github/workflows/labels.yml", import.meta.url),
+    "utf8",
+  );
+  // Strip comments, which explain why the other trigger isn't used.
+  const code = workflow
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("#"))
+    .join("\n");
+
+  it("§4 uses pull_request, not pull_request_target (blocked on public repos)", () => {
+    expect(code).toMatch(/^ {2}pull_request:/m);
+    expect(code).not.toContain("pull_request_target");
+  });
+
+  it("§4 checks out the PR's base commit, not its head", () => {
+    expect(code).toContain("github.event.pull_request.base.sha");
+    expect(code).not.toContain("pull_request.head");
   });
 });

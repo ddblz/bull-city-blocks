@@ -1,11 +1,14 @@
 name: Labels
 
 # Keeps issue labels in step with the work (docs/WORKFLOW.md §4).
-# pull_request_target runs this file from `main` with a token that can write labels. It never
-# checks out or runs the PR's code: the PR body reaches the script only as the event payload,
-# which the script parses as data.
+# Runs on `pull_request`, not `pull_request_target`: GitHub restricts `pull_request_target` on
+# public repositories by default, so every PR run ended in `startup_failure`. All of this project's
+# PRs come from branches in this repository, so the token gets the permissions declared below.
+# To keep the old safety property, the job checks out the PR's *base* commit: the script that
+# runs with the write token comes from the base branch, never from the PR's own code. The PR body
+# reaches the script only as the event payload, which the script parses as data.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, edited, closed]
   issues:
     types: [labeled]
@@ -29,7 +32,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7 # default ref for pull_request_target is the base branch
+      - uses: actions/checkout@v7
+        with:
+          # the PR's base commit, not its head (other events: the default branch)
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
