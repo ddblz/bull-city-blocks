@@ -144,7 +144,8 @@ export function evaluateGuardPush(input: GuardInput): Result {
   if (pr && prState(pr) !== "open") {
     problems.push(
       `PR #${pr.number} for ${branch} is ${prState(pr)}: do not push to it. ` +
-        "Restart the branch from the latest origin/main and open a new PR.",
+        "Never reuse a branch whose PR is done: use a new session for the next issue, " +
+        "or start a new branch from the latest origin/main (docs/WORKFLOW.md §1).",
     );
   }
   if (behindMain > 0) {

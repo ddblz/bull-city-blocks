@@ -29,6 +29,15 @@ There are two human gates, and nothing gets past them on its own:
 - **Gate 1:** an issue isn't worked on until the owner adds the `ready` label.
 - **Gate 2:** nothing reaches `main` without the owner's approval and a merge. Claude cannot merge.
 
+### Branch rule: one issue, one session, one branch, one PR
+
+Each PR has exactly one `Closes #N`. The 400-line limit and the review step both assume that.
+
+- **Default: one session per issue.** A cloud session may only push to the branch it was given (for example `claude/<topic>`). `/implement-issue N` works on that branch and opens one PR from it.
+- **Several issues in a row:** start a new session for each. Alternatively, in one session, start a new branch from the latest `origin/main` after each merge (`claude/issue-N-<slug>`), which only works where the environment allows pushing more than one branch.
+- **Never** push to a branch whose PR is merged or closed, and never stack a second issue's commits on a branch. `pnpm flow guard-push` fails in both cases, and `pnpm flow open` runs the same check. `/implement-issue` also stops at the start if the branch already holds commits for another issue.
+- **Pushable branches (owner setting):** sessions push to `claude/*` branches. No other pattern is configured, so `/implement-issue` never invents one. If the owner enables more patterns in the cloud environment, record them on this line.
+
 ## 2. Hard guardrails (enforced, not just requested)
 
 The server-side settings behind these are in §7. `.claude/settings.json` is only a second line of defense.
@@ -83,7 +92,7 @@ The server-side settings behind these are in §7. `.claude/settings.json` is onl
 | Command | Who runs it | What it does |
 |---|---|---|
 | `/draft-issue <idea>` | Owner | Asks up to 3 clarifying questions, then writes an issue using the template, with acceptance criteria and a test plan, and opens it with the `draft` label |
-| `/implement-issue <N>` | Owner (starts the session) | Checks for the `ready` label, branches, implements, tests, runs a full simulation for `variant` issues, opens a pull request |
+| `/implement-issue <N>` | Owner (starts the session) | Checks for the `ready` label, uses the session's branch (§1), implements, tests, runs a full simulation for `variant` issues, opens a pull request |
 | `/review-pr <N>` | Owner (in a fresh session) | Reviews the pull request against the issue and the spec, then posts comments. It never approves |
 
 ## 6. Automation later (opt-in)
