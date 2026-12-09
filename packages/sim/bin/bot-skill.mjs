@@ -20,7 +20,6 @@ function runGames(skill, from, to) {
   if (!rules.ok || !content.ok) throw new Error("bad rules or content");
   const bot = adjustable(skill);
   let wins = 0;
-  let stalls = 0;
   for (let g = from; g < to; g++) {
     const seat = g % 2;
     const game = playGame(
@@ -30,9 +29,8 @@ function runGames(skill, from, to) {
       `skill:${skill}:${g}`,
     );
     if (game.result === seat) wins += 1;
-    else if (game.result === "stall") stalls += 1;
   }
-  return { wins, stalls };
+  return wins;
 }
 
 if (!isMainThread) {
@@ -60,10 +58,11 @@ if (!isMainThread) {
     for (let from = 0; from < games; from += chunk)
       parts.push(run({ skill, from, to: Math.min(games, from + chunk) }));
     const done = await Promise.all(parts);
-    const wins = done.reduce((n, p) => n + p.wins, 0);
-    const stalls = done.reduce((n, p) => n + p.stalls, 0);
-    const est = wilson(wins, games);
-    rows.push({ skill, wins, stalls, est });
+    const est = wilson(
+      done.reduce((n, w) => n + w, 0),
+      games,
+    );
+    rows.push({ skill, est });
     console.log(
       `skill ${skill}: ${(est.value * 100).toFixed(1)}% [${(est.low * 100).toFixed(1)}, ${(est.high * 100).toFixed(1)}]`,
     );
@@ -76,11 +75,10 @@ if (!isMainThread) {
     "Win rate is wins / games (a stalled game is not a win). 95% Wilson intervals.",
     "Reproduce: `pnpm bot-skill`.",
     "",
-    "| Skill | Win rate | 95% CI | Stalls |",
-    "|---|---|---|---|",
+    "| Skill | Win rate | 95% CI |",
+    "|---|---|---|",
     ...rows.map(
-      (r) =>
-        `| ${r.skill} | ${pct(r.est.value)} | ${pct(r.est.low)} to ${pct(r.est.high)} | ${r.stalls} |`,
+      (r) => `| ${r.skill} | ${pct(r.est.value)} | ${pct(r.est.low)} to ${pct(r.est.high)} |`,
     ),
     "",
   ].join("\n");
