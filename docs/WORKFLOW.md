@@ -55,15 +55,26 @@ There are two human gates, and nothing gets past them on its own:
 
 ## 4. Issue lifecycle and labels
 
-| Label | Meaning |
+| Label | Meaning | Set by | Removed by |
+|---|---|---|---|
+| `draft` | Written by Claude, not yet approved | `/draft-issue` | The labels workflow, when `ready` is added |
+| `ready` | Approved by the owner, OK to implement | Owner | The labels workflow, when the closing PR merges |
+| `in-progress` | A session is working on it | The labels workflow, when a PR with `Closes #N` is opened, reopened or edited and #N is `ready` | The labels workflow, when that PR is merged or closed |
+| `blocked` | The agent stopped and needs the owner | The agent (with its `blocked:` comment) | The labels workflow, when the closing PR merges; otherwise the owner |
+| `variant` | Proposes a rule variant, so a simulation report is required | Whoever drafts the issue | Never |
+| `deps-approved` | The owner allows dependency changes for this issue | Owner | Never |
+| `size:S` / `size:M` | Size estimate | Whoever drafts the issue | Never |
+
+`.github/workflows/labels.yml` keeps the working labels in step (logic in `scripts/labels.ts`; it uses only the built-in `GITHUB_TOKEN` and `gh api`). It reads every `Closes #N` in a PR body, so one PR can move several issues. Sessions can't delete labels, so removal is the workflow's job. It never touches `size:*`, `variant`, `deps-approved` or `bug`, and running it twice changes nothing.
+
+| Event | Effect |
 |---|---|
-| `draft` | Written by Claude, not yet approved |
-| `ready` | Approved by the owner, OK to implement |
-| `in-progress` | A session is working on it |
-| `blocked` | The agent stopped and needs the owner |
-| `variant` | Proposes a rule variant, so a simulation report is required |
-| `deps-approved` | The owner allows dependency changes for this issue |
-| `size:S` / `size:M` | Size estimate |
+| PR opened, reopened or edited, with `Closes #N` | Adds `in-progress` to #N, only if #N is `ready` |
+| PR merged | Removes `in-progress`, `ready`, `draft` and `blocked` from each closed issue |
+| PR closed without merging | Removes `in-progress` from each linked issue |
+| `ready` added to an issue | Removes `draft` |
+
+**One-off cleanup.** Issues that were closed before the workflow existed (#87, #94, #95) still carry `in-progress`. After the workflow is merged, the owner runs *Actions → Labels → Run workflow* with `issues` set to `87 94 95`. That removes the working labels from those issues, and only if they are closed.
 
 ## 5. Commands (Claude Code skills in `.claude/skills/`)
 
