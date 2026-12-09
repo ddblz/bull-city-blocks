@@ -660,6 +660,19 @@ dialog.sheet .recap {
   align-items: flex-start;
   gap: var(--space-xs);
 }
+.suggested {
+  margin: var(--space-xs) 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-left: 4px solid var(--primary);
+}
+button .suggested {
+  display: block;
+  font-size: 0.875rem;
+}
+.tile.is-selected {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
 .recap li.affected {
   padding-left: 0.4rem;
   border-left: 4px solid var(--primary);

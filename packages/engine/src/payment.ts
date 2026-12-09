@@ -69,12 +69,27 @@ export function cheapestPayment(
   amount: number,
 ): CardInstanceId[] | null {
   const ok = new Set(payableCards(s, p));
-  const bank = p.bank.filter((c) => ok.has(c)).sort();
-  const tableau = p.tableau
-    .flatMap(setCards)
-    .filter((c) => ok.has(c))
-    .sort();
-  const cards = [...bank, ...tableau].filter((c) => (s.cards[c]?.value ?? 0) > 0);
+  return cheapestCards(
+    p.bank.filter((c) => ok.has(c)),
+    p.tableau.flatMap(setCards).filter((c) => ok.has(c)),
+    (c) => s.cards[c]?.value ?? 0,
+    amount,
+  );
+}
+
+/**
+ * The selection behind {@link cheapestPayment}, over plain ids and values so a client can run it on
+ * its own view and never disagree with Autopay. `bank` and `tableau` are the cards that can pay.
+ */
+export function cheapestCards(
+  bankCards: readonly CardInstanceId[],
+  tableauCards: readonly CardInstanceId[],
+  worth: (card: CardInstanceId) => number,
+  amount: number,
+): CardInstanceId[] | null {
+  const bank = [...bankCards].sort();
+  const tableau = [...tableauCards].sort();
+  const cards = [...bank, ...tableau].filter((c) => worth(c) > 0);
   interface Pick {
     tableau: number;
     count: number;
@@ -82,7 +97,7 @@ export function cheapestPayment(
   }
   const best: (Pick | undefined)[] = [{ tableau: 0, count: 0, cards: [] }];
   for (const card of cards) {
-    const value = s.cards[card]?.value ?? 0;
+    const value = worth(card);
     const inTableau = bank.includes(card) ? 0 : 1;
     for (let sum = best.length - 1 + value; sum >= value; sum--) {
       const before = best[sum - value];

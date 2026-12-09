@@ -70,8 +70,8 @@ describe("the steal popup shows blocks (#100)", () => {
 
   it("the player step says how much each player has", () => {
     const { container } = openBuyout();
-    expect(buttons(container)).toContain("Player 2 · 2 sets · $4 bank");
-    expect(buttons(container)).toContain("Player 3 · 1 set · $0 bank");
+    expect(buttons(container).some((b) => b?.startsWith("Player 2 · 2 sets · $4 bank"))).toBe(true);
+    expect(buttons(container).some((b) => b?.startsWith("Player 3 · 1 set · $0 bank"))).toBe(true);
   });
 
   it("a wild is labelled in its block, with the district it stands in", () => {
@@ -188,5 +188,39 @@ describe("Wild Rent (#100)", () => {
     expect(text).toContain("Hayti 1/");
     expect(text).toContain("Transit 2/4");
     expect(container.querySelectorAll(".blocks-of")).toHaveLength(2);
+  });
+});
+
+describe("suggestions in the popup (#101)", () => {
+  const wildRent: Stage = ({ me, p2, p3, take }) => {
+    me.hand = take(["wild-rent:1:1"]);
+    me.tableau = [setOf("duke", take(["erwin-rd:1:1"]))];
+    p2.bank = take(["cash-1:1:1"]);
+    p3.bank = take(["cash-5:1:1"]);
+  };
+
+  beforeEach(() => localStorage.clear());
+
+  it("the Suggested badge appears on one option and every option can still be chosen", () => {
+    const { container } = open("wild-rent:1:1", wildRent);
+    const badges = container.querySelectorAll(".suggested");
+    expect(badges).toHaveLength(1);
+    expect(badges[0]?.textContent).toContain("Suggested");
+    expect(badges[0]?.textContent).toContain("They have the most cash ($5)");
+    expect(badges[0]?.closest("button")?.textContent).toContain("Player 3");
+    expect(buttons(container).filter((b) => b?.startsWith("Player"))).toHaveLength(2);
+    for (const b of container.querySelectorAll<HTMLButtonElement>("button"))
+      expect(b.disabled).toBe(false);
+  });
+
+  it("turning suggestions off removes the badges, and the choice is remembered", () => {
+    const { container, getByLabelText } = open("wild-rent:1:1", wildRent);
+    fireEvent.click(getByLabelText("Show suggestions"));
+    expect(container.querySelectorAll(".suggested")).toHaveLength(0);
+    expect(localStorage.getItem("bcb:suggestions")).toBe("off");
+    cleanup();
+    expect(open("wild-rent:1:1", wildRent).container.querySelectorAll(".suggested")).toHaveLength(
+      0,
+    );
   });
 });
