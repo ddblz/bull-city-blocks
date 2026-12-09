@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { MoveButton } from "./Cards";
 import { Chooser, PaymentPanel, ResponsePanel } from "./Choices";
 import { cardLabel, districtName } from "./card";
-import { nextStep } from "./choice-flows";
+import { nextStep, targetsPlayer } from "./choice-flows";
 import { Districts } from "./Districts";
 import { type Context, describeEvent } from "./describe-event";
 import { Hand } from "./Hand";
@@ -84,7 +84,7 @@ export function Table({ state, send }: Props) {
     if (!moves || !first) return null;
     const start = () => {
       const step = nextStep(moves, {});
-      if (step.kind === "done") play(step.move);
+      if (step.kind === "done" && !targetsPlayer(step.move)) play(step.move);
       else setOpen(id);
     };
     return (

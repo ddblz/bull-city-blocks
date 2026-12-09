@@ -62,3 +62,16 @@ describe("opponent trays (#89, #94)", () => {
     expect(opened(container)).toEqual([]);
   });
 });
+
+describe("the tray uses the shared block component (#100)", () => {
+  it("a wild in a tray's block is labelled with the district it stands in", () => {
+    const { view } = table(({ p2, take }) => {
+      p2.tableau = [setOf("duke", take(["erwin-rd:1:1", "wild-downtown-duke:1:1"]))];
+    });
+    const { container } = render(<Opponents view={view} nameOf={nameOf} awaited={null} />);
+    fireEvent.click(chip(container, "Duke 2/3"));
+    const section = container.querySelector(".tray__open.block") as Element;
+    expect(section.textContent).toContain("Wild in Duke");
+    expect(section.textContent).toContain("Duke 2/3");
+  });
+});

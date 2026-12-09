@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appealChain, nextStep, payment } from "./choice-flows";
+import { appealChain, confirmText, nextStep, payment, targetsPlayer } from "./choice-flows";
 import type { Move, View } from "./types";
 
 const player = "p0";
@@ -144,5 +144,43 @@ describe("Appeal chain (#38, SPEC §3.6)", () => {
 
   it("is null when nobody is responding", () => {
     expect(appealChain(view([]))).toBeNull();
+  });
+});
+
+describe("moves that need a confirm step (#100)", () => {
+  const cards = {
+    buyout: { name: "Buyout" },
+    erwin: { name: "Erwin Rd" },
+    rent: { name: "Wild Rent" },
+  };
+  const v = {
+    cards,
+    districts: { duke: { name: "Duke" } },
+  } as unknown as View;
+  const name = (p: string) => `Player ${p.slice(1)}`;
+
+  it("steals, Assessment, Construction Delay and Wild Rent name a target; the rest don't", () => {
+    expect(
+      targetsPlayer({ type: "playAction", player, card: "buyout", target: "p2", take: "erwin" }),
+    ).toBe(true);
+    expect(
+      targetsPlayer({ type: "playRent", player, card: "rent", district: "duke", target: "p2" }),
+    ).toBe(true);
+    expect(targetsPlayer({ type: "playAction", player, card: "walk-off-win" })).toBe(false);
+    expect(targetsPlayer({ type: "playRent", player, card: "rent", district: "duke" })).toBe(false);
+    expect(targetsPlayer({ type: "endTurn", player })).toBe(false);
+  });
+
+  it("the confirm text names the card, the player and what is taken", () => {
+    const buyout: Move = {
+      type: "playAction",
+      player,
+      card: "buyout",
+      target: "p2",
+      take: "erwin",
+    };
+    expect(confirmText(buyout, v, name)).toBe("Play Buyout on Player 2, taking Erwin Rd?");
+    const rent: Move = { type: "playRent", player, card: "rent", district: "duke", target: "p2" };
+    expect(confirmText(rent, v, name)).toBe("Play Wild Rent on Player 2 for Duke?");
   });
 });

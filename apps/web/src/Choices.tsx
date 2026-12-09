@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Blocks, type CardPick } from "./Blocks";
 import { Face } from "./Cards";
 import { cardLabel, districtName, instanceLabel } from "./card";
 import {
   appealChain,
+  confirmText,
   type Field,
   fieldOf,
   matching,
@@ -10,6 +12,7 @@ import {
   type Picked,
   PROMPT,
   payment,
+  targetsPlayer,
 } from "./choice-flows";
 import { Dialog } from "./Dialog";
 import { holdingsOf, ownerOf } from "./holdings";
@@ -30,13 +33,6 @@ export function Chooser(props: {
   const [picked, setPicked] = useState<Picked>({});
   const step = nextStep(props.candidates, picked);
   const left = matching(props.candidates, picked);
-  /** The set or bank a card sits in, so a "Take which card?" choice says whose it is. */
-  const where = (card: string) => {
-    const o = ownerOf(view, card);
-    if (!o) return "";
-    const whose = o.player === view.viewer ? "your" : `${props.nameOf(o.player)}'s`;
-    return o.bank ? ` — ${whose} bank` : ` — ${whose} ${o.held.name} (${o.held.label})`;
-  };
   const label = (field: Field, value: string | null) => {
     if (field === "hike") return value === null ? "No" : "Yes, with Rent Hike";
     if (value === null) return "None";
@@ -51,58 +47,78 @@ export function Chooser(props: {
         owner?.type === "playAction" && owner.target ? ` — ${props.nameOf(owner.target)}'s` : "";
       return `${districtName(value, view)}${who}`;
     }
-    return `${instanceLabel(value, view)}${where(value)}`;
+    return instanceLabel(value, view);
   };
   /** The players this choice is about, so the popup can show what each of them has on the table. */
   const involved = [
-    ...new Set(left.flatMap((m) => (m.type === "playAction" && m.target ? [m.target] : []))),
+    ...new Set(
+      left.flatMap((m) =>
+        (m.type === "playAction" || m.type === "playRent") && m.target ? [m.target] : [],
+      ),
+    ),
   ];
-  const names = (cards: string[]) => cards.map((c) => view.cards[c]?.name ?? "?").join(", ");
   const choose = (field: Field, value: string | null) => {
     const next = { ...picked, [field]: value };
     const after = nextStep(props.candidates, next);
-    if (after.kind === "done") {
+    // Tapping a card (or answering the last question) plays; any other choice that lands on a move
+    // against a player is confirmed first, so they see what it will do.
+    const decided = field === "take" || field === "give" || field === "hike";
+    if (after.kind === "done" && (decided || !targetsPlayer(after.move))) {
       props.onPlay(after.move);
       props.onClose();
     } else setPicked(next);
   };
+  const choosing = step.kind === "choose" ? step : null;
+  const byCard = choosing?.field === "take" || choosing?.field === "give";
+  const pick: CardPick | undefined =
+    choosing && byCard
+      ? {
+          can: (card) => choosing.options.includes(card),
+          why: (card) => (ownerOf(view, card)?.held?.full ? "Complete set" : "Can't be chosen"),
+          onPick: (card) => choose(choosing.field, card),
+        }
+      : undefined;
+  /** Whose blocks to show: your own for "give which of yours", otherwise the players involved. */
+  const shown = choosing?.field === "give" ? [view.viewer] : involved;
   return (
     <Dialog label="Choose" onClose={props.onClose}>
       <section className="chooser">
         <p className="banner">{instanceLabel(props.card, view)}</p>
-        {step.kind === "choose" && involved.length > 0 && (
-          <ul className="holdings-list" aria-label="What they have">
-            {involved.map((id) => {
-              const h = holdingsOf(view, id);
-              return (
-                <li key={id}>
-                  <strong>{props.nameOf(id)}</strong>
-                  {h.sets.length === 0 && h.bank.length === 0 && <span> has nothing yet</span>}
-                  <ul>
-                    {h.sets.map((s) => (
-                      <li key={s.set.cards[0] ?? s.name} className={s.full ? "is-full" : undefined}>
-                        {s.name} {s.label}: {names(s.cards)}
-                      </li>
-                    ))}
-                    {h.bank.length > 0 && (
-                      <li>
-                        Bank ${h.bankTotal}: {names(h.bank)}
-                      </li>
-                    )}
-                  </ul>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {step.kind === "choose" && (
+        {step.kind !== "none" &&
+          shown.map((id) => (
+            <section key={id} className="blocks-of" aria-label={`${props.nameOf(id)}'s blocks`}>
+              <h3>{id === view.viewer ? "Yours" : props.nameOf(id)}</h3>
+              <Blocks view={view} player={id} pick={pick} />
+            </section>
+          ))}
+        {choosing && (
           <>
-            <p>{PROMPT[step.field]}</p>
-            {step.options.map((value) => (
-              <button key={value ?? "none"} type="button" onClick={() => choose(step.field, value)}>
-                {label(step.field, value)}
-              </button>
-            ))}
+            <p>{PROMPT[choosing.field]}</p>
+            {!byCard &&
+              choosing.options.map((value) => (
+                <button
+                  key={value ?? "none"}
+                  type="button"
+                  onClick={() => choose(choosing.field, value)}
+                >
+                  {label(choosing.field, value)}
+                </button>
+              ))}
+          </>
+        )}
+        {step.kind === "done" && (
+          <>
+            <p className="confirm">{confirmText(step.move, view, props.nameOf)}</p>
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                props.onPlay(step.move);
+                props.onClose();
+              }}
+            >
+              Confirm
+            </button>
           </>
         )}
         {Object.keys(picked).length > 0 && (

@@ -10,95 +10,101 @@ beforeEach(() => stubBrowser(false));
 
 const nameOf = (id: string) => `Player ${id.slice(1)}`;
 
-/** p1 holds a Buyout; p2 has a complete Hayti (with a Landmark), an unfinished Duke and $4; p3 has Transit 2/4. */
-function buyout() {
-  const t = table(({ me, p2, p3, take }) => {
-    me.hand = take(["buyout:1:1"]);
-    p2.tableau = [
-      setOf("hayti", take(["fayetteville-st:1:1", "lawson-st:1:1", "alston-ave:1:1"]), {
-        landmark: take(["carolina-theatre:1:1"])[0] as string,
-      }),
-      setOf("duke", take(["erwin-rd:1:1"])),
-    ];
-    p2.bank = take(["cash-1:1:1", "cash-3:1:1"]);
-    p3.tableau = [setOf("transit", take(["durham-station:1:1", "godurham:1:1"]))];
-  });
-  const candidates = t.moves.filter((m) => m.type === "playAction" && m.card === "buyout:1:1");
-  return { ...t, candidates };
-}
+type Stage = Parameters<typeof table>[0];
 
-const open = (onPlay: (m: Move) => void = () => {}) => {
-  const { view, candidates } = buyout();
+/** Opens the Chooser for one card of p1's, on a table set up by `stage`. */
+function open(
+  card: string,
+  stage: Stage,
+  opts: { keep?: (m: Move) => boolean; onPlay?: (m: Move) => void; onClose?: () => void } = {},
+) {
+  const { view, moves } = table(stage);
+  const candidates = moves.filter(
+    (m) => "card" in m && m.card === card && (opts.keep ?? (() => true))(m),
+  );
   return render(
     <Chooser
-      card="buyout:1:1"
+      card={card}
       candidates={candidates}
       view={view}
       nameOf={nameOf}
-      onPlay={onPlay}
-      onClose={() => {}}
+      onPlay={opts.onPlay ?? (() => {})}
+      onClose={opts.onClose ?? (() => {})}
     />,
   );
-};
-const buttons = (c: HTMLElement) => [...c.querySelectorAll("button")].map((b) => b.textContent);
-const holdings = (c: HTMLElement) => c.querySelector(".holdings-list")?.textContent ?? "";
+}
 
-describe("the steal popup (#89, #94)", () => {
-  it("§4.5 the Buyout popup shows each target's sets and bank", () => {
-    const { container } = open();
-    const text = holdings(container);
-    expect(text).toContain("Player 2");
-    expect(text).toContain("Hayti FULL"); // complete: Buyout can't take from it
-    expect(text).toContain("Fayetteville St, Lawson St, Alston Ave, Carolina Theatre");
-    expect(text).toContain("Duke 1/3: Erwin Rd");
-    expect(text).toContain("Bank $4");
-    expect(text).toContain("Player 3");
-    expect(text).toContain("Transit 2/4");
-    expect(container.querySelector(".holdings-list .is-full")?.textContent).toContain("Hayti");
+/** p1 holds a Buyout; p2 has a complete Hayti (with a Landmark), an unfinished Duke and $4; p3 has Transit 2/4. */
+const buyoutTable: Stage = ({ me, p2, p3, take }) => {
+  me.hand = take(["buyout:1:1"]);
+  p2.tableau = [
+    setOf("hayti", take(["fayetteville-st:1:1", "lawson-st:1:1", "alston-ave:1:1"]), {
+      landmark: take(["carolina-theatre:1:1"])[0] as string,
+    }),
+    setOf("duke", take(["erwin-rd:1:1"])),
+  ];
+  p2.bank = take(["cash-1:1:1", "cash-3:1:1"]);
+  p3.tableau = [setOf("transit", take(["durham-station:1:1", "godurham:1:1"]))];
+};
+const openBuyout = (opts: Parameters<typeof open>[2] = {}) => open("buyout:1:1", buyoutTable, opts);
+
+const buttons = (c: HTMLElement) => [...c.querySelectorAll("button")].map((b) => b.textContent);
+const block = (c: HTMLElement, label: string) =>
+  c.querySelector<HTMLElement>(`section.block[aria-label="${label}"]`) as HTMLElement;
+const tile = (c: HTMLElement, name: string) =>
+  [...c.querySelectorAll<HTMLButtonElement>(".tile__button")].find((b) =>
+    b.getAttribute("aria-label")?.startsWith(name),
+  ) as HTMLButtonElement;
+const only = (target: string) => (m: Move) => m.type === "playAction" && m.target === target;
+
+describe("the steal popup shows blocks (#100)", () => {
+  it("each target's blocks show the card count out of the set size", () => {
+    const { container } = openBuyout();
+    expect(block(container, "Hayti, FULL").textContent).toContain("Hayti FULL");
+    expect(block(container, "Duke, 1/3").textContent).toContain("Duke 1/3");
+    expect(block(container, "Transit, 2/4").textContent).toContain("Rent $");
+    expect(block(container, "Hayti, FULL").querySelectorAll(".card-face")).toHaveLength(4); // with its Landmark
+    expect(block(container, "Bank").textContent).toContain("Bank $4 · 2 cards");
+    expect(container.querySelector(".block.is-full")).toBeTruthy();
   });
 
   it("the player step says how much each player has", () => {
-    const { container } = open();
+    const { container } = openBuyout();
     expect(buttons(container)).toContain("Player 2 · 2 sets · $4 bank");
     expect(buttons(container)).toContain("Player 3 · 1 set · $0 bank");
   });
 
+  it("a wild is labelled in its block, with the district it stands in", () => {
+    const { container } = open(
+      "buyout:1:1",
+      ({ me, p2, take }) => {
+        me.hand = take(["buyout:1:1"]);
+        p2.tableau = [setOf("duke", take(["erwin-rd:1:1", "wild-downtown-duke:1:1"]))];
+        p2.bank = take(["bull-city-wild:1:1"]);
+      },
+      { keep: only("p2") },
+    );
+    expect(block(container, "Duke, 2/3").textContent).toContain("Wild in Duke");
+    expect(block(container, "Bank").textContent).toContain("Wild");
+  });
+
   it("choosing a player narrows the popup to that player", () => {
-    const { container, getByText } = open();
+    const { container, getByText } = openBuyout();
     fireEvent.click(getByText("Player 3 · 1 set · $0 bank"));
-    const text = holdings(container);
-    expect(text).toContain("Player 3");
-    expect(text).not.toContain("Player 2");
-    expect(text).not.toContain("Hayti");
+    expect(container.querySelector('[aria-label="Player 3\'s blocks"]')).toBeTruthy();
+    expect(container.querySelector('[aria-label="Player 2\'s blocks"]')).toBeNull();
+    expect(block(container, "Transit, 2/4")).toBeTruthy();
   });
+});
 
-  it("§4.5 the take step names whose set each card is in", () => {
-    const { container, getByText } = open();
-    fireEvent.click(getByText("Player 3 · 1 set · $0 bank"));
-    expect(buttons(container).filter((b) => b?.includes("—"))).toEqual([
-      "Durham Station · Transit · $2 — Player 3's Transit (2/4)",
-      "GoDurham · Transit · $2 — Player 3's Transit (2/4)",
-    ]);
-  });
-
-  it("§4.5 a complete set is never offered: with one takeable card left, Player 2 is played straight away", () => {
+describe("choosing by tapping a card (#100)", () => {
+  it("tapping a card in a block chooses it", () => {
     const onPlay = vi.fn();
-    const { getByText } = open(onPlay);
-    fireEvent.click(getByText("Player 2 · 2 sets · $4 bank"));
-    expect(onPlay).toHaveBeenCalledWith({
-      type: "playAction",
-      player: "p1",
-      card: "buyout:1:1",
-      target: "p2",
-      take: "erwin-rd:1:1", // the Duke property, not anything from the complete Hayti
-    });
-  });
-
-  it("finishing the choices plays the move for the card picked", () => {
-    const onPlay = vi.fn();
-    const { getByText } = open(onPlay);
+    const { container, getByText } = openBuyout({ onPlay });
     fireEvent.click(getByText("Player 3 · 1 set · $0 bank"));
-    fireEvent.click(getByText(/Durham Station · Transit · \$2 — Player 3's Transit \(2\/4\)/));
+    // Choosing a player confirms first when it leaves exactly one move; with two cards it asks.
+    expect(buttons(container)).not.toContain("Confirm");
+    fireEvent.click(tile(container, "Durham Station"));
     expect(onPlay).toHaveBeenCalledWith({
       type: "playAction",
       player: "p1",
@@ -106,5 +112,81 @@ describe("the steal popup (#89, #94)", () => {
       target: "p3",
       take: "durham-station:1:1",
     });
+  });
+
+  it("§4.5 a complete set's cards are dimmed and can't be taken", () => {
+    const onPlay = vi.fn();
+    const { container } = open(
+      "buyout:1:1",
+      (x) => {
+        buyoutTable(x);
+        x.p2.tableau[1]?.cards.push(...x.take(["west-campus:1:1"])); // two takeable Duke cards
+      },
+      { keep: only("p2"), onPlay },
+    );
+    // p2's Hayti is complete, so every card in it is disabled and says why.
+    const fayetteville = tile(container, "Fayetteville St");
+    expect(fayetteville.disabled).toBe(true);
+    expect(fayetteville.getAttribute("aria-label")).toContain("Complete set");
+    expect(fayetteville.closest("li")?.className).toContain("is-dimmed");
+    fireEvent.click(fayetteville);
+    expect(onPlay).not.toHaveBeenCalled();
+  });
+});
+
+describe("a one-choice steal asks first (#100)", () => {
+  it("§4.5 a one-choice steal asks for confirmation and shows what the target has", () => {
+    const onPlay = vi.fn();
+    const onClose = vi.fn();
+    const { container, getByText } = openBuyout({ keep: only("p2"), onPlay, onClose });
+    expect(container.querySelector(".confirm")?.textContent).toBe(
+      "Play Buyout on Player 2, taking Erwin Rd?",
+    );
+    expect(block(container, "Hayti, FULL")).toBeTruthy();
+    expect(block(container, "Bank")).toBeTruthy();
+    expect(onPlay).not.toHaveBeenCalled();
+    fireEvent.click(getByText("Confirm"));
+    expect(onPlay).toHaveBeenCalledWith({
+      type: "playAction",
+      player: "p1",
+      card: "buyout:1:1",
+      target: "p2",
+      take: "erwin-rd:1:1", // the Duke property, not anything from the complete Hayti
+    });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("choosing the player that leaves one card confirms instead of playing at once", () => {
+    const onPlay = vi.fn();
+    const { getByText } = openBuyout({ onPlay });
+    fireEvent.click(getByText("Player 2 · 2 sets · $4 bank"));
+    expect(onPlay).not.toHaveBeenCalled();
+    fireEvent.click(getByText("Confirm"));
+    expect(onPlay).toHaveBeenCalledOnce();
+  });
+
+  it("Cancel plays nothing", () => {
+    const onPlay = vi.fn();
+    const onClose = vi.fn();
+    const { getByText } = openBuyout({ keep: only("p2"), onPlay, onClose });
+    fireEvent.click(getByText("Cancel"));
+    expect(onPlay).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("Wild Rent (#100)", () => {
+  it("Wild Rent's target step shows blocks", () => {
+    const { container } = open("wild-rent:1:1", ({ me, p2, p3, take }) => {
+      me.hand = take(["wild-rent:1:1"]);
+      me.tableau = [setOf("duke", take(["erwin-rd:1:1"]))];
+      p2.tableau = [setOf("hayti", take(["lawson-st:1:1"]))];
+      p3.tableau = [setOf("transit", take(["godurham:1:1", "durham-station:1:1"]))];
+    });
+    const text = container.textContent ?? "";
+    expect(buttons(container).some((b) => b?.startsWith("Player 2"))).toBe(true);
+    expect(text).toContain("Hayti 1/");
+    expect(text).toContain("Transit 2/4");
+    expect(container.querySelectorAll(".blocks-of")).toHaveLength(2);
   });
 });
