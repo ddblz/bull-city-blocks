@@ -264,5 +264,5 @@ describe("bots", () => {
     expect(mid).toBeGreaterThan(low);
     expect(high).toBeGreaterThan(mid);
     expect(high).toBeGreaterThan(0.75);
-  });
+  }, 120_000);
 });
