@@ -136,7 +136,7 @@ describe("flow guard-push", () => {
     });
     expect(r.ok).toBe(false);
     expect(r.message).toContain("is merged");
-    expect(r.message).toContain("Restart the branch from the latest origin/main");
+    expect(r.message).toContain("Never reuse a branch whose PR is done");
   });
 
   it("guard-push fails on a closed PR", () => {

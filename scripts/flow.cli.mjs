@@ -101,7 +101,8 @@ function main([command, ...args]) {
       });
       const branch = currentBranch();
       const behind = behindMain(); // also fetches origin/main
-      const guard = evaluateGuardPush({ branch, pr: null, behindMain: behind });
+      const existingPr = branchPr(branch);
+      const guard = evaluateGuardPush({ branch, pr: existingPr, behindMain: behind });
       if (!guard.ok) return finish(guard);
       const plan = planOpen({
         issue: api(`repos/{owner}/{repo}/issues/${n}`),
@@ -114,7 +115,7 @@ function main([command, ...args]) {
           "HEAD",
         ),
         branch,
-        existingPr: branchPr(branch),
+        existingPr,
         summary: opts.summary,
         followUps: opts["follow-up"],
       });
