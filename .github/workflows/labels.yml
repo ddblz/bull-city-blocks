@@ -1,0 +1,39 @@
+name: Labels
+
+# Keeps issue labels in step with the work (docs/WORKFLOW.md §4).
+# pull_request_target runs this file from `main` with a token that can write labels. It never
+# checks out or runs the PR's code: the PR body reaches the script only as the event payload,
+# which the script parses as data.
+on:
+  pull_request_target:
+    types: [opened, reopened, edited, closed]
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issues:
+        description: "Closed issues to clear working labels from, e.g. 87 94 95"
+        required: true
+
+permissions:
+  contents: read # checkout of main only
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: labels-${{ github.event.pull_request.number || github.event.issue.number || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7 # default ref for pull_request_target is the base branch
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/labels.cli.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUES: ${{ inputs.issues }}
