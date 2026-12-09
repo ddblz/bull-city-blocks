@@ -1,5 +1,6 @@
 import {
   applyMove,
+  awaitedPlayer,
   type Content,
   createGame,
   type GameState,
@@ -13,7 +14,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
-import { greedy, type Policy, playGame, Rng, random } from "./index";
+import { adjustable, greedy, type Policy, playGame, Rng, random, scoreMoves } from "./index";
 
 declare const process: { env: Record<string, string | undefined> };
 /** Games per player count. CI runs 100; `BOTS_GAMES=1000 pnpm test` runs the full soak. */
@@ -28,6 +29,12 @@ const content: Content = parsed.value;
 /** Greedy and random alternate seats, starting with a different bot each game. */
 const mixed = (n: number, g: number): Policy[] =>
   Array.from({ length: n }, (_, i) => ((i + g) % 2 ? greedy : random));
+
+const awaitedPlayerOf = (state: GameState) => {
+  const player = awaitedPlayer(state);
+  if (player === null) throw new Error("nobody is awaited");
+  return player;
+};
 
 describe("bots", () => {
   it.each([2, 3, 4, 5, 6, 7, 8, 9, 10])(
@@ -194,5 +201,68 @@ describe("bots", () => {
       [{ district: "duke", cards: [DUKE[0] as string] }],
     );
     expect(pick()).toEqual({ type: "bank", player: me.id, card: "golden-belt:1:1" });
+  });
+
+  it("§6 adjustable at skill 10 plays greedy's move", () => {
+    const bot = adjustable(10);
+    let checked = 0;
+    for (let g = 0; checked < 200; g++) {
+      const ids = ["p1", "p2", "p3"];
+      const created = createGame(rules, content, ids, `adj-${g}`);
+      if (!created.ok) throw new Error(created.error);
+      let state = created.value;
+      const rng = new Rng(`adj-${g}`);
+      for (let step = 0; state.phase !== "gameOver" && step < 40; step++) {
+        const player = awaitedPlayerOf(state);
+        const view = viewFor(state, player);
+        const legal = legalMoves(state, player);
+        expect(bot(view, legal, rng)).toEqual(greedy(view, legal, rng));
+        checked += 1;
+        const next = applyMove(state, random(view, legal, rng));
+        if (!next.ok) throw new Error(next.error);
+        state = next.value.state;
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(200);
+  });
+
+  it("scoreMoves scores each legal move and greedy takes the first best", () => {
+    const created = createGame(rules, content, ["p1", "p2"], "score");
+    if (!created.ok) throw new Error(created.error);
+    const player = awaitedPlayerOf(created.value);
+    const view = viewFor(created.value, player);
+    const legal = legalMoves(created.value, player);
+    const scores = scoreMoves(view, legal);
+    expect(scores).toHaveLength(legal.length);
+    expect(greedy(view, legal, new Rng("x"))).toBe(legal[scores.indexOf(Math.max(...scores))]);
+  });
+
+  it("adjustable is deterministic for a seed and skill", () => {
+    for (const skill of [1, 4, 7, 9]) {
+      const a = playGame(rules, content, [adjustable(skill), adjustable(skill)], "adj-same");
+      const b = playGame(rules, content, [adjustable(skill), adjustable(skill)], "adj-same");
+      expect(b).toEqual(a);
+    }
+    expect(() => adjustable(0)).toThrow(RangeError);
+    expect(() => adjustable(5.5)).toThrow(RangeError);
+  });
+
+  it("adjustable win rate rises with skill", () => {
+    const games = 300;
+    const rate = (skill: number) => {
+      let wins = 0;
+      for (let g = 0; g < games; g++) {
+        const seat = g % 2;
+        const bot = adjustable(skill);
+        const game = playGame(rules, content, seat ? [random, bot] : [bot, random], `rise-${g}`);
+        if (game.result === seat) wins += 1;
+      }
+      return wins / games;
+    };
+    const [low, mid, high] = [rate(1), rate(5), rate(10)];
+    expect(Math.abs(low - 0.5)).toBeLessThan(0.1);
+    expect(mid).toBeGreaterThan(low);
+    expect(high).toBeGreaterThan(mid);
+    expect(high).toBeGreaterThan(0.75);
   });
 });

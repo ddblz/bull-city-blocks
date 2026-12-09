@@ -41,6 +41,46 @@ describe("Room lobby", () => {
     );
   });
 
+  it("addBot validates skill", () => {
+    const room = newRoom();
+    join(room, "Ana");
+    for (const skill of [0, 11, 2.5, Number.NaN, "5" as unknown as number, -3]) {
+      const out = room.handle(0, { type: "addBot", bot: "adjustable", skill });
+      expect(last(out, 0, "error")?.reason).toMatch(/skill/);
+    }
+    expect(room.lobby().seats).toHaveLength(1);
+    room.handle(0, { type: "addBot", bot: "adjustable", skill: 1 });
+    room.handle(0, { type: "addBot", bot: "adjustable", skill: 10 });
+    room.handle(0, { type: "addBot", bot: "adjustable" });
+    expect(room.lobby().seats.slice(1)).toMatchObject([
+      { bot: "adjustable", skill: 1, name: "adjustable bot 2 (skill 1)" },
+      { bot: "adjustable", skill: 10, name: "adjustable bot 3 (skill 10)" },
+      { bot: "adjustable", skill: 5, name: "adjustable bot 4 (skill 5)" },
+    ]);
+    room.handle(0, { type: "addBot", bot: "greedy" });
+    expect(room.lobby().seats[4]).not.toHaveProperty("skill");
+  });
+
+  it("a snapshot without a bot skill restores", () => {
+    const room = newRoom();
+    join(room, "Ana");
+    room.handle(0, { type: "addBot", bot: "greedy" });
+    room.handle(0, { type: "addBot", bot: "adjustable", skill: 7 });
+    const saved = JSON.parse(JSON.stringify(room.snapshot()));
+    for (const seat of saved.seats) delete seat.skill; // as saved before skills existed
+    const restored = Room.restore({ ...options, makeId: () => "id-x" }, saved);
+    expect(restored.lobby().seats.map((s) => s.skill)).toEqual([undefined, undefined, undefined]);
+    restored.handle(0, { type: "start" });
+    for (let i = 0; i < 400 && restored.botToMove(); i++) restored.stepBot(); // the bots still play
+    expect(restored.lobby().started).toBe(true);
+    // A snapshot that has them keeps them.
+    const again = Room.restore(
+      { ...options, makeId: () => "id-y" },
+      JSON.parse(JSON.stringify(room.snapshot())),
+    );
+    expect(again.lobby().seats[2]?.skill).toBe(7);
+  });
+
   it("rejects an invalid override with the loader's error naming the path, and applies a valid one", () => {
     const room = newRoom();
     join(room, "Ana");

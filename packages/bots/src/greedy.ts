@@ -1,42 +1,42 @@
 import type { CardInstanceId, Move, PlayerView, PropertySet } from "@bull-city-blocks/engine";
 import type { Policy } from "./policy";
 
+/** Gap between the priority tiers of {@link scoreMoves}; in-tier detail is squashed below it. */
+const TIER = 10;
+/** Maps a non-negative in-tier detail (a rent, a set size) to [0, TIER), keeping its order. */
+const squash = (x: number) => ((TIER - 1) * x) / (x + TIER);
+
 /**
- * A simple priority bot. In Play: complete a district (by playing a property, a Hostile Takeover,
- * or a Buyout / Swap Meet that completes a set), else draw with Walk-Off Win, else put a Landmark
- * or Icon on the district with the highest rent now, else play the rent or
- * Food Truck Rodeo with the highest expected payout, else play a property (joining its biggest
- * set), else bank cash, else bank a Landmark or Icon, else end the turn. It pays and discards its lowest-value cards (bank before
- * tableau) and Appeals steals of its best set. Ties go to the first legal move: deterministic.
+ * Scores every legal move for the greedy priority list; higher is better. In Play: complete a
+ * district (by playing a property, a Hostile Takeover, or a Buyout / Swap Meet that completes a
+ * set), else draw with Walk-Off Win, else put a Landmark or Icon on the district with the highest
+ * rent now, else play the rent or Food Truck Rodeo with the highest expected payout, else play a
+ * property (joining its biggest set), else bank cash, else bank a Landmark or Icon, else end the
+ * turn. It pays and discards its lowest-value cards (bank before tableau) and Appeals steals of
+ * its best set. Each priority is a tier, `TIER` apart, so the best move wins by a clear margin.
+ * Scores are comparable only within one call.
  */
-export const greedy: Policy = (view, legal) => {
-  const best = (score: (m: Move) => number) => {
-    let pick: Move | undefined;
-    let top = Number.NEGATIVE_INFINITY;
-    for (const m of legal) {
-      const s = score(m);
-      if (s > top) [pick, top] = [m, s];
-    }
-    return { move: pick as Move, score: top };
-  };
+export function scoreMoves(view: PlayerView, legal: readonly Move[]): number[] {
   const value = (card: CardInstanceId) => view.cards[card]?.value ?? 0;
   const me = view.players.find((p) => p.id === view.viewer);
   const tableau = me?.tableau ?? [];
 
   switch (view.phase) {
-    case "respond":
-      return respond(view, legal, tableau);
+    case "respond": {
+      const chosen = respond(view, legal, tableau);
+      return legal.map((m) => (m === chosen ? 1 : 0));
+    }
     case "pay":
-      return best((m) =>
+      return legal.map((m) =>
         m.type === "pay"
           ? -(
               m.cards.reduce((n, c) => n + value(c), 0) +
               (me?.bank.includes(m.cards[0] ?? "") ? 0 : 0.5)
             )
-          : -Infinity,
-      ).move;
+          : Number.NEGATIVE_INFINITY,
+      );
     case "discard":
-      return best((m) => (m.type === "discard" ? -value(m.card) : -Infinity)).move;
+      return legal.map((m) => (m.type === "discard" ? -value(m.card) : Number.NEGATIVE_INFINITY));
   }
 
   const district = (m: Move) => {
@@ -74,48 +74,51 @@ export const greedy: Policy = (view, legal) => {
     const set = d === undefined ? undefined : openSet(d);
     return set !== undefined && set.cards.length + 1 >= (view.districts[d as string]?.setSize ?? 0);
   };
-
-  const complete =
-    legal.find(completes) ??
-    legal.find(
-      (m) => m.type === "playAction" && m.district !== undefined && !mineComplete.has(m.district),
-    ) ??
-    legal.find(stealCompletes) ??
-    legal.find((m) => action(m) === "walkOffWin");
-  if (complete) return complete;
-  // An upgrade raises the rent of a district we already hold, so play it before cashing that rent in.
-  const upgrade = best((m) => {
-    if (m.type !== "playUpgrade") return -1;
-    return Math.max(
-      0,
-      ...tableau.filter((s) => s.district === m.district).map((s) => setRent(view, s)),
-    );
-  });
-  if (upgrade.score > 0) return upgrade.move;
   const others = view.players.length - 1;
   const rodeoTargets = Math.min(others, view.rules.actions.foodTruckRodeo.maxTargets ?? others);
-  const rent = best((m) =>
-    m.type === "playRent"
-      ? rentPayout(view, tableau, m)
-      : action(m) === "foodTruckRodeo"
-        ? 2 * rodeoTargets
-        : -1,
-  );
-  if (rent.score > 0) return rent.move;
-  const property = best((m) => {
-    const d = district(m);
-    return d === undefined ? -1 : (openSet(d)?.cards.length ?? 0);
+  const bankTier = (m: Move, kinds: string[]) =>
+    m.type === "bank" && kinds.includes(view.cards[m.card]?.kind ?? "");
+
+  return legal.map((m) => {
+    if (completes(m)) return 12 * TIER;
+    if (m.type === "playAction" && m.district !== undefined && !mineComplete.has(m.district))
+      return 11 * TIER;
+    if (stealCompletes(m)) return 10 * TIER;
+    if (action(m) === "walkOffWin") return 9 * TIER;
+    // An upgrade raises the rent of a district we already hold, so play it before cashing that rent in.
+    if (m.type === "playUpgrade") {
+      const rent = Math.max(
+        0,
+        ...tableau.filter((s) => s.district === m.district).map((s) => setRent(view, s)),
+      );
+      if (rent > 0) return 8 * TIER + squash(rent);
+    }
+    const payout =
+      m.type === "playRent"
+        ? rentPayout(view, tableau, m)
+        : action(m) === "foodTruckRodeo"
+          ? 2 * rodeoTargets
+          : -1;
+    if (payout > 0) return 7 * TIER + squash(payout);
+    if (district(m) !== undefined)
+      return 6 * TIER + squash(openSet(district(m) as string)?.cards.length ?? 0);
+    if (bankTier(m, ["cash"])) return 3 * TIER;
+    if (bankTier(m, ["landmark", "icon"])) return 2 * TIER;
+    if (m.type === "endTurn") return TIER;
+    return 0;
   });
-  if (property.score >= 0) return property.move;
-  const bank = (kinds: string[]) =>
-    legal.find((m) => m.type === "bank" && kinds.includes(view.cards[m.card]?.kind ?? ""));
-  return (
-    bank(["cash"]) ??
-    bank(["landmark", "icon"]) ??
-    (legal.find((m) => m.type === "endTurn") as Move) ??
-    (legal[0] as Move)
-  );
-};
+}
+
+/** The index of the highest score; the first wins a tie, so the choice is deterministic. */
+export function argmax(scores: readonly number[]): number {
+  let pick = 0;
+  for (let i = 1; i < scores.length; i++)
+    if ((scores[i] as number) > (scores[pick] as number)) pick = i;
+  return pick;
+}
+
+/** The greedy bot: the legal move with the best {@link scoreMoves} score. */
+export const greedy: Policy = (view, legal) => legal[argmax(scoreMoves(view, legal))] as Move;
 
 /** What one set charges now: its ladder step plus the bonus of any Landmark and Icon on it. */
 function setRent(view: PlayerView, set: PropertySet): number {
