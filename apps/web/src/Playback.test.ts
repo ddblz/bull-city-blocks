@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initialState } from "./lobby-state";
 import { Table } from "./Table";
@@ -49,9 +50,11 @@ const message = (bank: string[], entries: HistoryEntry[]): StateMessage => {
     clockSeconds: null,
   };
 };
-const show = (game: StateMessage) => (
-  <Table state={{ ...initialState, seat: 0, lobby, game, cards: {} }} send={() => {}} />
-);
+const show = (game: StateMessage) =>
+  createElement(Table, {
+    state: { ...initialState, seat: 0, lobby, game, cards: {} },
+    send: () => {},
+  });
 const bankChip = (c: HTMLElement) =>
   [...c.querySelectorAll(".tray .chip-button")].find((b) => b.textContent?.includes("Bank"));
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
