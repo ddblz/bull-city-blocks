@@ -61,3 +61,22 @@ export function appealChain(view: View) {
   // Appeals alternate: an even count means the action stands if accepted, odd means it's cancelled.
   return { ...step, cancelsIfAccepted: step.appeals % 2 === 1 };
 }
+
+/** A move that affects another player: it gets a confirm step rather than playing at once (#100). */
+export const targetsPlayer = (move: Move): boolean =>
+  (move.type === "playAction" || move.type === "playRent") && move.target !== undefined;
+
+/** "Play Buyout on Player 2, taking Erwin Rd?" */
+export function confirmText(move: Move, view: View, nameOf: (player: string) => string): string {
+  if (move.type !== "playAction" && move.type !== "playRent") return "Play this?";
+  const name = (id: string) => view.cards[id]?.name ?? "a card";
+  const district = (id: string) => view.districts[id]?.name ?? id;
+  let text = `Play ${name(move.card)}`;
+  if (move.target) text += ` on ${nameOf(move.target)}`;
+  if (move.district) text += ` for ${district(move.district)}`;
+  if (move.type === "playAction") {
+    if (move.take) text += `, taking ${name(move.take)}`;
+    if (move.give) text += ` and giving ${name(move.give)}`;
+  }
+  return `${text}?`;
+}

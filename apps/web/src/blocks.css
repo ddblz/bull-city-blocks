@@ -1,0 +1,84 @@
+/* Blocks (#100): sets and bank as blocks of small cards, in the trays and the choice popup */
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.blocks__empty {
+  margin: var(--space-xs) 0;
+  color: var(--on-surface-muted);
+}
+.block {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--line);
+  border-radius: 0.4rem;
+}
+.block h4 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.block.is-full h4 {
+  color: var(--tertiary);
+}
+.block .dot {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+.block__cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  align-items: flex-start;
+}
+.tile__tag {
+  padding: 0 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.tile__why {
+  max-width: 6rem;
+  color: var(--on-surface-muted);
+  font-size: 0.7rem;
+}
+.tile__button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.15rem;
+  border: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+}
+.tile__button {
+  cursor: pointer;
+}
+.tile.is-pickable .tile__button {
+  border-color: var(--primary);
+}
+.tile.is-dimmed .tile__button {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.tile__button:enabled:hover,
+.tile__button:enabled:focus-visible {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.confirm {
+  margin: var(--space-sm) 0;
+  font-weight: 600;
+}

@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Face } from "./Cards";
+import { BankBlock, SetBlock } from "./Blocks";
 import { totalValue } from "./card";
 import { districtColor } from "./district-colors";
 import { type HeldSet, holdingsOf } from "./holdings";
 import { MiniSet } from "./Stacks";
-import { districtsDone, rentLine } from "./table-summary";
+import { districtsDone } from "./table-summary";
 import type { View } from "./types";
 
 type Seat = View["players"][number];
@@ -68,15 +68,6 @@ function Tray({ p, view, nameOf, awaited: awaitedId }: Shared & { p: Seat }) {
     setOpen((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
   const { sets, bank, bankTotal } = holdingsOf(view, p.id);
   const keyOf = (s: HeldSet) => s.set.cards[0] ?? s.set.district;
-  const faces = (cards: string[]) => (
-    <ul className="cards faces">
-      {cards.map((id) => (
-        <li key={id}>
-          <Face id={id} view={view} compact />
-        </li>
-      ))}
-    </ul>
-  );
   return (
     <li className={awaited ? "tray is-awaited" : "tray"}>
       <div className="tray__head">
@@ -125,18 +116,10 @@ function Tray({ p, view, nameOf, awaited: awaitedId }: Shared & { p: Seat }) {
       {sets
         .filter((s) => open.includes(keyOf(s)))
         .map((s) => (
-          <section key={keyOf(s)} className="tray__open" aria-label={`${s.name}, ${s.label}`}>
-            <h4>
-              {s.name} {s.label} · {rentLine(s.set, view)}
-            </h4>
-            {faces(s.cards)}
-          </section>
+          <SetBlock key={keyOf(s)} held={s} view={view} className="tray__open" />
         ))}
       {open.includes("bank") && bank.length > 0 && (
-        <section className="tray__open" aria-label="Bank">
-          <h4>Bank ${bankTotal}</h4>
-          {faces(bank)}
-        </section>
+        <BankBlock cards={bank} total={bankTotal} view={view} className="tray__open" />
       )}
     </li>
   );
