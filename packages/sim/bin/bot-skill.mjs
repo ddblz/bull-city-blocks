@@ -63,9 +63,6 @@ if (!isMainThread) {
       games,
     );
     rows.push({ skill, est });
-    console.log(
-      `skill ${skill}: ${(est.value * 100).toFixed(1)}% [${(est.low * 100).toFixed(1)}, ${(est.high * 100).toFixed(1)}]`,
-    );
   }
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
   const report = [
@@ -83,5 +80,5 @@ if (!isMainThread) {
     "",
   ].join("\n");
   writeFileSync(resolve(root, out), report);
-  console.log(`wrote ${out}`);
+  console.log(report);
 }
