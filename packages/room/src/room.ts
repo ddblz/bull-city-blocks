@@ -1,4 +1,12 @@
-import { greedy, type Policy, Rng, random } from "@bull-city-blocks/bots";
+import {
+  adjustable,
+  DEFAULT_SKILL,
+  greedy,
+  isSkill,
+  type Policy,
+  Rng,
+  random,
+} from "@bull-city-blocks/bots";
 import {
   applyMove,
   awaiting,
@@ -16,7 +24,11 @@ import {
 } from "@bull-city-blocks/engine";
 import type { BotName, ClientMessage, HistoryEntry, LobbyView, Outgoing } from "./messages";
 
-const BOTS: Record<BotName, Policy> = { greedy, random };
+const BOTS: Record<BotName, (skill: number) => Policy> = {
+  greedy: () => greedy,
+  random: () => random,
+  adjustable,
+};
 const MIN_SEATS = 2;
 const MAX_SEATS = 10;
 /** The inline variant that carries a room's overrides on top of its chosen ruleset. */
@@ -42,6 +54,8 @@ interface Seat {
   /** Reconnect token; null for bots. */
   token: string | null;
   bot?: BotName;
+  /** The adjustable bot's skill; seats saved before it existed have none and get the default. */
+  skill?: number;
 }
 
 export interface RoomOptions {
@@ -175,12 +189,10 @@ export class Room {
       }
       case "addBot":
         if (!(msg.bot in BOTS)) return error(`unknown bot "${msg.bot}"`);
+        if (msg.skill !== undefined && !isSkill(msg.skill))
+          return error("skill must be an integer from 1 to 10");
         if (this.seats.length >= MAX_SEATS) return error("the room is full");
-        this.seats.push({
-          name: `${msg.bot} bot ${this.seats.length + 1}`,
-          token: null,
-          bot: msg.bot,
-        });
+        this.seats.push(this.botSeat(msg.bot, msg.skill));
         return this.broadcastLobby();
       case "removeSeat":
         if (this.seats[msg.seat]?.bot === undefined) return error("only bot seats can be removed");
@@ -271,6 +283,14 @@ export class Room {
     return wait && move ? this.apply(wait.seat, move, false) : [];
   }
 
+  /** A new bot seat. Only the adjustable bot has a skill (default 5), and its seat name shows it. */
+  private botSeat(bot: BotName, skill: number = DEFAULT_SKILL): Seat {
+    const name = `${bot} bot ${this.seats.length + 1}`;
+    return bot === "adjustable"
+      ? { name: `${name} (skill ${skill})`, token: null, bot, skill }
+      : { name, token: null, bot };
+  }
+
   /** Whether a bot is awaited. The transport paces bots by calling stepBot. */
   botToMove(): boolean {
     const wait = this.awaitingSeat();
@@ -280,10 +300,15 @@ export class Room {
   /** Lets the awaited bot make one move. */
   stepBot(): Outgoing[] {
     const wait = this.awaitingSeat();
-    const bot = wait ? this.seats[wait.seat]?.bot : undefined;
+    const seat = wait ? this.seats[wait.seat] : undefined;
+    const bot = seat?.bot;
     if (!this.game || !wait || bot === undefined || !this.botRng) return [];
     const player = playerId(wait.seat);
-    const move = BOTS[bot](viewFor(this.game, player), legalMoves(this.game, player), this.botRng);
+    const move = BOTS[bot](seat?.skill ?? DEFAULT_SKILL)(
+      viewFor(this.game, player),
+      legalMoves(this.game, player),
+      this.botRng,
+    );
     return this.apply(wait.seat, move, true);
   }
 
@@ -308,6 +333,7 @@ export class Room {
         seat,
         name: s.name,
         ...(s.bot ? { bot: s.bot } : {}),
+        ...(s.skill ? { skill: s.skill } : {}),
         ...(this.game ? { player: playerId(seat) } : {}),
       })),
       host: 0,

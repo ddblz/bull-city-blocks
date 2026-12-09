@@ -2,13 +2,14 @@ import type { GameEvent, Move, PlayerId, PlayerView } from "@bull-city-blocks/en
 
 /** The room protocol (ARCHITECTURE §4.3): plain JSON, shared by the servers and the web client. */
 
-export type BotName = "greedy" | "random";
+export type BotName = "greedy" | "random" | "adjustable";
 
 /** Client → server. `join` is handled by the transport (it calls Room.connect); the rest go to Room.handle. */
 export type ClientMessage =
   | { type: "join"; name: string; token?: string }
   | { type: "configure"; ruleset?: string; overrides?: Record<string, unknown>; clock?: boolean }
-  | { type: "addBot"; bot: BotName }
+  /** `skill` (integer 1–10, default 5) applies to the adjustable bot. */
+  | { type: "addBot"; bot: BotName; skill?: number }
   | { type: "removeSeat"; seat: number }
   | { type: "start" }
   | { type: "intent"; move: Move };
@@ -18,6 +19,8 @@ export interface SeatInfo {
   name: string;
   /** Set for a bot seat. */
   bot?: BotName;
+  /** The adjustable bot's skill, 1–10. */
+  skill?: number;
   /** Engine player id, once the game has started. */
   player?: PlayerId;
 }

@@ -1,7 +1,8 @@
 import type { Content } from "@bull-city-blocks/engine";
 import { loadRuleset } from "@bull-city-blocks/engine";
-import type { BotName, ClientMessage } from "@bull-city-blocks/room";
+import type { ClientMessage } from "@bull-city-blocks/room";
 import { useEffect, useReducer, useRef, useState } from "react";
+import { AddBots } from "./AddBots";
 import { differences, resolveRules } from "./config-form";
 import { connect, getContent, listRulesets, savedToken } from "./connection";
 import { canConfigure, initialState, reduce } from "./lobby-state";
@@ -88,17 +89,7 @@ function Lobby({ room, name }: { room: string; name: string }) {
           <section aria-labelledby="seats-h">
             <header className="seats-head">
               <h2 id="seats-h">Seats ({lobby.seats.length}/10)</h2>
-              {host &&
-                (["greedy", "random"] as BotName[]).map((bot) => (
-                  <button
-                    key={bot}
-                    type="button"
-                    disabled={lobby.seats.length >= 10}
-                    onClick={() => send({ type: "addBot", bot })}
-                  >
-                    Add {bot} bot
-                  </button>
-                ))}
+              {host && <AddBots disabled={lobby.seats.length >= 10} send={send} />}
             </header>
             <ul className="seats">
               {lobby.seats.map((s) => (
