@@ -57,7 +57,7 @@ export async function startServer(options: ServerOptions) {
     clearTimeout(timers.bot);
     if (room.botToMove())
       timers.bot = setTimeout(() => after(id, room.stepBot()), between(botDelay));
-    const seconds = room.clockSeconds();
+    const seconds = room.clockTimerSeconds();
     const turn = out.find((o) => o.message.type === "state");
     const key =
       seconds === null

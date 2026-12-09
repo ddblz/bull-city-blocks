@@ -170,7 +170,7 @@ export class RoomHost {
     const timers = this.timers;
     timers.expiry = now + (this.options.idleExpiryMs ?? 72 * 60 * 60 * 1000);
     timers.bot = room.botToMove() ? now + between(this.options.botDelayMs ?? [500, 1500]) : null;
-    const seconds = room.clockSeconds();
+    const seconds = room.clockTimerSeconds();
     const turn = out.find((o) => o.message.type === "state");
     const key =
       seconds === null
