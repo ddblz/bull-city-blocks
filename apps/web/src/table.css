@@ -647,18 +647,39 @@ dialog.sheet .recap {
   border: 0;
   background: transparent;
 }
-.pay-cards {
+.pay-stacks {
+  display: grid;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+}
+.cash-stacks {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
-  margin: var(--space-sm) 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.pay-cards label {
+.cash-stack {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+}
+.cash-stack button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.suggested {
+  margin: var(--space-xs) 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-left: 4px solid var(--primary);
+}
+.tile.is-selected {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 .recap li.affected {
   padding-left: 0.4rem;

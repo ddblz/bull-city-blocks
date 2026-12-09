@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { cheapestPayment, totalValue } from "./payment";
+import { cheapestCards, cheapestPayment, totalValue } from "./payment";
 import type { RuleSet } from "./ruleset";
 import { apply, current, game, next, ofCard, place, rules } from "./test-content";
 import type { GameState } from "./types";
@@ -205,5 +205,20 @@ describe("cheapestPayment (§3.4)", () => {
     place(s, [], p.bank);
     expect(cheapestPayment(s, p, 1000)).toBeNull();
     expect(cheapestPayment(s, { ...p, bank: [], tableau: [] }, 1)).toBeNull();
+  });
+
+  it("§3.4 cheapestCards, which a client runs on its own view, picks what Autopay picks", () => {
+    const s = game(2);
+    const p = current(s);
+    for (const q of s.players) place(s, [...q.hand, ...q.bank], s.deck);
+    place(s, [cash(1, 0), cash(2, 0), cash(3, 0), cash(5, 0)], p.bank);
+    const set = { district: "duke", cards: [] as string[] };
+    p.tableau.push(set);
+    place(s, DUKE, set.cards);
+    for (const amount of [1, 2, 4, 6, 9, 13, 100])
+      expect(
+        cheapestCards(p.bank, set.cards, (c) => s.cards[c]?.value ?? 0, amount),
+        `amount ${amount}`,
+      ).toEqual(cheapestPayment(s, p, amount));
   });
 });

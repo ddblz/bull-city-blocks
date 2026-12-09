@@ -39,6 +39,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@bull-city-blocks/bots':
+        specifier: workspace:*
+        version: link:../../packages/bots
       '@bull-city-blocks/engine':
         specifier: workspace:*
         version: link:../../packages/engine

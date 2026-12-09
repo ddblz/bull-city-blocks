@@ -16,6 +16,8 @@ export interface CardPick {
   can: (card: string) => boolean;
   why: (card: string) => string;
   onPick: (card: string) => void;
+  /** Marks cards already chosen (the payment panel). */
+  selected?: (card: string) => boolean;
 }
 
 interface Common {
@@ -55,11 +57,14 @@ export function CardTile(props: {
   const why = can ? "" : pick.why(id);
   const label = `${instanceLabel(id, view)}${tag ? `, ${tag}` : ""}${why ? `, ${why}` : ""}`;
   return (
-    <li className={can ? "tile is-pickable" : "tile is-dimmed"}>
+    <li
+      className={`${can ? "tile is-pickable" : "tile is-dimmed"}${pick.selected?.(id) ? " is-selected" : ""}`}
+    >
       <button
         type="button"
         className="tile__button"
         aria-label={label}
+        aria-pressed={pick.selected?.(id)}
         disabled={!can}
         onClick={() => pick.onPick(id)}
       >

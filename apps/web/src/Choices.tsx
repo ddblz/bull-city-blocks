@@ -16,6 +16,9 @@ import {
 } from "./choice-flows";
 import { Dialog } from "./Dialog";
 import { holdingsOf, ownerOf } from "./holdings";
+import { PayStacks } from "./PayStacks";
+import { suggest, suggestPayment } from "./suggest";
+import { useSuggestions } from "./suggestions-setting";
 import type { Move, View } from "./types";
 
 type Play = (move: Move) => void;
@@ -31,6 +34,7 @@ export function Chooser(props: {
 }) {
   const { view } = props;
   const [picked, setPicked] = useState<Picked>({});
+  const [showHints, setShowHints] = useSuggestions();
   const step = nextStep(props.candidates, picked);
   const left = matching(props.candidates, picked);
   const label = (field: Field, value: string | null) => {
@@ -70,6 +74,7 @@ export function Chooser(props: {
   };
   const choosing = step.kind === "choose" ? step : null;
   const byCard = choosing?.field === "take" || choosing?.field === "give";
+  const hint = choosing && showHints ? suggest(view, left, choosing.field, choosing.options) : null;
   const pick: CardPick | undefined =
     choosing && byCard
       ? {
@@ -94,6 +99,12 @@ export function Chooser(props: {
         {choosing && (
           <>
             <p>{PROMPT[choosing.field]}</p>
+            {hint && byCard && (
+              <p className="suggested">
+                <strong>Suggested:</strong> {instanceLabel(hint.option as string, view)} —{" "}
+                {hint.reason}
+              </p>
+            )}
             {!byCard &&
               choosing.options.map((value) => (
                 <button
@@ -102,10 +113,17 @@ export function Chooser(props: {
                   onClick={() => choose(choosing.field, value)}
                 >
                   {label(choosing.field, value)}
+                  {hint?.option === value && (
+                    <span className="suggested">
+                      {" "}
+                      <strong>Suggested</strong> · {hint.reason}
+                    </span>
+                  )}
                 </button>
               ))}
           </>
         )}
+        <SuggestionsToggle on={showHints} set={setShowHints} />
         {step.kind === "done" && (
           <>
             <p className="confirm">{confirmText(step.move, view, props.nameOf)}</p>
@@ -134,6 +152,16 @@ export function Chooser(props: {
   );
 }
 
+/** The "Show suggestions" setting (#101), shared by the choice popup and the payment panel. */
+function SuggestionsToggle(props: { on: boolean; set: (on: boolean) => void }) {
+  return (
+    <label className="setting">
+      <input type="checkbox" checked={props.on} onChange={(e) => props.set(e.target.checked)} />{" "}
+      Show suggestions
+    </label>
+  );
+}
+
 /** §3.4: pick any mix of bank and tableau cards toward the debt, with a running total. */
 export function PaymentPanel(props: {
   payable: string[];
@@ -145,31 +173,36 @@ export function PaymentPanel(props: {
   const [selected, setSelected] = useState<string[]>([]);
   const pay = payment(selected, props.payable, view);
   const step = view.pending[0];
-  const toggle = (card: string) =>
-    setSelected((s) => (s.includes(card) ? s.filter((c) => c !== card) : [...s, card]));
+  const [showHints, setShowHints] = useSuggestions();
+  const hint = showHints ? suggestPayment(view, props.payable, pay.debt) : null;
   return (
     <Dialog label="Pay what you owe">
       <section className="chooser">
         <p className="banner">
           You owe ${pay.debt}
           {step?.type === "debt" && ` to ${props.nameOf(step.creditor)}`}. Selected ${pay.total}
-          {pay.short ? ` (short by $${pay.debt - pay.total})` : " (covers it; no change is given)"}
+          {pay.short
+            ? ` (short by $${pay.debt - pay.total})`
+            : pay.total > pay.debt
+              ? ` (covers it, overpaying by $${pay.total - pay.debt}; no change is given)`
+              : " (covers it exactly)"}
         </p>
-        <ul className="pay-cards">
-          {props.payable.map((card) => (
-            <li key={card}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(card)}
-                  onChange={() => toggle(card)}
-                  aria-label={instanceLabel(card, view)}
-                />
-                <Face id={card} view={view} compact selected={selected.includes(card)} />
-              </label>
-            </li>
-          ))}
-        </ul>
+        {hint && (
+          <p className="suggested">
+            <strong>Suggested:</strong>{" "}
+            {hint.cards.map((c) => view.cards[c]?.name ?? "a card").join(", ")} — {hint.reason}{" "}
+            <button type="button" onClick={() => setSelected(hint.cards)}>
+              Use suggestion
+            </button>
+          </p>
+        )}
+        <SuggestionsToggle on={showHints} set={setShowHints} />
+        <PayStacks
+          view={view}
+          payable={props.payable}
+          selected={selected}
+          setSelected={setSelected}
+        />
         <button
           type="button"
           className="primary"
