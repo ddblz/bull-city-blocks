@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { limitedResponse, newRoomCode } from "@bull-city-blocks/room";
 import content from "../../../content/durham.json" with { type: "json" };
 import { RoomHost } from "./room-host";
 import { RULESETS } from "./rulesets";
@@ -10,6 +11,8 @@ import { RULESETS } from "./rulesets";
 
 interface Env {
   ROOMS: DurableObjectNamespace<RoomObject>;
+  /** Cloudflare's rate limiting binding (wrangler.jsonc); the limit lives there. */
+  ROOM_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 const CORS = {
@@ -30,7 +33,14 @@ export default {
     if (req.method === "GET" && pathname === "/content") return json(content);
     const room = (id: string) => env.ROOMS.get(env.ROOMS.idFromName(id));
     if (req.method === "POST" && pathname === "/rooms") {
-      const id = crypto.randomUUID().slice(0, 8);
+      const client = req.headers.get("CF-Connecting-IP") ?? "unknown";
+      if (!(await env.ROOM_LIMITER.limit({ key: client })).success) {
+        const { status, retryAfter, body } = limitedResponse();
+        const res = json(body, status);
+        res.headers.set("Retry-After", retryAfter);
+        return res;
+      }
+      const id = newRoomCode(() => crypto.randomUUID());
       await room(id).fetch("https://room/create", { method: "POST" });
       return json({ id }, 201);
     }

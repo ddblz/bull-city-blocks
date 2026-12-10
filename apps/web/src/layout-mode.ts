@@ -22,3 +22,18 @@ export function usePhone(): boolean {
     () => false,
   );
 }
+
+/** A laptop or desktop (#116): at least 1024 px wide and 600 px tall. Phones and tablets keep their own layout. */
+export const LAPTOP_QUERY = "(min-width: 1024px) and (min-height: 600px)";
+
+export function useLaptop(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = matchMedia(LAPTOP_QUERY);
+      query.addEventListener("change", notify);
+      return () => query.removeEventListener("change", notify);
+    },
+    () => matchMedia(LAPTOP_QUERY).matches,
+    () => false,
+  );
+}

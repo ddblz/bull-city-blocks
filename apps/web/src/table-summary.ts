@@ -28,6 +28,13 @@ export function playPips(view: View) {
   return { total, left: view.playsRemaining, used: Math.max(0, total - view.playsRemaining) };
 }
 
+/** What a set still needs: "Needs 2 more", or a property card once it has enough cards. */
+export function needsText(set: PropertySet, view: View): string {
+  const { full, size, have } = setStatus(set, view);
+  if (full) return "complete";
+  return have >= size ? "needs a property card" : `needs ${size - have} more`;
+}
+
 /** What a set would charge now (§3.5): its ladder step, plus a Landmark's and an Icon's bonus. */
 export function rentNow(set: PropertySet, view: View): number {
   const ladder = view.districts[set.district]?.rent ?? [];
@@ -46,9 +53,3 @@ export function rentLine(set: PropertySet, view: View): string {
   if (set.icon) parts.push(`+$${iconBonus} Icon`);
   return parts.join(" · ");
 }
-
-/** Columns for the overlapping hand: every card but the last shrinks to fit, the last stays whole. */
-export const handColumns = (n: number) =>
-  n <= 1
-    ? "var(--hand-card, 10.5rem)"
-    : `repeat(${n - 1}, minmax(2.75rem, var(--hand-card, 10.5rem))) var(--hand-card, 10.5rem)`;

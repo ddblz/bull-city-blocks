@@ -110,7 +110,7 @@ try {
       await page.waitForTimeout(500);
       check(!(await overflows(page)), `${bots + 1} seats at ${width}px: no horizontal scroll`);
       check(
-        (await page.locator(".tray").count()) === bots,
+        (await page.locator(width >= 1024 ? ".table-seat" : ".tray").count()) === bots,
         `${bots + 1} seats at ${width}px: a tray for each opponent`,
       );
       const small = await tooSmall(page);

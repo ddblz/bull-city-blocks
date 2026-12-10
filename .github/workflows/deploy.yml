@@ -48,7 +48,7 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v5
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -81,6 +81,12 @@ jobs:
         run: pnpm --filter @bull-city-blocks/web build
         env:
           VITE_SERVER: ${{ steps.worker.outputs.url }}
+
+      # Security headers for the site; the API origin goes into the CSP connect-src (#130).
+      - name: Write the Pages security headers
+        run: node scripts/pages-headers.cli.mjs
+        env:
+          SERVER_URL: ${{ steps.worker.outputs.url }}
 
       - name: Deploy the web client to Pages
         working-directory: apps/worker

@@ -10,14 +10,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
-import {
-  districtsDone,
-  handColumns,
-  playPips,
-  rentLine,
-  rentNow,
-  setStatus,
-} from "./table-summary";
+import { districtsDone, playPips, rentLine, rentNow, setStatus } from "./table-summary";
 import type { Card, PropertySet, View } from "./types";
 
 const content = (() => {
@@ -176,14 +169,5 @@ describe("rent line (§3.5)", () => {
         rentNow(s, viewFor(state, "p1")),
       );
     }
-  });
-});
-
-describe("hand layout and selection", () => {
-  it("overlaps every card but the last, which stays whole", () => {
-    const w = "var(--hand-card, 10.5rem)"; // the width is a CSS variable, smaller on a wide table
-    expect(handColumns(1)).toBe(w);
-    expect(handColumns(2)).toBe(`repeat(1, minmax(2.75rem, ${w})) ${w}`);
-    expect(handColumns(8)).toBe(`repeat(7, minmax(2.75rem, ${w})) ${w}`);
   });
 });
