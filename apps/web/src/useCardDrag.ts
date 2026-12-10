@@ -1,4 +1,11 @@
-import { type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type PointerEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   cardCentre,
   dwelled,
@@ -40,6 +47,8 @@ interface Press {
   x: number;
   y: number;
   moved: boolean;
+  /** Drop zones measured for the touch hit test; cleared on scroll or resize, measured on next use. */
+  zones?: Zone[] | undefined;
   timer?: ReturnType<typeof setTimeout>;
 }
 
@@ -64,10 +73,27 @@ export function useCardDrag(
   const press = useRef<Press | null>(null);
   const dwell = useRef(NO_DWELL);
   const swallow = useRef(false);
+  /** What was last given to `setDrag`, so an unchanged hover is not rendered again. */
+  const shown = useRef<Drag | null>(null);
+  /** Where the ghost was last rendered (its left/top), and the pending animation frame. */
+  const base = useRef({ x: 0, y: 0 });
+  const frame = useRef(0);
+  /** Moves the ghost by a transform on the element: no React render per pointer move. */
+  const place = () => {
+    frame.current = 0;
+    const p = press.current;
+    const ghost = document.querySelector<HTMLElement>(".drag-ghost");
+    if (!p || !ghost) return;
+    const at = p.touch ? cardCentre(p.x, p.y) : { x: p.x, y: p.y };
+    ghost.style.transform = `translate(${at.x - base.current.x}px, ${at.y - base.current.y}px) translate(-50%, -50%) rotate(-3deg)`;
+  };
   const end = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
     clearTimeout(press.current?.timer);
     press.current = null;
     dwell.current = NO_DWELL;
+    shown.current = null;
     setDrag(null);
   }, []);
   useEffect(() => {
@@ -75,17 +101,37 @@ export function useCardDrag(
     const esc = (e: KeyboardEvent) => e.key === "Escape" && end();
     // Once a finger is dragging a card, the page must not scroll under it.
     const stop = (e: TouchEvent) => e.cancelable && press.current?.touch && e.preventDefault();
+    // The drop zones moved: measure them again on the next touch hit test.
+    const remeasure = () => {
+      if (press.current) press.current.zones = undefined;
+    };
     window.addEventListener("keydown", esc);
     window.addEventListener("touchmove", stop, { passive: false });
+    window.addEventListener("scroll", remeasure, true);
+    window.addEventListener("resize", remeasure);
     return () => {
       window.removeEventListener("keydown", esc);
       window.removeEventListener("touchmove", stop);
+      window.removeEventListener("scroll", remeasure, true);
+      window.removeEventListener("resize", remeasure);
     };
   }, [drag, end]);
+  // A render rebases the ghost on the pointer, so the transform is back to zero.
+  useLayoutEffect(() => {
+    if (drag) {
+      base.current = { x: drag.x, y: drag.y };
+      place();
+    }
+  });
   /** The valid target at a point: under the pointer, or for touch under the lifted card. */
   const hit = (card: string, x: number, y: number, touch: boolean) => {
     const valid = targetsFor(card);
-    if (touch) return zoneAt(zonesOf(valid), x, y);
+    if (touch) {
+      const p = press.current;
+      if (!p) return zoneAt(zonesOf(valid), x, y);
+      p.zones ??= zonesOf(valid);
+      return zoneAt(p.zones, x, y);
+    }
     const id = targetAt(x, y);
     return id !== null && valid.has(id) ? id : null;
   };
@@ -93,7 +139,14 @@ export function useCardDrag(
     const at = p.touch ? cardCentre(x, y) : { x, y };
     const hover = hit(p.card, at.x, at.y, p.touch);
     dwell.current = dwellOver(dwell.current, hover, performance.now());
-    setDrag({ card: p.card, x: at.x, y: at.y, hover });
+    // Only a new card or a new hovered target re-renders; the ghost otherwise follows by transform.
+    if (shown.current?.card === p.card && shown.current.hover === hover) {
+      if (!frame.current) frame.current = requestAnimationFrame(place);
+      return;
+    }
+    const next = { card: p.card, x: at.x, y: at.y, hover };
+    shown.current = next;
+    setDrag(next);
   };
   /** Handlers for the button of one hand card. */
   const bind = (card: string) => ({
