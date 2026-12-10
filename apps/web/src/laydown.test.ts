@@ -54,9 +54,14 @@ const show = (game: StateMessage) =>
   createElement(Table, {
     state: { ...initialState, seat: 0, lobby, game, cards: {} },
     send: () => {},
+    room: "ABCD",
+    link: "http://x/#/room/ABCD",
+    changes: [],
   });
 const bankChip = (c: HTMLElement) =>
   [...c.querySelectorAll(".tray .chip-button")].find((b) => b.textContent?.includes("Bank"));
+/** The speed controls sit in a popover behind the top bar's speed icon (#115). */
+const openSpeed = () => fireEvent.click(screen.getByRole("button", { name: "Playback speed" }));
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 const banked = (card: string, seq = 0) => by(1, { type: "banked", player: "p2", card }, seq);
 
@@ -95,6 +100,7 @@ describe("laying down other players' cards (#99)", () => {
 
   it("the speed-up button skips to the end of the turn, and no move is offered while it plays", () => {
     const { container, rerender } = render(show(message([], [])));
+    openSpeed();
     const skip = screen.getByRole("button", { name: "Speed up" }) as HTMLButtonElement;
     expect(skip.disabled).toBe(true);
     rerender(show(message(["cash-3:1:1"], [banked("cash-3:1:1")])));
@@ -108,6 +114,7 @@ describe("laying down other players' cards (#99)", () => {
 
   it("Fast shows no delays and stays on until it is turned off", () => {
     const { container, rerender, unmount } = render(show(message([], [])));
+    openSpeed();
     fireEvent.change(screen.getByLabelText("Speed"), { target: { value: "fast" } });
     rerender(show(message(["cash-3:1:1"], [banked("cash-3:1:1")])));
     expect(container.querySelector(".laydown")).toBeNull();
@@ -115,6 +122,7 @@ describe("laying down other players' cards (#99)", () => {
     // Still on after a reload.
     unmount();
     const again = render(show(message([], [])));
+    openSpeed();
     expect((screen.getByLabelText("Speed") as HTMLSelectElement).value).toBe("fast");
     fireEvent.change(screen.getByLabelText("Speed"), { target: { value: "normal" } });
     again.rerender(show(message(["cash-1:1:1"], [banked("cash-1:1:1")])));
@@ -130,6 +138,7 @@ describe("laying down other players' cards (#99)", () => {
     });
     expect(savedSpeed()).toBe("normal");
     render(show(message([], [])));
+    openSpeed();
     fireEvent.change(screen.getByLabelText("Speed"), { target: { value: "fast" } });
     expect((screen.getByLabelText("Speed") as HTMLSelectElement).value).toBe("fast");
     vi.restoreAllMocks();

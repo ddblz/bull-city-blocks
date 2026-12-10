@@ -320,14 +320,6 @@
     padding-right: max(var(--space-md), env(safe-area-inset-right, 0px));
     padding-left: max(var(--space-md), env(safe-area-inset-left, 0px));
   }
-  /* The room header and the rules line wait in the Log view while a game is on */
-  .page:has(.table) .room-head,
-  .page:has(.table) details.rules {
-    display: none;
-  }
-  .page:has(.table) details.rules:has(+ .table[data-tab="log"]) {
-    display: block;
-  }
   .table {
     /* room for the pinned hand and the dock, and for the moves bar once a card is selected */
     padding-bottom: calc(var(--nav-h) + var(--hand-h) + 0.75rem + var(--safe-b));
@@ -354,7 +346,8 @@
     width: 1.5rem;
     height: 1.5rem;
   }
-  .table-bar > button {
+  /* the Updates text button waits for the recap banner; the icon buttons stay */
+  .table-bar > .text-btn {
     display: none;
   }
   /* the status shares the header's row when it fits, and wraps under it when it doesn't */
@@ -477,9 +470,8 @@
   }
 
   /* The nav picks what shows */
-  .table[data-tab="table"] :is(.trays, .log),
-  .table[data-tab="log"] :is(.mine, .strip, .peek, .trays),
-  .table[data-tab="players"] :is(.mine, .strip, .peek, .log, .recap-slot) {
+  .table[data-tab="table"] .trays,
+  .table[data-tab="players"] :is(.mine, .strip, .peek, .recap-slot) {
     display: none;
   }
 
@@ -575,13 +567,6 @@
   }
   .card-detail > span {
     color: var(--on-surface-muted);
-  }
-  /* Auto-pass and Autopay side by side */
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-md);
-    margin: var(--space-xs) 0;
   }
 }
 
@@ -874,26 +859,10 @@ dialog.sheet:has(.map-panel) {
     padding-bottom: var(--space-xs);
     overflow: hidden;
   }
-  .page:has(.table) .room-head {
-    margin: 0;
-    padding: 0.2rem 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .page:has(.table) .room-head h1 {
-    margin: 0;
-    font-size: 1rem;
-  }
-  .page:has(.table) details.rules summary {
-    padding: 0.1rem 0;
-    font-size: 0.85rem;
-  }
   .table {
     display: grid;
     flex: 1;
-    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     column-gap: var(--space-md);
     min-height: 0;
@@ -931,12 +900,6 @@ dialog.sheet:has(.map-panel) {
     min-height: 0;
     padding-bottom: var(--space-xs);
   }
-  .table > .log {
-    grid-column: 2;
-    grid-row: 3 / 6;
-    min-height: 0;
-    overflow: auto;
-  }
   .table > .strip,
   .table > .trays,
   .table > .peek,
@@ -955,13 +918,6 @@ dialog.sheet:has(.map-panel) {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .table > .log h2 {
-    margin: var(--space-xs) 0;
-    font-size: 1rem;
-  }
-  .table > .log p {
-    margin: 0 0 var(--space-xs);
-  }
   .hand {
     flex: none;
   }
@@ -975,20 +931,6 @@ dialog.sheet:has(.map-panel) {
   }
   .hand-actions .status {
     color: var(--on-felt-muted);
-  }
-  .hand .controls {
-    display: none;
-  }
-  .table > .mine > .controls {
-    display: flex;
-    flex: none;
-    flex-wrap: wrap;
-    gap: 0 var(--space-md);
-    margin: 0;
-    font-size: 0.85rem;
-  }
-  .table > .mine > .controls .wide {
-    display: none;
   }
 
   /* Seats across the top */
@@ -1204,4 +1146,72 @@ dialog.sheet:has(.map-panel) {
 }
 .holdings-list .is-full {
   color: var(--tertiary);
+}
+
+/* The top bar's icon buttons, the speed popover, and the menu and log drawers (#115) */
+.icon-btn {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+@media (pointer: coarse) {
+  .icon-btn {
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+}
+.speed-pop {
+  position: relative;
+}
+.speed-pop__panel {
+  margin: 0;
+  min-width: 0;
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 8;
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+  padding: var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-4);
+}
+.speed-pop__panel .playback-bar {
+  margin: 0;
+}
+dialog.sheet.drawer {
+  width: min(26rem, 100%);
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  animation: drawer-in 0.2s ease-out;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.drawer__head h2 {
+  margin: 0;
+}
+.drawer .hint {
+  color: var(--on-surface-muted);
+  font-size: 0.85rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet.drawer {
+    animation: none;
+  }
 }
