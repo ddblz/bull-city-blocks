@@ -1,18 +1,71 @@
 /* The landing page and the instructions (#77) */
-.landing h1 {
-  margin: 0 0 var(--space-sm);
+.page.landing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  max-width: 80rem;
+  padding: var(--space-md) clamp(1rem, 4vw, 3rem) var(--space-xl);
+}
+.landing-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--line);
+}
+.landing .brand {
+  color: var(--primary);
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.landing .hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xl);
+}
+.landing .hero-text {
+  display: flex;
+  flex: 1 1 24rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  min-width: 0;
+}
+.landing h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 6vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.landing h2 {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+}
+.landing h3 {
+  margin: 0;
+  font-size: 1.1rem;
 }
 .landing .pitch {
-  max-width: 40rem;
+  max-width: 34rem;
+  margin: 0;
+  color: var(--on-surface-muted);
   font-size: 1.1rem;
+  line-height: 1.6;
 }
 .landing .start {
   display: grid;
   gap: var(--space-md);
-  margin: var(--space-md) 0;
-  padding: var(--space-md);
+  width: 100%;
+  max-width: 32rem;
+  box-sizing: border-box;
+  padding: var(--space-lg);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
@@ -20,25 +73,141 @@
 }
 .landing .start .primary {
   width: 100%;
+  min-height: var(--tap);
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
 }
-.landing .start form {
+.landing .or {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
+  color: var(--on-surface-muted);
+  font-size: 0.9rem;
 }
-.landing .start label {
-  display: flex;
-  flex: 1 1 14rem;
-  flex-wrap: wrap;
-  align-items: center;
+.landing .or::before,
+.landing .or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.landing .start form {
+  display: grid;
   gap: var(--space-xs);
 }
-.landing .start input {
-  flex: 1 1 10rem;
+.landing .start label {
+  color: var(--on-surface-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.landing .join-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.landing .join-row input {
+  flex: 1 1 12rem;
   min-width: 0;
+  min-height: var(--tap);
+  box-sizing: border-box;
+}
+.landing .join-row button {
+  min-height: var(--tap);
+  margin: 0;
+}
+.landing .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing .cards li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+}
+.landing .cards p {
+  margin: 0;
+  color: var(--on-surface-muted);
+  line-height: 1.5;
+}
+.landing .steps {
+  counter-reset: step;
+}
+.landing .steps li {
+  background: var(--surface-sunken);
+}
+.landing .steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+.landing .ways li {
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+}
+.landing .landing-foot {
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--line);
+  color: var(--on-surface-muted);
+  font-size: 0.9rem;
+}
+/* The sample table: felt inside a wood rim, three district blocks (#131) */
+.sample-table {
+  display: flex;
+  flex: 1 1 18rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 26rem;
+  height: clamp(15rem, 40vw, 23.75rem);
+  margin: 0 auto;
+  border: 10px solid var(--wood);
+  border-radius: 1.75rem;
+  background: var(--felt);
+}
+.sample-block {
+  display: flex;
+  flex-direction: column;
+  width: clamp(5.2rem, 24%, 6.5rem);
+  height: clamp(8.5rem, 45%, 10.6rem);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--card-paper);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.sample-block:nth-child(1) {
+  transform: rotate(-8deg);
+}
+.sample-block:nth-child(2) {
+  margin-top: -1.8rem;
+}
+.sample-block:nth-child(3) {
+  transform: rotate(8deg);
+}
+.sample-name {
+  padding: var(--space-sm);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.sample-info {
+  margin-top: auto;
+  padding: var(--space-sm);
+  color: var(--on-card-paper-muted);
+  font-size: 0.8rem;
+}
+.sample-info b {
+  display: block;
+  color: var(--on-card-paper);
 }
 .button-link,
 .help-link {
