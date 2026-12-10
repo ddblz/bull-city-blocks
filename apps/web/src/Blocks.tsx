@@ -25,7 +25,7 @@ interface Common {
 }
 
 /** One card in a block. A wild says "Wild" and the district it stands in, in words. */
-export function CardTile(props: {
+function CardTile(props: {
   id: string;
   view: View;
   /** The district of the set it sits in; absent for the bank. */

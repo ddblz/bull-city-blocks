@@ -23,17 +23,6 @@ export function usePhone(): boolean {
   );
 }
 
-export type Layout = "desktop" | "tablet" | "phone";
-
-/**
- * Which layout a viewport gets (#122), as a function for tests. A phone is as `isPhone` says;
- * 1024 px and wider is desktop; from 640 up to 1023 px (a tablet in portrait) is tablet.
- */
-export function layoutFor(width: number, height: number): Layout {
-  if (isPhone(width, height)) return "phone";
-  return width >= 1024 ? "desktop" : "tablet";
-}
-
 /**
  * The felt table (#116, #122): desktop and tablet share its components and CSS, 640 px wide and 600 px
  * tall at least. A shorter window keeps the stacked layout. The same rule is in table.css and piles.css.

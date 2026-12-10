@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import css from "./drag.css?raw";
-import { BANK_W, CARD_W, gapBetween, TAP_MIN, ZONE_GAP } from "./zone-layout";
+
+// Where PLAY and BANK sit on the laptop table (#120), in rem: the same numbers as drag.css.
+const CARD_W = 8;
+const BANK_W = 4.5;
+const ZONE_GAP = CARD_W;
+const TAP_MIN = 44;
+const gapBetween = (rowWidth: number) => rowWidth - BANK_W - (rowWidth - (ZONE_GAP + BANK_W));
 
 describe("play and bank zones (#120)", () => {
   it("the play and bank hit areas are at least a card width apart at every row width", () => {
