@@ -1,5 +1,4 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { instanceLabel } from "./card";
 import { playPips } from "./table-summary";
 import type { StateMessage } from "./types";
 
@@ -38,7 +37,7 @@ function Clock({ game }: { game: StateMessage }) {
   );
 }
 
-/** The bar across the top: the menu, turn, plays left, the piles, the clock, the status and icon buttons (#115). */
+/** The bar across the top: the menu, turn, plays left, the clock, the status and icon buttons (#115). */
 export function TableBar(props: {
   game: StateMessage;
   status: string;
@@ -52,7 +51,6 @@ export function TableBar(props: {
 }) {
   const { view } = props.game;
   const pips = playPips(view);
-  const top = view.discard.at(-1);
   return (
     <header className="table-bar">
       <button type="button" className="icon-btn" aria-label="Menu" onClick={props.onMenu}>
@@ -73,11 +71,6 @@ export function TableBar(props: {
           <span className="short">{pips.left} left</span>
         </span>
       )}
-      <span className="chip">Deck {view.deckCount}</span>
-      <span className="chip">
-        <span className="wide">Discard {top ? instanceLabel(top, view) : "empty"}</span>
-        <span className="short">Discard {view.discard.length}</span>
-      </span>
       <Clock game={props.game} />
       <p className="status-line">{props.status}</p>
       {props.onUpdates && (

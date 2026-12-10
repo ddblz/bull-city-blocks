@@ -7,7 +7,7 @@ import { nextStep, targetsPlayer } from "./choice-flows";
 import { Districts } from "./Districts";
 import type { Context } from "./describe-event";
 import { Hand } from "./Hand";
-import { LayDown, SpeedPopover } from "./LayDown";
+import { SpeedPopover } from "./LayDown";
 import { useLaptop, usePhone } from "./layout-mode";
 import type { ClientState } from "./lobby-state";
 import { MapPanel } from "./MapPanel";
@@ -15,6 +15,7 @@ import { LogDrawer, LogList, MenuDrawer } from "./Menu";
 import { FLOW_LABEL, groupMoves } from "./move-groups";
 import { Nav, type Tab } from "./Nav";
 import { Opponents } from "./Opponents";
+import { Piles } from "./Piles";
 import { RecapPanel } from "./Recap";
 import { buildRecap } from "./recap";
 import { Seats } from "./Seats";
@@ -165,9 +166,6 @@ export function Table({ state, send, room, link, changes }: Props) {
             Continue
           </button>
         )}
-        {playback.beatNow && playback.upcoming && (
-          <LayDown beat={playback.beatNow} view={playback.upcoming.view} />
-        )}
         {state.recap.length > 0 && !recapOpen && (
           <button type="button" className="recap-banner" onClick={() => setRecapOpen(true)}>
             Since last move{updates > 0 && ` · ${updates} for you`}
@@ -182,6 +180,7 @@ export function Table({ state, send, room, link, changes }: Props) {
           />
         )}
       </div>
+      <Piles view={view} beat={playback.beatNow} beatView={playback.upcoming?.view ?? null} />
       {laptop ? (
         <Seats view={view} nameOf={nameOf} awaited={awaited} changed={playback.changed} />
       ) : (
