@@ -1,7 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { type ClientMessage, type Outgoing, Room } from "@bull-city-blocks/room";
+import {
+  type ClientMessage,
+  limitedResponse,
+  memoryLimiter,
+  newRoomCode,
+  type Outgoing,
+  Room,
+  type RoomLimiter,
+} from "@bull-city-blocks/room";
 import { type WebSocket, WebSocketServer } from "ws";
 import { DeliveryQueue, revealsAutoPass } from "./delivery";
 
@@ -18,6 +26,8 @@ export interface ServerOptions {
   revealDelayMs?: [number, number];
   /** A room with no activity for this long is removed (default 72 hours). */
   idleExpiryMs?: number;
+  /** Room-creation limiter, keyed on the client address (tests pass a fake). */
+  limiter?: RoomLimiter;
 }
 
 interface LiveRoom {
@@ -37,6 +47,7 @@ export async function startServer(options: ServerOptions) {
   const revealDelay = options.revealDelayMs ?? [800, 2500];
   const idleExpiryMs = options.idleExpiryMs ?? 72 * 60 * 60 * 1000;
   const rooms = new Map<string, LiveRoom>();
+  const limiter = options.limiter ?? memoryLimiter(() => Date.now());
 
   const drop = (id: string) => {
     const live = rooms.get(id);
@@ -83,7 +94,13 @@ export async function startServer(options: ServerOptions) {
         .end(JSON.stringify(data[req.url]));
     }
     if (req.method === "POST" && req.url === "/rooms") {
-      const id = randomUUID().slice(0, 8);
+      if (!limiter.allow(req.socket.remoteAddress ?? "unknown")) {
+        const { status, retryAfter, body } = limitedResponse();
+        return void res
+          .writeHead(status, { "Content-Type": "application/json", "Retry-After": retryAfter })
+          .end(JSON.stringify(body));
+      }
+      const id = newRoomCode(randomUUID);
       const live: LiveRoom = {
         room: new Room({
           rulesets: options.rulesets,
