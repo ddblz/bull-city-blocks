@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { BankBlock, SetBlock } from "./Blocks";
 import { Dialog } from "./Dialog";
+import { districtColor, districtText } from "./district-colors";
 import { holdingsOf } from "./holdings";
+import { seatLayout } from "./seat-layout";
 import { BankPile, SetPile } from "./TableSets";
 import { districtsDone } from "./table-summary";
 import type { View } from "./types";
@@ -17,12 +19,31 @@ interface Props {
 
 /** Opponents on a laptop (#116): seats across the top of the table, each with its public cards. */
 export function Seats({ view, nameOf, awaited, changed = [] }: Props) {
-  const others = view.players.filter((p) => p.id !== view.viewer);
+  const [tapped, setTapped] = useState<string[]>([]);
+  const layout = seatLayout(
+    view.players.map((p) => p.id),
+    view.viewer,
+    awaited,
+    tapped,
+  );
+  const toggle = (id: string) =>
+    setTapped((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
   return (
-    <ul className="table-seats" aria-label="Opponents">
-      {others.map((p) => (
-        <Seat key={p.id} p={p} {...{ view, nameOf, changed }} awaited={awaited === p.id} />
-      ))}
+    <ul className={`table-seats is-${layout.density}`} aria-label="Opponents">
+      {layout.seats.map((seat) => {
+        const p = view.players.find((x) => x.id === seat.id);
+        return p ? (
+          <Seat
+            key={p.id}
+            p={p}
+            {...{ view, nameOf, changed }}
+            awaited={awaited === p.id}
+            compact={layout.density === "compact"}
+            expanded={seat.expanded}
+            onToggle={() => toggle(p.id)}
+          />
+        ) : null;
+      })}
     </ul>
   );
 }
@@ -33,6 +54,9 @@ function Seat(props: {
   nameOf: (player: string) => string;
   awaited: boolean;
   changed: string[];
+  compact: boolean;
+  expanded: boolean;
+  onToggle: () => void;
 }) {
   const { p, view } = props;
   const [open, setOpen] = useState<string | null>(null);
@@ -40,10 +64,24 @@ function Seat(props: {
   const keyOf = (s: (typeof sets)[number]) => s.set.cards[0] ?? s.set.district;
   const openSet = sets.find((s) => keyOf(s) === open);
   const lit = (key: string) => props.changed.includes(`${p.id}:${key}`);
+  const cls = ["table-seat", props.awaited && "is-awaited", props.compact && "is-compact"]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <li className={props.awaited ? "table-seat is-awaited" : "table-seat"}>
+    <li className={cls}>
       <div className="table-seat__plate">
-        <strong>{props.nameOf(p.id)}</strong>
+        {props.compact ? (
+          <button
+            type="button"
+            className="table-seat__name"
+            aria-expanded={props.expanded}
+            onClick={props.onToggle}
+          >
+            {props.nameOf(p.id)}
+          </button>
+        ) : (
+          <strong>{props.nameOf(p.id)}</strong>
+        )}
         <span className="table-seat__backs" aria-hidden="true">
           {[...Array(Math.min(p.handCount, 5)).keys()].map((i) => (
             <span key={i} className="card-back" />
@@ -59,7 +97,24 @@ function Seat(props: {
           <BankPile bank={bank} view={view} changed={lit("bank")} onOpen={() => setOpen("bank")} />
         </span>
       </div>
-      <ul className="piles">
+      {!props.expanded && (
+        <ul className="minis" aria-label="Sets">
+          {sets.map((s) => (
+            <li
+              key={keyOf(s)}
+              className="mini"
+              style={{
+                background: districtColor(s.set.district),
+                color: districtText(s.set.district),
+              }}
+              title={`${s.name} ${s.label}`}
+            >
+              {s.name.slice(0, 3)} {s.label}
+            </li>
+          ))}
+        </ul>
+      )}
+      <ul className="piles" hidden={!props.expanded}>
         {sets.map((s) => (
           <SetPile
             key={keyOf(s)}
