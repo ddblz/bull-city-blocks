@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { MoveButton } from "./Cards";
 import { Chooser, PaymentPanel, ResponsePanel } from "./Choices";
 import { cardLabel, districtName } from "./card";
-import { nextStep, targetsPlayer } from "./choice-flows";
+import { nextStep, PROMPT, targetsPlayer } from "./choice-flows";
 import { Districts } from "./Districts";
 import { DragGhost, DropPrompt } from "./DropPrompt";
 import type { Context } from "./describe-event";
 import { DropContext } from "./drop-context";
-import { droppedOn, dropTargets, resolveDrop, suggestedTargets } from "./drop-targets";
+import { droppedOn, dropTargets, resolveDrop, suggestedTargets, targetName } from "./drop-targets";
 import { Hand } from "./Hand";
 import { SpeedPopover } from "./LayDown";
 import { useFeltTable, usePhone } from "./layout-mode";
@@ -101,26 +101,87 @@ export function Table({ state, send, room, link, changes }: Props) {
     ...movesFor(card),
     ...(groups.hand[card]?.bank ? [groups.hand[card].bank as Move] : []),
   ];
+  const cardName = (card: string) => view.cards[card]?.name ?? "Card";
+  // The live region (#121): what is being played, the choices, the result.
+  const [said, say] = useState("");
+  const [aim, setAim] = useState<{ card: string; target: string } | null>(null);
   const dropOn = (card: string, target: string) => {
     const step = resolveDrop(dropMoves(card), view, target);
-    if (step.kind === "done") play(step.move);
-    else if (step.kind === "choose")
+    const name = cardName(card);
+    setAim(null);
+    if (step.kind === "done") {
+      play(step.move);
+      const where = targetName(target, view, nameOf);
+      say(
+        step.move.type === "bank"
+          ? `Banked ${name}`
+          : target.startsWith("area:")
+            ? `Played ${name}`
+            : `Played ${name} on ${where}`,
+      );
+    } else if (step.kind === "choose") {
+      say(`${name}: ${PROMPT[step.field]}`);
       setAsking({ card, candidates: droppedOn(dropMoves(card), view, target) });
+    }
   };
   const { drag, bind } = useCardDrag(
     laptop && open === null && asking === null,
     (card) => dropTargets(dropMoves(card), view),
     dropOn,
   );
-  const armed = asking ? null : (drag?.card ?? (laptop ? selected : null));
+  const armed = asking ? null : (drag?.card ?? aim?.card ?? (laptop ? selected : null));
   const armedMoves = armed ? movesFor(armed) : [];
   const armedDrops = armed ? dropMoves(armed) : [];
   const dropInfo = {
     targets: dropTargets(armedDrops, view),
     suggested: hints ? suggestedTargets(armedMoves, view) : [],
-    hover: drag?.hover ?? null,
+    hover: drag?.hover ?? aim?.target ?? null,
     labels: armed ? outcomeLabels(armed, armedDrops, view) : {},
+    names: Object.fromEntries(
+      [...dropTargets(armedDrops, view)].map((id) => [id, targetName(id, view, nameOf)]),
+    ),
   };
+  /** The card's legal targets that are on screen, in reading order. */
+  const aimable = (card: string) => {
+    const legal = dropTargets(dropMoves(card), view);
+    return [...document.querySelectorAll("[data-drop-id]")]
+      .map((el) => el.getAttribute("data-drop-id") ?? "")
+      .filter((id, i, all) => legal.has(id) && all.indexOf(id) === i);
+  };
+  /** Enter on the selected card: choose its target with the arrow keys. False if there is none. */
+  const startAim = (card: string): boolean => {
+    const first = laptop && open === null && !asking ? aimable(card)[0] : undefined;
+    if (first === undefined) return false;
+    setAim({ card, target: first });
+    say(`${cardName(card)}: choose a target. Arrow keys move, Enter plays, Escape cancels.`);
+    return true;
+  };
+  const dragged = drag ? cardName(drag.card) : "";
+  useEffect(() => {
+    if (dragged) say(`${dragged}: choose a target`);
+  }, [dragged]);
+  useEffect(() => {
+    if (!aim) return;
+    const onKey = (e: KeyboardEvent) => {
+      const all = aimable(aim.card);
+      const at = all.indexOf(aim.target);
+      const step = /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0;
+      if (step !== 0 && all.length > 0) {
+        const target = all[(at + step + all.length) % all.length] ?? aim.target;
+        setAim({ card: aim.card, target });
+        say(`${dropInfo.names[target] ?? target}: ${dropInfo.labels[target] ?? ""}`);
+      } else if (e.key === "Enter") dropOn(aim.card, aim.target);
+      else if (e.key === "Escape") {
+        setAim(null);
+        say("Cancelled");
+      } else return;
+      // Handled here: the hand must not also act on the key.
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
   /** Tap a card, then a lit target: the same drop without dragging. */
   const onTapTarget = (e: React.MouseEvent) => {
     if (!armed || drag || !(e.target instanceof Element)) return;
@@ -303,6 +364,7 @@ export function Table({ state, send, room, link, changes }: Props) {
             endTurn={phone ? undefined : endTurn}
             bind={bind}
             lifted={drag?.card}
+            onAim={startAim}
           />
           {asking && (
             <DropPrompt
@@ -343,6 +405,9 @@ export function Table({ state, send, room, link, changes }: Props) {
       )}
       {mapOpen && <MapPanel view={view} nameOf={nameOf} onClose={() => setMapOpen(false)} />}
       {drag && <DragGhost drag={drag} view={view} />}
+      <p className="sr-only" role="status" aria-live="polite">
+        {said}
+      </p>
     </section>
   );
   return <DropContext.Provider value={dropInfo}>{body}</DropContext.Provider>;

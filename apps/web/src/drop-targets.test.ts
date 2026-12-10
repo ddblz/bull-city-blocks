@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
 import { nextStep } from "./choice-flows";
-import { dropTargets, resolveDrop, setId } from "./drop-targets";
+import { dropTargets, resolveDrop, setId, targetsOf } from "./drop-targets";
 import { groupMoves } from "./move-groups";
 import { setOf, table } from "./test-dom";
 import type { Move } from "./types";
@@ -176,6 +176,56 @@ describe("every move completed by a drop is legal (#119)", () => {
               {},
             );
           }
+        }
+        const pick = randomInt(rng, legal.length);
+        rng = pick.rng;
+        const move = legal[pick.value];
+        if (!move) break;
+        const next = applyMove(state, move);
+        if (!next.ok) throw new Error(next.error);
+        state = next.value.state;
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+
+  it("§ every playable card move has a tap path and a keyboard path, and a drag path (#121)", () => {
+    const rules = loadRuleset("base", [base]);
+    if (!rules.ok) throw new Error(rules.error);
+    let checked = 0;
+    for (const seed of ["path-1", "path-2", "path-3"]) {
+      const created = createGame(rules.value, content, ["p1", "p2", "p3"], seed);
+      if (!created.ok) throw new Error(created.error);
+      let state: GameState = created.value;
+      let rng: RngState = seedRng(seed);
+      for (let n = 0; n < 120; n++) {
+        const player = state.currentPlayer;
+        const legal = legalMoves(state, player);
+        const view = viewFor(state, player);
+        const groups = groupMoves(legal);
+        for (const m of legal) {
+          if (
+            !("card" in m) ||
+            !["playProperty", "playAction", "playRent", "playUpgrade", "bank"].includes(m.type)
+          )
+            continue;
+          const card = m.card as string;
+          // Tap: the card's Play / Bank button, or its choice flow, reaches this move.
+          const tap =
+            groups.hand[card]?.play === m ||
+            groups.hand[card]?.bank === m ||
+            (groups.flows[card] ?? []).includes(m);
+          // Keyboard and drag share one list of targets and one resolver.
+          const targets = targetsOf(m, view);
+          const drops = [
+            ...(groups.flows[card] ?? []),
+            ...(groups.hand[card]?.play ? [groups.hand[card].play as Move] : []),
+            ...(groups.hand[card]?.bank ? [groups.hand[card].bank as Move] : []),
+          ];
+          const reach =
+            targets.length > 0 && targets.every((t) => resolveDrop(drops, view, t).kind !== "none");
+          expect(tap && reach).toBe(true);
+          checked++;
         }
         const pick = randomInt(rng, legal.length);
         rng = pick.rng;

@@ -48,6 +48,8 @@ export function Hand(props: {
   /** Pointer handlers that let a card be dragged (#119), and the card being dragged. */
   bind?: ((id: string) => Record<string, unknown>) | undefined;
   lifted?: string | undefined;
+  /** Enter on the selected card: start choosing its target with the arrow keys (#121). */
+  onAim?: ((id: string) => boolean) | undefined;
 }) {
   const { groups, selected } = props;
   const phone = usePhone();
@@ -145,6 +147,18 @@ export function Hand(props: {
           >
             Bank {bankText(selected, props.view)}
           </button>
+          {props.onAim && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenu(false);
+                props.onAim?.(selected);
+              }}
+            >
+              Choose a target…
+            </button>
+          )}
         </div>
       )}
       <ul
@@ -189,6 +203,8 @@ export function Hand(props: {
                   if (e.key === "Enter" && selected === id && both) {
                     e.preventDefault();
                     setMenu(true);
+                  } else if (e.key === "Enter" && selected === id && props.onAim?.(id)) {
+                    e.preventDefault();
                   } else if (e.key === "Escape") setMenu(false);
                 }}
                 {...props.bind?.(id)}

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import type { ClientMessage, LobbyView } from "@bull-city-blocks/room";
-import { cleanup, fireEvent, render } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TABLE_QUERY } from "./layout-mode";
 import { Table } from "./Table";
 import { setOf, stubBrowser, table } from "./test-dom";
+import { DWELL_MS, LONG_PRESS_MS, TOUCH_LIFT } from "./touch-drag";
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -162,5 +163,136 @@ describe("dragging a card (#119)", () => {
     t.release(b);
     fireEvent.click(b);
     expect(t.hand("buyout:1:1").getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("touch dragging (#121)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const touch = (x: number, y: number, id = 1) => ({
+    pointerType: "touch",
+    pointerId: id,
+    isPrimary: id === 1,
+    clientX: x,
+    clientY: y,
+  });
+  const at = (el: HTMLElement, left: number, top: number, w = 100, h = 100) => {
+    el.getBoundingClientRect = () =>
+      ({ left, top, right: left + w, bottom: top + h, width: w, height: h }) as DOMRect;
+  };
+  /** A finger down on a card, held for the long press. */
+  const hold = (t: ReturnType<typeof setup>, card: string) => {
+    const b = t.hand(card);
+    fireEvent.pointerDown(b, touch(500, 700));
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS);
+    });
+    return b;
+  };
+
+  it("a long press starts a drag, with the card above the fingertip", () => {
+    const t = setup(buyoutTable);
+    hold(t, "buyout:1:1");
+    const ghost = t.container.querySelector(".drag-ghost") as HTMLElement;
+    expect(ghost.style.top).toBe(`${700 - TOUCH_LIFT}px`);
+    expect(ghost.style.left).toBe("500px");
+  });
+
+  it("scrolling the hand by touch does not start a drag", () => {
+    const t = setup(buyoutTable);
+    const b = t.hand("buyout:1:1");
+    fireEvent.pointerDown(b, touch(500, 700));
+    fireEvent.pointerMove(b, touch(560, 700)); // a swipe before the long press
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS * 2);
+    });
+    expect(t.container.querySelector(".drag-ghost")).toBeNull();
+    fireEvent.pointerUp(b, touch(560, 700));
+    expect(t.sent).toEqual([]);
+  });
+
+  it("a release before the dwell time does not commit; after it, it does", () => {
+    const t = setup(buyoutTable);
+    const zone = t.drop("set:p2:erwin-rd:1:1");
+    // The card's centre (finger y - 56) is in the zone; the finger is below it.
+    at(zone, 450, 600 - TOUCH_LIFT, 100, 100);
+    const b = hold(t, "buyout:1:1");
+    fireEvent.pointerMove(b, touch(500, 700));
+    act(() => {
+      vi.advanceTimersByTime(DWELL_MS - 1);
+    });
+    fireEvent.pointerUp(b, touch(500, 700));
+    expect(t.sent).toEqual([]);
+
+    const b2 = hold(t, "buyout:1:1");
+    fireEvent.pointerMove(b2, touch(500, 700));
+    act(() => {
+      vi.advanceTimersByTime(DWELL_MS);
+    });
+    fireEvent.pointerUp(b2, touch(500, 700));
+    expect(t.sent).toHaveLength(1);
+  });
+
+  it("the hit test uses the card's centre, not the fingertip", () => {
+    const t = setup(buyoutTable);
+    const zone = t.drop("set:p2:erwin-rd:1:1");
+    at(zone, 450, 400, 100, 100); // the fingertip at y 700 is far below; the card is at 644
+    at(t.drop("set:p3:durham-station:1:1"), 450, 700, 100, 100); // under the fingertip
+    const b = hold(t, "buyout:1:1");
+    fireEvent.pointerMove(b, touch(500, 480 + TOUCH_LIFT));
+    expect(zone.getAttribute("data-drop-state")).toBe("hover");
+    expect(t.drop("set:p3:durham-station:1:1").getAttribute("data-drop-state")).toBe("valid");
+  });
+
+  it("a second finger is ignored", () => {
+    const t = setup(buyoutTable);
+    const b = hold(t, "buyout:1:1");
+    fireEvent.pointerDown(t.hand("swap-meet:1:1"), touch(200, 700, 2));
+    fireEvent.pointerUp(t.hand("swap-meet:1:1"), touch(200, 700, 2));
+    expect(t.container.querySelector(".drag-ghost")).not.toBeNull();
+    fireEvent.pointerCancel(b, touch(500, 700));
+    expect(t.container.querySelector(".drag-ghost")).toBeNull();
+  });
+});
+
+describe("keyboard play (#121)", () => {
+  const live = (t: ReturnType<typeof setup>) =>
+    (t.container.querySelector("[role=status]") as HTMLElement).textContent;
+  const key = (k: string) => fireEvent.keyDown(window, { key: k });
+
+  it("select a card, arrow to a target, Enter commits, and the live region says so", () => {
+    const t = setup(buyoutTable);
+    const b = t.hand("buyout:1:1");
+    fireEvent.click(b);
+    fireEvent.keyDown(b, { key: "Enter" }); // a card with two outcomes opens the menu first
+    fireEvent.click(t.container.querySelector("[role=menuitem]:last-child") as HTMLElement);
+    expect(live(t)).toMatch(/Buyout: choose a target/);
+    const lit = [...t.container.querySelectorAll("[data-drop-state=hover]")];
+    expect(lit).toHaveLength(1);
+    expect(lit[0]?.getAttribute("aria-label")).toMatch(/set: PLAY/);
+    key("ArrowRight");
+    expect(live(t)).toMatch(/set: PLAY/);
+    key("Enter");
+    expect(t.sent).toHaveLength(1);
+    expect(live(t)).toMatch(/^Played Buyout on /);
+  });
+
+  it("Esc cancels without playing", () => {
+    const t = setup(buyoutTable);
+    const b = t.hand("buyout:1:1");
+    fireEvent.click(b);
+    fireEvent.keyDown(b, { key: "Enter" });
+    fireEvent.click(t.container.querySelector("[role=menuitem]:last-child") as HTMLElement);
+    key("Escape");
+    expect(t.sent).toEqual([]);
+    expect(live(t)).toBe("Cancelled");
+    expect(t.container.querySelector("[data-drop-state=hover]")).toBeNull();
+  });
+
+  it("every lit zone has an accessible name that includes its outcome", () => {
+    const t = setup(buyoutTable);
+    fireEvent.click(t.hand("buyout:1:1"));
+    for (const z of t.container.querySelectorAll("[data-drop-state=valid]"))
+      expect(z.getAttribute("aria-label")).toMatch(/: (PLAY|BANK) · /);
   });
 });
