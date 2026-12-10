@@ -839,7 +839,7 @@ dialog.sheet:has(.map-panel) {
  */
 @media (min-width: 1024px) and (min-height: 600px) {
   :root {
-    --hand-card: 8rem;
+    --hand-card: 6.25rem;
   }
   .page:has(.table) {
     display: flex;
@@ -923,10 +923,14 @@ dialog.sheet:has(.map-panel) {
   .table-bar .status-line {
     flex-basis: auto;
   }
+  /* The heading names the hand for screen readers; the cards speak for themselves */
   .hand h2 {
-    margin: 0;
-    font-size: 0.95rem;
-    color: var(--on-felt);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .table > .log h2 {
     margin: var(--space-xs) 0;
@@ -945,10 +949,10 @@ dialog.sheet:has(.map-panel) {
     width: var(--hand-card);
   }
   .hand-fan {
-    padding-top: 0.6rem;
+    padding-top: 0.3rem;
   }
   .hand-actions {
-    min-height: 2.6rem;
+    min-height: 2.2rem;
     color: var(--on-felt);
   }
   .hand-actions .status {
