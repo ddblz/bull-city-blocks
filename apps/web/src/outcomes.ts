@@ -21,7 +21,7 @@ export function playLabel(card: string, view: View): string {
 /** "BANK · +$1, no effect" */
 export const bankText = (card: string, view: View) =>
   `+$${view.cards[card]?.value ?? 0}, no effect`;
-export const bankLabel = (card: string, view: View) => `BANK · ${bankText(card, view)}`;
+const bankLabel = (card: string, view: View) => `BANK · ${bankText(card, view)}`;
 
 /** The words for every place `card` can be dropped, by target id. */
 export function outcomeLabels(card: string, moves: readonly Move[], view: View) {
