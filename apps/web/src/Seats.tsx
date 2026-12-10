@@ -2,6 +2,8 @@ import { useState } from "react";
 import { BankBlock, SetBlock } from "./Blocks";
 import { Dialog } from "./Dialog";
 import { districtColor, districtText } from "./district-colors";
+import { useDrop } from "./drop-context";
+import { setId } from "./drop-targets";
 import { holdingsOf } from "./holdings";
 import { seatLayout } from "./seat-layout";
 import { BankPile, SetPile } from "./TableSets";
@@ -60,6 +62,7 @@ function Seat(props: {
 }) {
   const { p, view } = props;
   const [open, setOpen] = useState<string | null>(null);
+  const drop = useDrop();
   const { sets, bank, bankTotal } = holdingsOf(view, p.id);
   const keyOf = (s: (typeof sets)[number]) => s.set.cards[0] ?? s.set.district;
   const openSet = sets.find((s) => keyOf(s) === open);
@@ -69,7 +72,7 @@ function Seat(props: {
     .join(" ");
   return (
     <li className={cls}>
-      <div className="table-seat__plate">
+      <div className="table-seat__plate" {...drop(`player:${p.id}`)}>
         {props.compact ? (
           <button
             type="button"
@@ -103,6 +106,7 @@ function Seat(props: {
             <li
               key={keyOf(s)}
               className="mini"
+              {...drop(setId(p.id, keyOf(s)))}
               style={{
                 background: districtColor(s.set.district),
                 color: districtText(s.set.district),
@@ -122,6 +126,7 @@ function Seat(props: {
             view={view}
             changed={lit(keyOf(s))}
             onOpen={() => setOpen(keyOf(s))}
+            dropId={setId(p.id, keyOf(s))}
           />
         ))}
       </ul>

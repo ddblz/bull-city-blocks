@@ -1,0 +1,66 @@
+import { matching, nextStep, type Step } from "./choice-flows";
+import { ownerOf } from "./holdings";
+import { suggest } from "./suggest";
+import type { Move, View } from "./types";
+
+/**
+ * Drop targets (#119). Pure: they come from the legal moves of one card, so a drop can only finish
+ * a move that is in `legalMoves`. A target id is `set:<player>:<first card>`, `player:<id>` (a
+ * nameplate), `area:mine` (your own row) or `area:play` (the middle of the table).
+ */
+export const setId = (player: string, first: string) => `set:${player}:${first}`;
+
+/** The sets `player` has in `district`, as target ids. */
+function setsIn(view: View, player: string, district: string): string[] {
+  return (view.players.find((p) => p.id === player)?.tableau ?? [])
+    .filter((s) => s.district === district)
+    .map((s) => setId(player, s.cards[0] ?? s.district));
+}
+
+/** Where a move can be dropped: every place whose drop implies (part of) it. */
+export function targetsOf(move: Move, view: View): string[] {
+  switch (move.type) {
+    case "playAction": {
+      if (move.target === undefined) return ["area:play"];
+      if (move.district !== undefined) return setsIn(view, move.target, move.district);
+      const held = move.take ? ownerOf(view, move.take)?.held : undefined;
+      if (held) return [setId(move.target, held.set.cards[0] ?? held.set.district)];
+      return [`player:${move.target}`];
+    }
+    case "playRent":
+    case "playUpgrade": {
+      const own = setsIn(view, move.player, move.district);
+      return own.length > 0 ? own : ["area:mine"];
+    }
+    case "playProperty":
+      return ["area:mine", ...(move.district ? setsIn(view, move.player, move.district) : [])];
+    default:
+      return [];
+  }
+}
+
+/** Everywhere this card can be dropped. */
+export function dropTargets(moves: readonly Move[], view: View): Set<string> {
+  return new Set(moves.flatMap((m) => targetsOf(m, view)));
+}
+
+/** The moves still possible once the card is dropped on `target`. */
+export const droppedOn = (moves: readonly Move[], view: View, target: string): Move[] =>
+  moves.filter((m) => targetsOf(m, view).includes(target));
+
+/**
+ * What a drop on `target` does: a finished move, or the one question still to ask (the card to
+ * give in a Swap Meet, the district for a wild ...). `none` means the drop is not a target.
+ */
+export function resolveDrop(moves: readonly Move[], view: View, target: string): Step {
+  return nextStep(droppedOn(moves, view, target), {});
+}
+
+/** The targets of the move the suggestions would pick, for the "Suggested" badge. */
+export function suggestedTargets(moves: readonly Move[], view: View): string[] {
+  const step = nextStep(moves, {});
+  if (step.kind !== "choose") return [];
+  const hint = suggest(view, moves, step.field, step.options);
+  const best = hint && matching(moves, { [step.field]: hint.option })[0];
+  return best ? targetsOf(best, view) : [];
+}

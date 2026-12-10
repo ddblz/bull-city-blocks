@@ -5,7 +5,10 @@ import { Chooser, PaymentPanel, ResponsePanel } from "./Choices";
 import { cardLabel, districtName } from "./card";
 import { nextStep, targetsPlayer } from "./choice-flows";
 import { Districts } from "./Districts";
+import { DragGhost, DropPrompt } from "./DropPrompt";
 import type { Context } from "./describe-event";
+import { DropContext } from "./drop-context";
+import { droppedOn, dropTargets, resolveDrop, suggestedTargets } from "./drop-targets";
 import { Hand } from "./Hand";
 import { SpeedPopover } from "./LayDown";
 import { useFeltTable, usePhone } from "./layout-mode";
@@ -20,8 +23,10 @@ import { RecapPanel } from "./Recap";
 import { buildRecap } from "./recap";
 import { Seats } from "./Seats";
 import { type Picked, pick, selectedCard } from "./selection";
+import { useSuggestions } from "./suggestions-setting";
 import { TableBar } from "./TableBar";
 import type { Move, StateMessage, View } from "./types";
+import { useCardDrag } from "./useCardDrag";
 import { usePlayback } from "./usePlayback";
 import { YourRow } from "./YourRow";
 import "./table.css";
@@ -83,6 +88,40 @@ export function Table({ state, send, room, link, changes }: Props) {
     districtName: (id) => districtName(id, view),
   };
   const debt = view.pending[0]?.type === "debt" ? view.pending[0] : null;
+  // Drag a card (or select one) and its legal targets light up (#119).
+  const [hints] = useSuggestions();
+  const [asking, setAsking] = useState<{ card: string; candidates: Move[] } | null>(null);
+  const movesFor = (card: string): Move[] => [
+    ...(groups.flows[card] ?? []),
+    ...(groups.hand[card]?.play ? [groups.hand[card].play as Move] : []),
+  ];
+  const dropOn = (card: string, target: string) => {
+    const step = resolveDrop(movesFor(card), view, target);
+    if (step.kind === "done") play(step.move);
+    else if (step.kind === "choose")
+      setAsking({ card, candidates: droppedOn(movesFor(card), view, target) });
+  };
+  const { drag, bind } = useCardDrag(
+    laptop && open === null && asking === null,
+    (card) => dropTargets(movesFor(card), view),
+    dropOn,
+  );
+  const armed = asking ? null : (drag?.card ?? (laptop ? selected : null));
+  const armedMoves = armed ? movesFor(armed) : [];
+  const dropInfo = {
+    targets: dropTargets(armedMoves, view),
+    suggested: hints ? suggestedTargets(armedMoves, view) : [],
+    hover: drag?.hover ?? null,
+  };
+  /** Tap a card, then a lit target: the same drop without dragging. */
+  const onTapTarget = (e: React.MouseEvent) => {
+    if (!armed || drag || !(e.target instanceof Element)) return;
+    const id = e.target.closest("[data-drop-id]")?.getAttribute("data-drop-id");
+    if (!id || !dropInfo.targets.has(id)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dropOn(armed, id);
+  };
   const chooser = open === null ? undefined : groups.flows[open];
   // Close the chooser once its card has no legal moves left (the turn moved on).
   useEffect(() => {
@@ -139,8 +178,14 @@ export function Table({ state, send, room, link, changes }: Props) {
         .groups.flatMap((g) => g.items)
         .filter((x) => x.affected).length
     : 0;
-  return (
-    <section className="table" data-tab={tab} data-selected={selected !== null}>
+  const body = (
+    <section
+      className="table"
+      data-tab={tab}
+      data-selected={selected !== null}
+      data-armed={armed !== null ? "" : undefined}
+      onClickCapture={onTapTarget}
+    >
       <TableBar
         game={game}
         status={waitingText(game, view, state.seat, nameOf, seatName)}
@@ -245,7 +290,22 @@ export function Table({ state, send, room, link, changes }: Props) {
             onPlay={play}
             flowButton={flowButton}
             endTurn={phone ? undefined : endTurn}
+            bind={bind}
+            lifted={drag?.card}
           />
+          {asking && (
+            <DropPrompt
+              card={asking.card}
+              candidates={asking.candidates}
+              view={view}
+              nameOf={nameOf}
+              onPlay={(move) => {
+                setAsking(null);
+                play(move);
+              }}
+              onCancel={() => setAsking(null)}
+            />
+          )}
         </div>
       )}
 
@@ -271,8 +331,10 @@ export function Table({ state, send, room, link, changes }: Props) {
         />
       )}
       {mapOpen && <MapPanel view={view} nameOf={nameOf} onClose={() => setMapOpen(false)} />}
+      {drag && <DragGhost drag={drag} view={view} />}
     </section>
   );
+  return <DropContext.Provider value={dropInfo}>{body}</DropContext.Provider>;
 }
 
 /** Who the game is waiting on, and why. */

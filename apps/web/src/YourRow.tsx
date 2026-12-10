@@ -1,6 +1,8 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Face } from "./Cards";
 import { Dialog } from "./Dialog";
+import { useDrop } from "./drop-context";
+import { setId } from "./drop-targets";
 import { type HeldSet, holdingsOf } from "./holdings";
 import { BankPile, SetPile } from "./TableSets";
 import { needsText, rentLine, rentNow } from "./table-summary";
@@ -18,6 +20,7 @@ export function YourRow(props: {
 }) {
   const { view } = props;
   const [open, setOpen] = useState<string | null>(null);
+  const drop = useDrop();
   useEffect(() => {
     if (props.chooserOpen) setOpen(null);
   }, [props.chooserOpen]);
@@ -27,7 +30,7 @@ export function YourRow(props: {
   const lit = (key: string) => props.changed?.includes(`${props.player}:${key}`) ?? false;
   const cards = openSet ? openSet.cards : bank;
   return (
-    <div className="your-row">
+    <div className="your-row" {...drop("area:mine")}>
       <strong className="plate">You</strong>
       <ul className="piles" aria-label="Your districts">
         {sets.map((s) => (
@@ -37,6 +40,7 @@ export function YourRow(props: {
             view={view}
             changed={lit(keyOf(s))}
             onOpen={() => setOpen(keyOf(s))}
+            dropId={setId(props.player, keyOf(s))}
             caption={`rent now $${rentNow(s.set, view)} · ${needsText(s.set, view)}`}
           />
         ))}
