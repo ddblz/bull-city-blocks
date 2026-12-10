@@ -856,13 +856,13 @@ dialog.sheet:has(.map-panel) {
 }
 
 /*
- * A wide table (#91): the whole table fits the window. Header, opponents and the hand keep their
- * size; your board scrolls inside itself if it has to, and the log sits in a column of its own, so
- * the page doesn't scroll. Phones and phones on their side keep their own layout above.
+ * A laptop table (#116, replacing #91's): felt in a wood rim holds the seats across the top, an
+ * empty middle (for the piles, #117), your row and your hand. The log keeps a column to the right,
+ * so the page doesn't scroll. Phones and tablets keep their own layout above.
  */
 @media (min-width: 1024px) and (min-height: 600px) {
   :root {
-    --hand-card: 8rem;
+    --hand-card: 6.25rem;
   }
   .page:has(.table) {
     display: flex;
@@ -893,8 +893,8 @@ dialog.sheet:has(.map-panel) {
   .table {
     display: grid;
     flex: 1;
-    grid-template-columns: minmax(0, 1fr) 19rem;
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     column-gap: var(--space-md);
     min-height: 0;
   }
@@ -902,40 +902,58 @@ dialog.sheet:has(.map-panel) {
   .table > .recap-slot {
     grid-column: 1 / -1;
   }
-  .table > .trays {
-    grid-column: 2;
+  /* The felt and its rim sit behind the seats, the middle and your row */
+  .table::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 3 / 6;
+    border: 0.5rem solid var(--table-wood);
+    border-radius: var(--radius-xl);
+    background: var(--table-felt);
+    box-shadow: inset 0 0 3rem rgba(0, 0, 0, 0.25);
+  }
+  .table > .table-seats,
+  .table > .mine {
+    z-index: 1;
+    grid-column: 1;
+    margin: 0;
+    padding: 0 var(--space-md);
+    color: var(--on-felt);
+  }
+  .table > .table-seats {
     grid-row: 3;
-    grid-template-columns: minmax(0, 1fr);
-    max-height: 27rem;
-    margin: var(--space-xs) 0;
-    overflow: auto;
-  }
-  .table > .trays .tray {
-    padding: var(--space-xs) var(--space-sm);
-  }
-  .table > .trays .tray__stats {
-    margin: 0.1rem 0;
-  }
-  .table-bar .status-line {
-    flex-basis: auto;
+    padding-top: var(--space-sm);
   }
   .table > .mine {
     display: flex;
     flex-direction: column;
-    grid-column: 1;
-    grid-row: 3 / span 2;
+    grid-row: 5;
     min-height: 0;
-    margin: 0;
+    padding-bottom: var(--space-xs);
   }
   .table > .log {
     grid-column: 2;
-    grid-row: 4;
+    grid-row: 3 / 6;
     min-height: 0;
     overflow: auto;
   }
+  .table > .strip,
+  .table > .trays,
+  .table > .peek,
+  .table-nav {
+    display: none;
+  }
+  .table-bar .status-line {
+    flex-basis: auto;
+  }
+  /* The heading names the hand for screen readers; the cards speak for themselves */
   .hand h2 {
-    margin: 0;
-    font-size: 0.95rem;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .table > .log h2 {
     margin: var(--space-xs) 0;
@@ -943,19 +961,6 @@ dialog.sheet:has(.map-panel) {
   }
   .table > .log p {
     margin: 0 0 var(--space-xs);
-  }
-  .table-nav {
-    display: none;
-  }
-  .holdings {
-    flex: 1;
-    gap: var(--space-sm);
-    min-height: 0;
-    overflow: auto;
-  }
-  .holdings h3 {
-    margin: 0 0 var(--space-xs);
-    font-size: 0.95rem;
   }
   .hand {
     flex: none;
@@ -965,7 +970,11 @@ dialog.sheet:has(.map-panel) {
     width: var(--hand-card);
   }
   .hand-actions {
-    min-height: 2.6rem;
+    min-height: 2.2rem;
+    color: var(--on-felt);
+  }
+  .hand-actions .status {
+    color: var(--on-felt-muted);
   }
   .hand .controls {
     display: none;
@@ -980,6 +989,176 @@ dialog.sheet:has(.map-panel) {
   }
   .table > .mine > .controls .wide {
     display: none;
+  }
+
+  /* Seats across the top */
+  .table > .table-seats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-xs) var(--space-lg);
+    list-style: none;
+    margin: 0;
+  }
+  .table-seat {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: var(--space-xs);
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+  }
+  .table-seat.is-awaited {
+    border-color: var(--secondary-container);
+  }
+  .table-seat__plate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-sm);
+    font-size: 0.85rem;
+  }
+  .table-seat__plate strong {
+    font-family: var(--font-display);
+    font-size: 1rem;
+  }
+  .table-seat__backs {
+    display: inline-flex;
+  }
+  .card-back {
+    width: 0.7rem;
+    height: 1rem;
+    margin-right: -0.3rem;
+    border: 1px solid var(--on-felt);
+    border-radius: 2px;
+    background: var(--primary-container);
+  }
+  .table-seat__tag {
+    padding: 0 0.4rem;
+    border-radius: 0.6rem;
+    background: var(--secondary-container);
+    color: #281800;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .table-seat__bank {
+    margin-left: auto;
+  }
+  .piles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-xs) var(--space-sm);
+    margin: var(--space-xs) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .piles__empty {
+    color: var(--on-felt-muted);
+    font-size: 0.85rem;
+  }
+  .pile-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pile {
+    display: flex;
+    flex-direction: column;
+    width: 7.5rem;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    color: var(--on-surface);
+    font-size: 0.7rem;
+    font-weight: 400;
+    text-align: left;
+  }
+  .pile.is-full {
+    border-color: var(--secondary-container);
+    box-shadow: 0 0 0 2px var(--secondary-container);
+  }
+  .pile.is-changed,
+  .bank-pile.is-changed {
+    outline: 3px solid var(--secondary-container);
+  }
+  .pile__head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: 0.1rem 0.35rem;
+    font-weight: 700;
+  }
+  .pile__card {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: 0.1rem 0.35rem;
+    border-top: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .pile__card > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pile__wild {
+    flex: none;
+    padding: 0 0.25rem;
+    border-radius: 2px;
+    background: var(--card-ink);
+    color: var(--on-card-ink);
+    font-size: 0.6rem;
+    font-weight: 700;
+  }
+  .pile__caption {
+    margin-top: 0.15rem;
+    color: var(--on-felt-muted);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  .bank-pile {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 4.5rem;
+    margin: 0;
+    padding: 0.2rem 0.6rem;
+    border: 2px solid var(--on-felt-muted);
+    border-radius: var(--radius);
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .bank-pile strong {
+    font-size: 1.1rem;
+  }
+
+  /* Your row: sets at the left, your bank at the far right */
+  .your-row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-md);
+    margin-bottom: var(--space-xs);
+  }
+  .your-row .plate {
+    align-self: flex-start;
+    padding: 0 0.6rem;
+    border-radius: 0.6rem;
+    background: var(--secondary-container);
+    color: #281800;
+  }
+  .your-row .piles {
+    flex: 1;
+    margin: 0;
+  }
+  .your-row .bank-pile {
+    align-self: flex-end;
+    min-height: 5.5rem;
+    justify-content: center;
   }
 }
 
