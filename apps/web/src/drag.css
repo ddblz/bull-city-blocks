@@ -1,0 +1,55 @@
+/* Dragging a card onto a legal target (#119). Only legal targets light up; the rest dim. */
+.drag-ghost {
+  position: fixed;
+  z-index: 60;
+  width: 8rem;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+}
+.table[data-armed]
+  [data-drop-id]:not(
+    [data-drop-state="valid"],
+    [data-drop-state="hover"],
+    :has([data-drop-state="valid"], [data-drop-state="hover"])
+  ) {
+  opacity: 0.4;
+}
+[data-drop-id][data-drop-state="valid"] {
+  outline: 3px dashed var(--primary);
+  outline-offset: 2px;
+}
+[data-drop-id][data-drop-state="hover"] {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+[data-drop-id][data-suggested="true"] {
+  position: relative;
+}
+[data-drop-id][data-suggested="true"]::after {
+  content: "Suggested";
+  position: absolute;
+  top: -0.7rem;
+  right: 0.25rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.hand-fan li.is-lifted {
+  opacity: 0.25;
+}
+.hand-fan .card-select {
+  cursor: grab;
+}
+.drop-prompt {
+  margin: var(--space-sm) 0;
+  padding: var(--space-sm);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  background: var(--table-wood);
+  color: var(--on-felt, #fff);
+}

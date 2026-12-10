@@ -42,6 +42,9 @@ export function Hand(props: {
   flowButton: (id: string) => ReactNode;
   /** End turn sits with the card's moves, so on a phone one bar holds every action. */
   endTurn?: ReactNode;
+  /** Pointer handlers that let a card be dragged (#119), and the card being dragged. */
+  bind?: ((id: string) => Record<string, unknown>) | undefined;
+  lifted?: string | undefined;
 }) {
   const { groups, selected } = props;
   const phone = usePhone();
@@ -99,7 +102,11 @@ export function Hand(props: {
           return (
             <li
               key={id}
-              className={selected === id ? "is-selected" : undefined}
+              className={
+                [selected === id && "is-selected", props.lifted === id && "is-lifted"]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
               style={
                 {
                   "--x": `${slot?.left ?? 0}px`,
@@ -121,6 +128,7 @@ export function Hand(props: {
                   props.onSelect(id);
                 }}
                 onFocus={() => setCursor(i)}
+                {...props.bind?.(id)}
               >
                 <Face
                   id={id}

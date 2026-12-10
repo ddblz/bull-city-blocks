@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { totalValue } from "./card";
 import { districtColor, districtText } from "./district-colors";
+import { useDrop } from "./drop-context";
 import type { HeldSet } from "./holdings";
 import type { View } from "./types";
 
@@ -12,11 +13,14 @@ export function SetPile(props: {
   changed?: boolean;
   /** A line under the stack, e.g. rent now and what it still needs. */
   caption?: ReactNode;
+  /** The id of this set as a drop target (#119). */
+  dropId?: string;
 }) {
   const { held, view } = props;
+  const drop = useDrop();
   const cls = `pile${held.full ? " is-full" : ""}${props.changed ? " is-changed" : ""}`;
   return (
-    <li className="pile-item">
+    <li className="pile-item" {...(props.dropId ? drop(props.dropId) : {})}>
       <button
         type="button"
         className={cls}

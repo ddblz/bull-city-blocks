@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Face } from "./Cards";
 import { Dialog } from "./Dialog";
+import { useDrop } from "./drop-context";
 import { LayDown } from "./LayDown";
 import type { Beat } from "./playback";
 import type { View } from "./types";
@@ -16,6 +17,7 @@ export type DropState = "idle" | "valid" | "hover";
 export function Piles(props: { view: View; beat: Beat | null; beatView: View | null }) {
   const { view, beat } = props;
   const [open, setOpen] = useState(false);
+  const drop = useDrop();
   const top = view.discard.at(-1);
   return (
     <section className="piles" aria-label="Piles and play area">
@@ -38,7 +40,7 @@ export function Piles(props: { view: View; beat: Beat | null; beatView: View | n
           <span className="pile__n">{view.discard.length}</span> discarded
         </span>
       </button>
-      <div className="play-area" data-drop-state={"idle" satisfies DropState}>
+      <div className="play-area" {...drop("area:play")}>
         {beat ? (
           <LayDown beat={beat} view={props.beatView ?? view} />
         ) : (
