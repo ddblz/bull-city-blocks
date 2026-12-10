@@ -841,11 +841,11 @@ dialog.sheet:has(.map-panel) {
 }
 
 /*
- * A laptop table (#116, replacing #91's): felt in a wood rim holds the seats across the top, an
+ * A laptop and tablet table (#116, #122, replacing #91's): felt in a wood rim holds the seats across the top, an
  * empty middle (for the piles, #117), your row and your hand. The log keeps a column to the right,
  * so the page doesn't scroll. Phones and tablets keep their own layout above.
  */
-@media (min-width: 1024px) and (min-height: 600px) {
+@media (min-width: 640px) and (min-height: 600px) {
   :root {
     --hand-card: 6.25rem;
   }

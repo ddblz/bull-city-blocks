@@ -23,17 +23,31 @@ export function usePhone(): boolean {
   );
 }
 
-/** A laptop or desktop (#116): at least 1024 px wide and 600 px tall. Phones and tablets keep their own layout. */
-export const LAPTOP_QUERY = "(min-width: 1024px) and (min-height: 600px)";
+export type Layout = "desktop" | "tablet" | "phone";
 
-export function useLaptop(): boolean {
+/**
+ * Which layout a viewport gets (#122), as a function for tests. A phone is as `isPhone` says;
+ * 1024 px and wider is desktop; from 640 up to 1023 px (a tablet in portrait) is tablet.
+ */
+export function layoutFor(width: number, height: number): Layout {
+  if (isPhone(width, height)) return "phone";
+  return width >= 1024 ? "desktop" : "tablet";
+}
+
+/**
+ * The felt table (#116, #122): desktop and tablet share its components and CSS, 640 px wide and 600 px
+ * tall at least. A shorter window keeps the stacked layout. The same rule is in table.css and piles.css.
+ */
+export const TABLE_QUERY = "(min-width: 640px) and (min-height: 600px)";
+
+export function useFeltTable(): boolean {
   return useSyncExternalStore(
     (notify) => {
-      const query = matchMedia(LAPTOP_QUERY);
+      const query = matchMedia(TABLE_QUERY);
       query.addEventListener("change", notify);
       return () => query.removeEventListener("change", notify);
     },
-    () => matchMedia(LAPTOP_QUERY).matches,
+    () => matchMedia(TABLE_QUERY).matches,
     () => false,
   );
 }
