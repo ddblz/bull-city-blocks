@@ -154,3 +154,26 @@ Against the targets in #83:
 - **Worth knowing:** with a card selected, the moves bar adds about 9–12 points of pinned chrome in landscape (34–39%). The five-opponent block is 0.48 screen on 360×740 (the 0.4 target was for 390×844), and 0.5–0.7 in landscape, where it shares the screen with your side of the table.
 
 Ideas for a fourth round, if landscape height matters more: the opponents' mini tableaux could show one line per opponent in landscape (name, cards, cash, sets as chips), or the districts and bank could sit above the hand instead of beside the opponents.
+
+## After the felt table (#123)
+
+Round four moved the phones onto the same felt table as the laptop and tablet: opponents across the top with each set as a small stack (colour, have/size, FULL, no tap needed; a tap opens the set), the piles and play area, your sets and bank, then the hand as a tray along the bottom edge with the selected card lifted to full size and Play and Bank (both at least 44 px tall) on its two sides. In landscape the hand sits on the bottom edge with End turn at its right. The page no longer scrolls: it is one screen tall.
+
+Measured with `phone-study.mjs` (`SEATS=2,6 TURNS=8`, games capped at 100 s, so "mid-game" is the last turn reached). The script now counts the header and the hand tray as the pinned chrome (nothing is `fixed` any more), counts a scroll when a tap moves the page, and reports horizontal scroll and content cut off by the page's edge. The "4 sets + bank" and "5 opponents" projections no longer apply and show n/a.
+
+| Phone | Seats | Screens, mid-game (round 3) | Screens, mid-game (now) | Pinned chrome (round 3) | Pinned chrome (now) | Scrolls/turn | Horizontal scroll |
+|---|---|---|---|---|---|---|---|
+| 390×844 | 2 | n/a | 1.0 | n/a | 23% | 0 | no |
+| 390×844 | 6 | 1.0 | 1.0 | 21% | 20% | 0 | no |
+| 360×740 | 2 | n/a | 1.0 | n/a | 22% | 0 | no |
+| 360×740 | 6 | 1.2 | 1.0 | 24% | 22% | 0 | no |
+| 844×390 | 2 | n/a | 1.0 | n/a | 30% | 0 | no |
+| 844×390 | 6 | 1.6 | 1.0 | 25% | 30% | 0 | no |
+| 740×360 | 2 | n/a | 1.0 | n/a | 32% | 0 | no |
+| 740×360 | 6 | 1.5 | 1.0 | 27% | 32% | 0 | no |
+
+Against the targets in #123:
+
+- **Met:** no scrolling to act at 390×844, 360×740, 844×390 and 740×360 (0 scrolls per turn); portrait table height 1.0 screen (target 1.2); no horizontal scroll; opponents' sets are visible as stacks without a tap; the selected card is lifted to full size with its whole text (it grows taller than 5:7 when needed); Play and Bank are at least 44 px tall.
+- **Met in portrait only:** pinned chrome is 20–23% (target 25%). In landscape it is 30–32%, over the target: the header (38 px) and the hand tray (79 px, set by the 59×70 px card tabs in `Hand.tsx`) are 117 px of a 390 px screen. Making it smaller means smaller card tabs, which is a change to the hand component, not to layout.
+- **Not covered:** 10 opponents in landscape (740×360 and 844×390 with 10 seats) can cut off the bottom of your row; that is #124. The 844×390 pay dialog now scrolls inside itself (332 px of 331 px).

@@ -60,7 +60,20 @@ const measure = (page) =>
     }
     // the moves bar only shows while a card is selected, so "idle" is the pinned height less the bar
     const bar = document.querySelector(".hand-actions");
-    const barPx = bar && bar.offsetParent !== null ? bar.getBoundingClientRect().height : 0;
+    const barPx =
+      bar && bar.offsetParent !== null && getComputedStyle(bar).position !== "static"
+        ? bar.getBoundingClientRect().height
+        : 0;
+    // the felt table (#123) fills the screen and does not scroll: its chrome is the header and the hand tray
+    for (const sel of [".table-bar", ".hand"]) {
+      const el = document.querySelector(sel);
+      if (el && !counted.has(pinnedAncestor(el) ?? el) && !pinnedAncestor(el))
+        pinned += el.getBoundingClientRect().height;
+    }
+    // the felt table has overflow hidden: anything past the page's edge would be cut off
+    const page = document.querySelector(".page");
+    out.clipped = Boolean(page && page.scrollHeight > page.clientHeight + 1);
+    out.hscroll = document.documentElement.scrollWidth > innerWidth;
     out.pinnedPx = Math.round(pinned);
     out.pinnedIdlePct = Math.round((100 * (pinned - barPx)) / h);
     out.pinnedPct = Math.round((100 * pinned) / h);
@@ -113,25 +126,11 @@ async function start(browser, phone, bots) {
 /** Plays one of my turns by tapping, counting the taps and the scrolls that were needed to reach each target. */
 async function playTurn(page, count) {
   const tap = async (locator, options = {}) => {
-    const box = await locator.boundingBox();
-    const pinned = await locator.evaluate((el) => {
-      for (let e = el; e; e = e.parentElement)
-        if (["fixed", "sticky"].includes(getComputedStyle(e).position)) return true;
-      return false;
-    });
-    const view = await page.evaluate(() => {
-      const top = document.querySelector(".table-bar")?.getBoundingClientRect().bottom ?? 0;
-      const bottom = Math.min(
-        ...[".hand-actions", ".table-nav"].map(
-          (s) => document.querySelector(s)?.getBoundingClientRect().top ?? innerHeight,
-        ),
-        innerHeight,
-      );
-      return { top, bottom };
-    });
-    if (!pinned && box && (box.y < view.top || box.y + box.height > view.bottom)) count.scrolls++;
+    const before = await page.evaluate(() => scrollY);
     count.taps++;
     await locator.click({ timeout: 4000, ...options });
+    // a scroll is any tap that had to move the page (or a scrolling panel) to reach its target
+    if ((await page.evaluate(() => scrollY)) !== before) count.scrolls++;
   };
   const cards = page.locator(".hand-fan .card-select");
   const actions = page.locator(".hand-actions button");
@@ -240,9 +239,9 @@ try {
   await browser.close();
 }
 console.log(
-  "\n| phone | seats | screens (mid) | pinned, idle | pinned, card selected | 4 sets + bank | 5 opponents | scrolls/turn |\n|---|---|---|---|---|---|---|---|",
+  "\n| phone | seats | screens (mid) | pinned, idle | pinned, card selected | 4 sets + bank | 5 opponents | scrolls/turn | h-scroll | clipped |\n|---|---|---|---|---|---|---|---|---|---|",
 );
 for (const r of rows)
   console.log(
-    `| ${r.phone} | ${r.seats} | ${r.mid?.screens} | ${r.mid?.pinnedIdlePct}% | ${r.mid?.pinnedPct}% | ${r.mid?.districtsBankScreens ?? "n/a"} | ${r.mid?.fiveOpponentsScreens ?? "n/a"} | ${r.perTurn.scrolls} |`,
+    `| ${r.phone} | ${r.seats} | ${r.mid?.screens} | ${r.mid?.pinnedIdlePct}% | ${r.mid?.pinnedPct}% | ${r.mid?.districtsBankScreens ?? "n/a"} | ${r.mid?.fiveOpponentsScreens ?? "n/a"} | ${r.perTurn.scrolls} | ${r.mid?.hscroll ? "yes" : "no"} | ${r.mid?.clipped ? "yes" : "no"} |`,
   );

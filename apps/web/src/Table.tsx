@@ -51,6 +51,8 @@ export function Table({ state, send, room, link, changes }: Props) {
   const [logOpen, setLogOpen] = useState(false);
   const phone = usePhone();
   const laptop = useFeltTable();
+  // The felt table is on every screen now (#123); only dragging stays with the laptop and tablet.
+  const felt = laptop || phone;
   const [recapOpen, setRecapOpen] = useState(true);
   // Each (re)connect brings a fresh recap, shown until it's closed.
   useEffect(() => setRecapOpen(state.recap.length > 0), [state.recap]);
@@ -297,8 +299,14 @@ export function Table({ state, send, room, link, changes }: Props) {
         )}
       </div>
       <Piles view={view} beat={playback.beatNow} beatView={playback.upcoming?.view ?? null} />
-      {laptop ? (
-        <Seats view={view} nameOf={nameOf} awaited={awaited} changed={playback.changed} />
+      {felt ? (
+        <Seats
+          view={view}
+          nameOf={nameOf}
+          awaited={awaited}
+          changed={playback.changed}
+          flat={phone}
+        />
       ) : (
         <Opponents view={view} nameOf={nameOf} awaited={awaited} changed={playback.changed} />
       )}
@@ -311,7 +319,7 @@ export function Table({ state, send, room, link, changes }: Props) {
               : "mine"
           }
         >
-          {laptop ? (
+          {felt ? (
             <YourRow
               player={me.id}
               view={view}
@@ -361,7 +369,7 @@ export function Table({ state, send, room, link, changes }: Props) {
             onPlay={play}
             flowButton={flowButton}
             onFlow={startFlow}
-            endTurn={phone ? undefined : endTurn}
+            endTurn={endTurn}
             bind={bind}
             lifted={drag?.card}
             onAim={startAim}
@@ -382,7 +390,7 @@ export function Table({ state, send, room, link, changes }: Props) {
         </div>
       )}
 
-      <Nav tab={tab} onTab={setTab} endTurn={phone ? endTurn : undefined} />
+      <Nav tab={tab} onTab={setTab} endTurn={undefined} />
       {menuOpen && (
         <MenuDrawer
           room={room}

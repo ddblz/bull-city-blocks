@@ -17,10 +17,12 @@ interface Props {
   awaited: string | null;
   /** Sets and banks that changed in the last move (#99), as `player:first card` and `player:bank`. */
   changed?: string[];
+  /** A phone (#123): every seat shows its sets as small stacks, never the full piles. */
+  flat?: boolean;
 }
 
 /** Opponents on a laptop (#116): seats across the top of the table, each with its public cards. */
-export function Seats({ view, nameOf, awaited, changed = [] }: Props) {
+export function Seats({ view, nameOf, awaited, changed = [], flat = false }: Props) {
   const [tapped, setTapped] = useState<string[]>([]);
   const layout = seatLayout(
     view.players.map((p) => p.id),
@@ -41,7 +43,7 @@ export function Seats({ view, nameOf, awaited, changed = [] }: Props) {
             {...{ view, nameOf, changed }}
             awaited={awaited === p.id}
             compact={layout.density === "compact"}
-            expanded={seat.expanded}
+            expanded={seat.expanded && !flat}
             onToggle={() => toggle(p.id)}
           />
         ) : null;
@@ -105,7 +107,7 @@ function Seat(props: {
           {sets.map((s) => (
             <li
               key={keyOf(s)}
-              className="mini"
+              className={s.full ? "mini is-full" : "mini"}
               {...drop(setId(p.id, keyOf(s)))}
               style={{
                 background: districtColor(s.set.district),
@@ -113,7 +115,14 @@ function Seat(props: {
               }}
               title={`${s.name} ${s.label}`}
             >
-              {s.name.slice(0, 3)} {s.label}
+              <button
+                type="button"
+                aria-label={`${s.name} ${s.label}`}
+                onClick={() => setOpen(keyOf(s))}
+              >
+                <span className="mini__name">{s.name.slice(0, 3)}</span>{" "}
+                <span className="mini__label">{s.label}</span>
+              </button>
             </li>
           ))}
         </ul>
