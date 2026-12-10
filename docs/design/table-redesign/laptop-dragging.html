@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Laptop: dragging a card</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.dc{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#f6efe2}
+.blk{width:88px;border-radius:7px;background:rgba(0,0,0,.25);padding-bottom:4px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.blk.l{width:136px}
+.h span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.h{display:flex;gap:4px;justify-content:space-between;padding:2px 6px;border-radius:7px 7px 0 0;background:var(--c);color:var(--tc,#fff);font-family:Epilogue,sans-serif;font-size:10px;font-weight:800;line-height:1.5}
+.blk.l .h{font-size:12px;padding:3px 8px}
+.tl{padding:4px 4px 0}
+.t{display:flex;gap:4px;height:22px;margin-top:-5px;padding:3px 6px 0;background:#fff;border:1.5px solid #e6dfd5;border-left:5px solid var(--c);border-radius:6px;font-size:10px;font-weight:700;color:#1c1c18;line-height:1.2;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.t:first-child{margin-top:0}
+.blk.l .t{height:27px;margin-top:-6px;font-size:11.5px;padding-top:5px}
+.t b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.t i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500}
+.t u{text-decoration:none;background:#1c1c18;color:#fff;font-size:8px;padding:0 4px;border-radius:3px;letter-spacing:.06em;height:12px;line-height:12px;margin-top:1px}
+.np{background:rgba(0,0,0,.4);border-radius:14px;padding:3px 12px;font-family:Epilogue,sans-serif;font-weight:800;font-size:13px}
+.bk{display:inline-block;width:12px;height:18px;margin-left:-7px;border-radius:2px;background:#a6331b;border:1px solid #f6efe2}
+.m{font-family:'JetBrains Mono',monospace;font-size:11px}
+.c{position:absolute;width:118px;height:168px;border-radius:10px;background:#fff;border:1.5px solid #e6dfd5;box-shadow:0 6px 14px rgba(0,0,0,.4);overflow:hidden;transform-origin:50% 230%;color:#1c1c18}
+.cb{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 8px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:#fff}
+.cb em{font-style:normal;background:#feb63c;color:#1c1c18;border-radius:9px;padding:0 6px}
+.cn{font-family:Epilogue,sans-serif;font-weight:800;font-size:13px;text-align:center;padding:9px 8px 4px;line-height:1.15}
+.cr{font-size:9.5px;line-height:1.35;text-align:center;color:#58413c;padding:0 9px}
+.btn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;border:0;background:rgba(0,0,0,.35)}
+</style>
+</helmet>
+<div class="dc" style="position:relative;width:1280px;height:800px;overflow:hidden;background:#3b2616">
+  <div style="position:absolute;left:12px;top:60px;right:12px;bottom:12px;border-radius:28px;background:radial-gradient(ellipse at 50% 42%,#2f7156 0%,#215140 58%,#163a2c 100%);box-shadow:inset 0 0 70px rgba(0,0,0,.5)"></div>
+
+  <!-- top bar -->
+  <div style="position:absolute;left:0;right:0;top:0;height:60px;display:flex;align-items:center;gap:12px;padding:0 16px">
+    <button class="btn" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#f6efe2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+    <span class="m" style="background:rgba(0,0,0,.35);border-radius:14px;padding:5px 12px">Turn 7 · Round 2</span>
+    <span style="display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border-radius:14px;padding:5px 12px;font-size:12px"><span style="width:11px;height:11px;border-radius:6px;background:#feb63c;box-shadow:0 0 0 2px #fff"></span><span style="width:11px;height:11px;border-radius:6px;background:#feb63c;box-shadow:0 0 0 2px #fff"></span><span style="width:11px;height:11px;border-radius:6px;background:#feb63c"></span><span style="margin-left:4px">this uses 2 of 3 plays</span></span>
+    <span style="font-family:Epilogue,sans-serif;font-weight:800;font-size:16px;color:#feb63c;margin-left:8px">Your turn</span>
+    <span style="flex:1"></span>
+    <button class="btn" aria-label="Log"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#f6efe2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.5M3 10h.5M3 15h.5"/></svg></button>
+    <button class="btn" aria-label="Speed up other players"><svg width="20" height="20" viewBox="0 0 20 20" fill="#f6efe2" aria-hidden="true"><path d="M3 4l7 6-7 6zM11 4l7 6-7 6z"/></svg></button>
+    <button class="btn" aria-label="Neighborhoods map"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#f6efe2" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5l5-2 4 2 5-2v12l-5 2-4-2-5 2z"/></svg></button>
+  </div>
+
+  <!-- opponent 2 (dimmed: nothing to take) -->
+  <div style="position:absolute;left:36px;top:76px;width:390px;opacity:.38">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="np">greedy bot 2</span><span style="display:inline-flex;padding-left:7px"><span class="bk"></span><span class="bk"></span><span class="bk"></span><span class="bk"></span></span><span class="m">4 cards</span><span class="m" style="margin-left:auto;background:rgba(0,0,0,.35);border-radius:10px;padding:2px 9px">$2</span></div>
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <div class="blk" style="--c:#D97706;--tc:#1c1c18"><div class="h"><span>Old West</span><span>1/2</span></div><div class="tl"><div class="t"><b>Ninth St</b><i>$1</i></div></div></div>
+      <div class="blk" style="--c:#CA8A04;--tc:#1c1c18"><div class="h"><span>Brightleaf</span><span>2/3</span></div><div class="tl"><div class="t"><b>Gregson St</b><i>$3</i></div><div class="t"><b>Duke St</b><i>$3</i></div></div></div>
+      <div class="blk" style="--c:#0D9488"><div class="h"><span>N. Durham</span><span>1/3</span></div><div class="tl"><div class="t"><b>Club Blvd</b><i>$2</i></div></div></div>
+      <div class="blk" style="--c:#7E22CE"><div class="h"><span>Hayti</span><span>1/3</span></div><div class="tl"><div class="t"><b>Alston Ave</b><i>$2</i></div></div></div>
+    </div>
+  </div>
+
+  <!-- opponent 3: the only complete district glows -->
+  <div style="position:absolute;left:446px;top:76px;width:390px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="np">greedy bot 3</span><span style="display:inline-flex;padding-left:7px"><span class="bk"></span><span class="bk"></span><span class="bk"></span></span><span class="m">3 cards</span><span class="m" style="margin-left:auto;background:rgba(0,0,0,.35);border-radius:10px;padding:2px 9px">$10</span></div>
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <div class="blk" style="--c:#EA580C;box-shadow:0 0 0 3px #feb63c,0 0 30px 8px rgba(254,182,60,.6)"><div class="h"><span>Transit</span><span>FULL</span></div><div class="tl"><div class="t"><b>Durham Station</b><i>$2</i></div><div class="t"><b>Amtrak Station</b><i>$2</i></div><div class="t"><b>GoDurham</b><i>$2</i></div><div class="t"><b>Durham Freeway</b><i>$2</i></div></div></div>
+      <div class="blk" style="--c:#CA8A04;--tc:#1c1c18;opacity:.38"><div class="h"><span>Brightleaf</span><span>1/3</span></div><div class="tl"><div class="t"><b>Morgan St</b><i>$3</i></div></div></div>
+      <div class="blk" style="--c:#15803D;opacity:.38"><div class="h"><span>E. Durham</span><span>2/3</span></div><div class="tl"><div class="t"><b>Angier Ave</b><i>$1</i></div><div class="t"><b>Hayti Wild</b><u>WILD</u><i>$2</i></div></div></div>
+    </div>
+  </div>
+
+  <!-- opponent 4 (dimmed) -->
+  <div style="position:absolute;left:856px;top:76px;width:390px;opacity:.38">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="np">greedy bot 4</span><span style="display:inline-flex;padding-left:7px"><span class="bk"></span><span class="bk"></span><span class="bk"></span><span class="bk"></span><span class="bk"></span></span><span class="m">5 cards</span><span class="m" style="margin-left:auto;background:rgba(0,0,0,.35);border-radius:10px;padding:2px 9px">$9</span></div>
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <div class="blk" style="--c:#0891B2"><div class="h"><span>RTP</span><span>1/2</span></div><div class="tl"><div class="t"><b>Southpoint</b><i>$4</i></div></div></div>
+      <div class="blk" style="--c:#B45309"><div class="h"><span>Am. Tobacco</span><span>1/3</span></div><div class="tl"><div class="t"><b>Mangum St</b><i>$3</i></div></div></div>
+      <div class="blk" style="--c:#047857"><div class="h"><span>Forest Hills</span><span>1/3</span></div><div class="tl"><div class="t"><b>Beverly Dr</b><i>$3</i></div></div></div>
+    </div>
+  </div>
+
+  <!-- what releasing here does -->
+  <div style="position:absolute;left:446px;top:222px;width:232px;padding:10px 12px;border-radius:12px;background:#feb63c;color:#1c1c18;font-size:12px;line-height:1.4;box-shadow:0 6px 16px rgba(0,0,0,.4)">
+    <div style="font-family:Epilogue,sans-serif;font-weight:800;font-size:13px">Take Transit and its upgrades</div>
+    Release to play. Costs 2 plays.
+    <div class="m" style="margin-top:6px;display:inline-block;background:#1c1c18;color:#fff;border-radius:9px;padding:2px 9px">Suggested · rent $8</div>
+  </div>
+  <svg style="position:absolute;left:0;top:0" width="1280" height="800" viewBox="0 0 1280 800" fill="none" aria-hidden="true"><path d="M640 384 C 600 330, 520 300, 492 214" stroke="#feb63c" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/></svg>
+
+  <!-- middle (piles) -->
+  <div style="position:absolute;left:330px;top:318px;width:96px;height:134px;opacity:.5">
+    <div style="position:absolute;left:3px;top:3px;width:90px;height:128px;border-radius:9px;background:#8f2a16;border:1.5px solid #f6efe2"></div>
+    <div style="position:absolute;left:0;top:0;width:90px;height:128px;border-radius:9px;background:#a6331b;border:1.5px solid #f6efe2;display:flex;align-items:center;justify-content:center;font-family:Epilogue,sans-serif;font-weight:800;font-size:12px;letter-spacing:.08em;text-align:center">BULL<br>CITY</div>
+  </div>
+  <div style="position:absolute;left:466px;top:340px;width:92px;height:128px;opacity:.5;transform:rotate(-5deg);border-radius:9px;background:#fff;border:1.5px solid #e6dfd5;overflow:hidden;color:#1c1c18">
+    <div class="cb" style="background:#a6331b;height:26px"><span>Action</span><em>$1</em></div>
+    <div class="cn" style="padding-top:20px">Walk-Off Win</div>
+  </div>
+
+  <!-- your side (dimmed: not a target) -->
+  <div style="opacity:.38">
+    <span class="np" style="position:absolute;left:36px;top:466px;background:#feb63c;color:#1c1c18">You</span>
+    <div style="position:absolute;left:36px;top:504px;display:flex;gap:14px;align-items:flex-start">
+      <div class="blk l" style="--c:#1E3A8A"><div class="h"><span>Duke</span><span>FULL</span></div><div class="tl"><div class="t"><b>West Campus</b><i>$4</i></div><div class="t"><b>East Campus</b><i>$4</i></div><div class="t"><b>Erwin Rd</b><i>$4</i></div><div class="t" style="background:#feb63c"><b>Carolina Theatre</b><i>+$3</i></div></div></div>
+      <div class="blk l" style="--c:#5E61F1"><div class="h"><span>Downtown</span><span>2/3</span></div><div class="tl"><div class="t"><b>Main St</b><i>$4</i></div><div class="t"><b>Downtown / Duke Wild</b><u>WILD</u></div></div></div>
+      <div class="blk l" style="--c:#7E22CE"><div class="h"><span>Hayti</span><span>1/3</span></div><div class="tl"><div class="t"><b>Lawson St</b><i>$2</i></div></div></div>
+    </div>
+  </div>
+
+  <!-- banking is a different place and a different movement: the card goes sideways to the pile -->
+  <div style="position:absolute;left:1070px;top:488px;width:150px">
+    <div style="position:relative;width:110px;height:116px;margin:0 auto;border-radius:10px;box-shadow:0 0 0 3px #7fe3b9,0 0 24px 6px rgba(127,227,185,.45)">
+      <div style="position:absolute;left:14px;top:0;width:80px;height:104px;border-radius:8px;background:#0a5a41;border:1.5px solid #f6efe2"></div>
+      <div style="position:absolute;left:7px;top:5px;width:80px;height:104px;border-radius:8px;background:#0f6b4d;border:1.5px solid #f6efe2"></div>
+      <div style="position:absolute;left:0;top:10px;width:80px;height:96px;border-radius:8px;background:#1e8462;border:1.5px solid #f6efe2;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-family:Epilogue,sans-serif;font-weight:800;font-size:24px">$9</span><span class="m" style="font-size:10px">4 cards</span></div>
+    </div>
+    <div style="margin-top:12px;text-align:center"><span class="m" style="background:#0a5a41;border:1px solid #7fe3b9;border-radius:10px;padding:3px 10px;font-weight:600">BANK · +$5, no effect</span></div>
+  </div>
+
+  <!-- how to back out -->
+  <div style="position:absolute;left:36px;top:664px;width:200px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.4);font-size:12px;line-height:1.45">
+    <div style="font-family:Epilogue,sans-serif;font-weight:800;font-size:13px;margin-bottom:3px">Hostile Takeover</div>
+    Take a complete district and its upgrades.<br><span style="color:#feb63c;font-weight:700">Drop it back in your hand to cancel.</span>
+  </div>
+
+  <!-- hand with a gap where the card was -->
+  <div class="c" style="left:317px;top:667px;transform:rotate(-13.5deg)"><div class="cb" style="background:#00694c"><span>Cash</span><em>$3</em></div><div style="font-family:Epilogue,sans-serif;font-weight:800;font-size:40px;text-align:center;padding-top:28px;color:#00694c">$3</div></div>
+  <div class="c" style="left:405px;top:652px;transform:rotate(-9deg)"><div class="cb" style="background:#a6331b"><span>Action</span><em>$3</em></div><div class="cn">Buyout</div><div class="cr">Take a property from an incomplete set. You pay its value.</div></div>
+  <div class="c" style="left:493px;top:643px;transform:rotate(-4.5deg)"><div class="cb" style="background:#7E22CE"><span>Hayti</span><em>$2</em></div><div class="cn">Lawson St</div><div class="cr">1: $1 · 2: $2 · Full: $4</div></div>
+  <div class="c" style="left:581px;top:640px"><div class="cb" style="background:#15803D;justify-content:flex-start"><span>East Durham / Hayti</span></div><div class="cn">East Durham / Hayti Wild</div><div class="cr">Counts toward East Durham or Hayti. Move it once a turn.</div></div>
+  <div class="c" style="left:669px;top:643px;transform:rotate(4.5deg)"><div class="cb" style="background:#c84b31"><span>Rent</span><em>$1</em></div><div class="cn">Downtown / Duke Rent</div><div class="cr">Every other player pays rent on Downtown or Duke.</div></div>
+  <div style="position:absolute;left:757px;top:652px;width:118px;height:168px;border-radius:10px;border:2px dashed rgba(246,239,226,.4);transform:rotate(9deg);transform-origin:50% 230%"></div>
+  <div class="c" style="left:845px;top:667px;transform:rotate(13.5deg)"><div class="cb" style="background:#a6331b"><span>Action</span><em>$4</em></div><div class="cn">Appeal</div><div class="cr">Cancel an action that targets you.</div></div>
+
+  <!-- the card in the hand of the player, carried over the table -->
+  <div class="c" style="left:586px;top:326px;transform:rotate(7deg) scale(1.12);box-shadow:0 0 0 3px #feb63c,0 22px 34px rgba(0,0,0,.6);z-index:6"><div class="cb" style="background:#a6331b"><span>Action</span><em>$5</em></div><div class="cn">Hostile Takeover</div><div class="cr">Take a complete district and its upgrades. Costs 2 plays.</div></div>
+  <svg style="position:absolute;left:672px;top:372px" width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2l17 12-8 1.5 4.5 9-3.5 1.7-4.5-9L3 22z" fill="#fff" stroke="#1c1c18" stroke-width="1.5" stroke-linejoin="round"/></svg>
+
+  <div style="position:absolute;right:36px;bottom:38px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;opacity:.45">
+    <button style="height:56px;min-width:176px;border:0;border-radius:14px;background:#a6331b;color:#fff;font-family:Epilogue,sans-serif;font-weight:800;font-size:17px">End turn</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
