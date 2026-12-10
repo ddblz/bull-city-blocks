@@ -6,7 +6,7 @@ import { AddBots } from "./AddBots";
 import { differences, resolveRules } from "./config-form";
 import { connect, getContent, listRulesets, savedToken } from "./connection";
 import { canConfigure, initialState, reduce } from "./lobby-state";
-import { RulesEditor, RulesSummary } from "./RulesEditor";
+import { RulesEditor } from "./RulesEditor";
 import { RulesPanel } from "./RulesPanel";
 import { rulesRows } from "./rules-summary";
 import { Table } from "./Table";
@@ -66,20 +66,20 @@ function Lobby({ room, name }: { room: string; name: string }) {
 
   return (
     <main className="page">
-      <header className="room-head">
-        <h1>Room {room}</h1>
-        <a className="help-link" href="#/how-to-play" target="_blank" rel="noreferrer">
-          How to play
-        </a>
-        {!started && (
+      {!started && (
+        <header className="room-head">
+          <h1>Room {room}</h1>
+          <a className="help-link" href="#/how-to-play" target="_blank" rel="noreferrer">
+            How to play
+          </a>
           <p className="share">
             <code>{link}</code>
             <button type="button" onClick={() => navigator.clipboard?.writeText(link)}>
               Copy
             </button>
           </p>
-        )}
-      </header>
+        </header>
+      )}
       {state.status !== "open" && (
         <p className="status">{state.status === "closed" ? "This room is gone." : "Connecting…"}</p>
       )}
@@ -162,10 +162,13 @@ function Lobby({ room, name }: { room: string; name: string }) {
         />
       )}
       {lobby && started && state.game && (
-        <>
-          <RulesSummary lines={changes} />
-          <Table state={{ ...state, game: state.game, lobby }} send={send} />
-        </>
+        <Table
+          state={{ ...state, game: state.game, lobby }}
+          send={send}
+          room={room}
+          link={link}
+          changes={changes}
+        />
       )}
     </main>
   );
