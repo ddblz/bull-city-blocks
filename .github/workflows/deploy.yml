@@ -82,6 +82,12 @@ jobs:
         env:
           VITE_SERVER: ${{ steps.worker.outputs.url }}
 
+      # Security headers for the site; the API origin goes into the CSP connect-src (#130).
+      - name: Write the Pages security headers
+        run: node scripts/pages-headers.cli.mjs
+        env:
+          SERVER_URL: ${{ steps.worker.outputs.url }}
+
       - name: Deploy the web client to Pages
         working-directory: apps/worker
         run: |
