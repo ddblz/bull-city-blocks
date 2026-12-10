@@ -51,3 +51,7 @@ The landing page mockup (#131) is in [`landing/`](landing/): `laptop.dc.html` an
 
 - `DESIGN.md` gives two terracotta reds (`#A6331B` in the token list, `#C84B31` in the prose). #56 picks which to use where, by contrast.
 - The district colours in `DESIGN.md` claim AA/AAA contrast, but some (for example the golden tobacco with white text) won't reach 4.5:1. #56 tests this and adjusts.
+
+## Playing action cards
+
+[`action-cards/`](action-cards/) holds four boards saved from the design canvas for #151: `Highlights` (the one highlight language: can be picked, pointing at it, cannot be picked, already chosen), `SwapStep1`, `SwapStep2` and `SwapDone` (Swap Meet in two steps, then the result card). Each is a `.dc.html` plus a 1280×800 PNG; open the PNGs, because the `.dc.html` files expect a `support.js` that isn't saved. They are layout and style references, not specs.

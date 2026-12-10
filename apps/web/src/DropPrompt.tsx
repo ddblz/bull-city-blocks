@@ -2,7 +2,16 @@ import { useEffect, useState } from "react";
 import { Blocks } from "./Blocks";
 import { Face } from "./Cards";
 import { districtName, instanceLabel } from "./card";
-import { type Field, nextStep, type Picked, PROMPT } from "./choice-flows";
+import {
+  FIELDS,
+  type Field,
+  fieldOf,
+  matching,
+  nextStep,
+  type Picked,
+  PROMPT,
+} from "./choice-flows";
+import { outcomeWords, stepOf, stepWords, whyNot } from "./highlight";
 import { ownerOf } from "./holdings";
 import type { Move, View } from "./types";
 import type { Drag } from "./useCardDrag";
@@ -64,11 +73,29 @@ export function DropPrompt(props: {
             ? "No"
             : "Yes, with Rent Hike"
           : instanceLabel(value ?? "", view);
+  // A Swap Meet is two steps (#151): theirs to take, then yours to give, the first pick kept in view.
+  const fields = FIELDS.filter((f) => props.candidates.some((m) => fieldOf(m, f) !== null));
+  const count = stepOf(step.field, fields);
+  // The card being taken, once it is settled: picked in step 1, or fixed by where the card was dropped.
+  const takes = new Set(matching(props.candidates, picked).map((m) => fieldOf(m, "take")));
+  const taken = takes.size === 1 ? ([...takes][0] ?? null) : null;
   return (
     <section className="drop-prompt" aria-label="Finish this move">
       <p className="banner">
-        {instanceLabel(props.card, view)}: {PROMPT[step.field]}
+        <strong>{instanceLabel(props.card, view)}</strong>{" "}
+        {count ? stepWords(step.field, count.n, count.of) : PROMPT[step.field]}
+        {count && (
+          <span className="drop-prompt__dots" aria-hidden="true">
+            <i className="is-on" />
+            <i className={count.n === 2 ? "is-on" : ""} />
+          </span>
+        )}
       </p>
+      {taken && step.field === "give" && (
+        <p className="drop-prompt__took">
+          You take: <strong>{instanceLabel(taken, view)}</strong> (${view.cards[taken]?.value ?? 0})
+        </p>
+      )}
       {owners.map((id) => (
         <Blocks
           key={id}
@@ -76,7 +103,9 @@ export function DropPrompt(props: {
           player={id}
           pick={{
             can: (c) => step.options.includes(c),
-            why: () => "Can't be chosen",
+            why: (c) => whyNot(step.field, c, view),
+            outcome: (c) => outcomeWords(step.field, c, view),
+            chosen: (c) => c === taken,
             onPick: (c) => choose(step.field, c),
           }}
         />
@@ -88,7 +117,7 @@ export function DropPrompt(props: {
           </button>
         ))}
       <button type="button" onClick={onCancel}>
-        Cancel
+        Cancel <kbd>Esc</kbd>
       </button>
     </section>
   );

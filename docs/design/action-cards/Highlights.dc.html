@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How a card shows where it can go</title><script src="./support.js"></script></head>
+<body><x-dc><helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap"><style>body{margin:0}*{box-sizing:border-box}.dc{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#f6efe2}
+body{margin:0}
+*{box-sizing:border-box}
+.dc{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#f6efe2}
+.blk{width:88px;border-radius:7px;background:rgba(0,0,0,.25);padding-bottom:4px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.blk.l{width:136px}
+.h span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.h{display:flex;gap:4px;justify-content:space-between;padding:2px 6px;border-radius:7px 7px 0 0;background:var(--c);color:var(--tc,#fff);font-family:Epilogue,sans-serif;font-size:10px;font-weight:800;line-height:1.5}
+.blk.l .h{font-size:12px;padding:3px 8px}
+.tl{padding:4px 4px 0}
+.t{display:flex;gap:4px;height:22px;margin-top:-5px;padding:3px 6px 0;background:#fff;border:1.5px solid #e6dfd5;border-left:5px solid var(--c);border-radius:6px;font-size:10px;font-weight:700;color:#1c1c18;line-height:1.2;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.t:first-child{margin-top:0}
+.blk.l .t{height:27px;margin-top:-6px;font-size:11.5px;padding-top:5px}
+.t b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.t i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500}
+.t u{text-decoration:none;background:#1c1c18;color:#fff;font-size:8px;padding:0 4px;border-radius:3px;letter-spacing:.06em;height:12px;line-height:12px;margin-top:1px}
+.np{background:rgba(0,0,0,.4);border-radius:14px;padding:3px 12px;font-family:Epilogue,sans-serif;font-weight:800;font-size:13px}
+.bk{display:inline-block;width:12px;height:18px;margin-left:-7px;border-radius:2px;background:#a6331b;border:1px solid #f6efe2}
+.m{font-family:'JetBrains Mono',monospace;font-size:11px}
+.c{position:absolute;width:118px;height:168px;border-radius:10px;background:#fff;border:1.5px solid #e6dfd5;box-shadow:0 6px 14px rgba(0,0,0,.4);overflow:hidden;transform-origin:50% 230%;color:#1c1c18}
+.cb{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 8px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:#fff}
+.cb em{font-style:normal;background:#feb63c;color:#1c1c18;border-radius:9px;padding:0 6px}
+.cn{font-family:Epilogue,sans-serif;font-weight:800;font-size:13px;text-align:center;padding:9px 8px 4px;line-height:1.15}
+.cr{font-size:9.5px;line-height:1.35;text-align:center;color:#58413c;padding:0 9px}
+.btn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;border:0;background:rgba(0,0,0,.35)}
+
+.lit{outline:3px solid #feb63c;outline-offset:1px;box-shadow:0 0 0 5px rgba(254,182,60,.3),0 0 16px #feb63c !important}
+.hov{background:#feb63c !important;outline:3px solid #fff;outline-offset:1px}
+.dimmed{opacity:.4;filter:saturate(.3)}
+.pk{background:#e7f6ee !important;outline:3px solid #7bd8b1;outline-offset:1px}
+.tag{display:inline-block;background:#1c1c18;color:#fff;font-size:10.5px;font-weight:700;border-radius:9px;padding:2px 8px;margin-top:4px;white-space:nowrap}
+.tip{position:absolute;background:#feb63c;color:#1c1c18;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35;box-shadow:0 6px 16px rgba(0,0,0,.4);z-index:5}
+.tip b{font-family:Epilogue,sans-serif;font-weight:800}
+.coach{position:absolute;left:50%;top:316px;transform:translateX(-50%);z-index:6;background:#1c1c18;color:#f6efe2;border-radius:16px;padding:10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 18px rgba(0,0,0,.5);font-size:14px}
+.coach b{font-family:Epilogue,sans-serif;font-weight:800;font-size:15px;color:#feb63c}
+.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:5px;background:#58413c}.dots i.on{background:#feb63c}
+.cx{border:2px solid #f6efe2;background:transparent;color:#f6efe2;border-radius:10px;padding:5px 12px;font:700 13px 'Plus Jakarta Sans',sans-serif;min-height:34px}
+.cx kbd{font-family:'JetBrains Mono',monospace;font-size:11px;opacity:.8;margin-left:6px}
+.t.lit,.t.hov,.t.pk{margin-top:4px !important;position:relative;z-index:1}.t.lit:first-child,.t.hov:first-child,.t.pk:first-child{margin-top:0 !important}
+.seatn{font-family:Epilogue,sans-serif;font-weight:800;font-size:13px}
+</style></helmet>
+<div class="dc" style="width:1280px;height:800px;background:#215140;padding:36px 48px"><h1 style="margin:0 0 4px;font-family:Epilogue,sans-serif;font-size:30px">How a card shows where it can go</h1>
+<p style="margin:0 0 12px;opacity:.85;font-size:15px">One highlight language for every action card. Colour is never the only signal: every state has a word or a shape too.</p>
+<div style="display:flex;align-items:center;gap:24px;padding:14px 0;border-bottom:1px solid rgba(246,239,226,.2)"><div style="width:200px;font-family:Epilogue,sans-serif;font-weight:800">Can be picked</div><div style="width:200px;display:flex;justify-content:center"><div class="blk " style="--c:#0D9488;--tc:#fff"><div class="h"><span>N. Durham</span><span>1/3</span></div><div class="tl"><div class="t lit"><b>Club Blvd</b><i>$2</i></div></div></div></div><div style="flex:1;font-size:14px;line-height:1.45">Bright ring and glow. Only legal targets get this; the card you hold also shows a short line saying what it will do.</div></div>
+<div style="display:flex;align-items:center;gap:24px;padding:14px 0;border-bottom:1px solid rgba(246,239,226,.2)"><div style="width:200px;font-family:Epilogue,sans-serif;font-weight:800">Pointing at it</div><div style="width:200px;display:flex;justify-content:center"><div class="blk " style="--c:#0D9488;--tc:#fff"><div class="h"><span>N. Durham</span><span>1/3</span></div><div class="tl"><div class="t hov"><b>Club Blvd</b><i>$2</i></div></div></div></div><div style="flex:1;font-size:14px;line-height:1.45">Fills solid and a tooltip says the outcome in words: "Take Club Blvd ($2)". Release or click to play.</div></div>
+<div style="display:flex;align-items:center;gap:24px;padding:14px 0;border-bottom:1px solid rgba(246,239,226,.2)"><div style="width:200px;font-family:Epilogue,sans-serif;font-weight:800">Cannot be picked</div><div style="width:200px;display:flex;justify-content:center"><div class="blk dimmed" style="--c:#EA580C;--tc:#fff"><div class="h"><span>Transit</span><span>FULL</span></div><div class="tl"><div class="t "><b>Durham Stn</b><i>$2</i></div></div></div></div><div style="flex:1;font-size:14px;line-height:1.45">Dimmed. A small tag says why, for example: Complete, can not be swapped. A missing glow is never a mystery.</div></div>
+<div style="display:flex;align-items:center;gap:24px;padding:14px 0;border-bottom:1px solid rgba(246,239,226,.2)"><div style="width:200px;font-family:Epilogue,sans-serif;font-weight:800">Already chosen</div><div style="width:200px;display:flex;justify-content:center"><div class="blk " style="--c:#0D9488;--tc:#fff"><div class="h"><span>N. Durham</span><span>1/3</span></div><div class="tl"><div class="t pk"><b>Club Blvd</b><i>$2</i></div></div></div></div><div style="flex:1;font-size:14px;line-height:1.45">Green ring and a check. Kept visible in the play area as "You take: Club Blvd" while you make the second pick.</div></div>
+<div style="padding-top:16px;font-family:Epilogue,sans-serif;font-weight:800">What lights up for each card</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 28px;font-size:13px;line-height:1.4;margin-top:8px">
+<div><b>Buyout</b>: a property in an incomplete set (theirs).</div><div><b>Swap Meet</b>: step 1 theirs, step 2 yours. Both from incomplete sets.</div><div><b>Hostile Takeover</b>: one complete set, the whole block glows.</div>
+<div><b>Assessment, Construction Delay</b>: a player's nameplate.</div><div><b>Landmark / Icon</b>: your own complete district.</div><div><b>Rent card, property, wild</b>: your own set that fits; a rent card shows the rent it would charge.</div></div>
+<div style="margin-top:16px;padding:10px 14px;background:rgba(0,0,0,.35);border-radius:12px;font-size:13px"><b>Rule for every prompt:</b> it closes when the move is played, when you cancel, or on Esc. A cancel button is always on screen; nothing stays open after the card has been played.</div></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script></body></html>

@@ -45,6 +45,9 @@
   --on-felt: #f6f2e8;
   --on-felt-muted: #cfe3d6;
   --table-wood: #4e3220;
+  /* Picking a card off the table (#151): amber can be picked, mint is already chosen */
+  --pick-ring: #feb63c;
+  --picked-ring: #7bd8b1;
   --on-wood: #f6ead8;
 
   --error: #ba1a1a;

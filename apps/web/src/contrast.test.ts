@@ -79,3 +79,19 @@ describe.each([
     expect(contrast(fg as string, bg as string)).toBeGreaterThanOrEqual(AA);
   });
 });
+
+describe("picking highlights (#151)", () => {
+  it("the rings read 3:1 against the felt and the wood, and the tooltip words 4.5:1", () => {
+    for (const ring of ["--pick-ring", "--picked-ring"]) {
+      for (const ground of ["--table-felt", "--table-wood"]) {
+        expect(contrast(light[ring] as string, light[ground] as string)).toBeGreaterThanOrEqual(3);
+      }
+      expect(contrast(light["--card-ink"] as string, light[ring] as string)).toBeGreaterThanOrEqual(
+        AA,
+      );
+    }
+    expect(
+      contrast(light["--on-wood"] as string, light["--table-wood"] as string),
+    ).toBeGreaterThanOrEqual(AA);
+  });
+});

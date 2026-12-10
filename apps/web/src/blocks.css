@@ -67,8 +67,28 @@
 .tile__button {
   cursor: pointer;
 }
+.tile {
+  position: relative;
+}
 .tile.is-pickable .tile__button {
-  border-color: var(--primary);
+  border-color: var(--pick-ring);
+  box-shadow:
+    0 0 0 3px rgba(254, 182, 60, 0.3),
+    0 0 14px var(--pick-ring);
+}
+.tile.is-chosen .tile__button {
+  border-color: var(--picked-ring);
+  box-shadow: 0 0 0 3px rgba(123, 216, 177, 0.3);
+}
+.tile__check {
+  position: absolute;
+  top: 0;
+  right: 0.2rem;
+  color: var(--card-ink);
+  background: var(--picked-ring);
+  border-radius: 999px;
+  padding: 0 0.35rem;
+  font-weight: 800;
 }
 .tile.is-dimmed .tile__button {
   opacity: 0.4;
@@ -76,7 +96,27 @@
 }
 .tile__button:enabled:hover,
 .tile__button:enabled:focus-visible {
-  box-shadow: 0 0 0 2px var(--primary);
+  background: var(--pick-ring);
+  outline: 3px solid var(--on-felt);
+  outline-offset: 1px;
+}
+/* The outcome in words, on hover or focus: "Take Club Blvd ($2)" */
+.tile[data-outcome]:hover::after,
+.tile[data-outcome]:focus-within::after {
+  content: attr(data-outcome);
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 6;
+  width: max-content;
+  max-width: 14rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--pick-ring);
+  color: var(--card-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  pointer-events: none;
 }
 .confirm {
   margin: var(--space-sm) 0;
