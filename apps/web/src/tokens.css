@@ -40,6 +40,13 @@
   --on-card-ink: #fffbff;
   --landmark-gold: #b8860b;
 
+  /* The table (#116): green felt in a wood rim, the same in both themes */
+  --felt: #1d5c43;
+  --on-felt: #f6f2e8;
+  --on-felt-muted: #cfe3d6;
+  --wood: #4e3220;
+  --on-wood: #f6ead8;
+
   --error: #ba1a1a;
   --on-error: #ffffff;
   --error-container: #ffdad6;

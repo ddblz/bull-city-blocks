@@ -1,0 +1,72 @@
+import { type ReactNode, useEffect, useState } from "react";
+import { Face } from "./Cards";
+import { Dialog } from "./Dialog";
+import { type HeldSet, holdingsOf } from "./holdings";
+import { BankPile, SetPile } from "./TableSets";
+import { needsText, rentLine, rentNow } from "./table-summary";
+import type { View } from "./types";
+
+/** Your row on a laptop (#116): your name plate, your sets with rent now, and your bank at the far right. */
+export function YourRow(props: {
+  player: string;
+  view: View;
+  /** Buttons for a card you have on the table (move a wild, add an upgrade ...). */
+  extra: (id: string) => ReactNode;
+  changed?: string[];
+  /** A move's own popup is open: this one steps aside. */
+  chooserOpen?: boolean;
+}) {
+  const { view } = props;
+  const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => {
+    if (props.chooserOpen) setOpen(null);
+  }, [props.chooserOpen]);
+  const { sets, bank } = holdingsOf(view, props.player);
+  const keyOf = (s: HeldSet) => s.set.cards[0] ?? s.set.district;
+  const openSet = sets.find((s) => keyOf(s) === open);
+  const lit = (key: string) => props.changed?.includes(`${props.player}:${key}`) ?? false;
+  const cards = openSet ? openSet.cards : bank;
+  return (
+    <div className="your-row">
+      <strong className="plate">You</strong>
+      <ul className="piles" aria-label="Your districts">
+        {sets.map((s) => (
+          <SetPile
+            key={keyOf(s)}
+            held={s}
+            view={view}
+            changed={lit(keyOf(s))}
+            onOpen={() => setOpen(keyOf(s))}
+            caption={`rent now $${rentNow(s.set, view)} · ${needsText(s.set, view)}`}
+          />
+        ))}
+        {sets.length === 0 && (
+          <li className="piles__empty">Play a property to start a district.</li>
+        )}
+      </ul>
+      <BankPile
+        bank={bank}
+        view={view}
+        label="Your bank"
+        changed={lit("bank")}
+        onOpen={() => setOpen("bank")}
+      />
+      {(openSet || open === "bank") && (
+        <Dialog label={openSet ? openSet.name : "Your bank"} onClose={() => setOpen(null)}>
+          {openSet && <p>{rentLine(openSet.set, view)}</p>}
+          <ul className="cards faces">
+            {cards.map((id) => (
+              <li key={id}>
+                <Face id={id} view={view} compact complete={openSet?.full ?? false} />
+                <div className="card-actions">{props.extra(id)}</div>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => setOpen(null)}>
+            Close
+          </button>
+        </Dialog>
+      )}
+    </div>
+  );
+}

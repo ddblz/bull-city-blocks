@@ -55,6 +55,11 @@ const PAIRS: [text: string, background: string][] = [
   ["--on-tertiary", "--tertiary"],
   ["--on-tertiary-container", "--tertiary-container"],
   ["--on-card-ink", "--card-ink"],
+  // The table surface (#116): text on the felt and on its wood rim
+  ["--on-felt", "--felt"],
+  ["--on-felt-muted", "--felt"],
+  ["--on-wood", "--wood"],
+  ["--on-felt", "--wood"],
   ["--error", "--surface"],
   ["--error", "--surface-raised"],
   ["--on-error", "--error"],

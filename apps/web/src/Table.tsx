@@ -8,7 +8,7 @@ import { Districts } from "./Districts";
 import { type Context, describeEvent } from "./describe-event";
 import { Hand } from "./Hand";
 import { LayDown, PlaybackBar } from "./LayDown";
-import { usePhone } from "./layout-mode";
+import { useLaptop, usePhone } from "./layout-mode";
 import type { ClientState } from "./lobby-state";
 import { MapPanel } from "./MapPanel";
 import { FLOW_LABEL, groupMoves } from "./move-groups";
@@ -16,10 +16,12 @@ import { Nav, type Tab } from "./Nav";
 import { Opponents } from "./Opponents";
 import { RecapPanel } from "./Recap";
 import { buildRecap } from "./recap";
+import { Seats } from "./Seats";
 import { type Picked, pick, selectedCard } from "./selection";
 import { TableBar } from "./TableBar";
 import type { HistoryEntry, Move, StateMessage, View } from "./types";
 import { usePlayback } from "./usePlayback";
+import { YourRow } from "./YourRow";
 import "./table.css";
 
 interface Props {
@@ -34,6 +36,7 @@ export function Table({ state, send }: Props) {
   const [tab, setTab] = useState<Tab>("table");
   const [mapOpen, setMapOpen] = useState(false);
   const phone = usePhone();
+  const laptop = useLaptop();
   const [recapOpen, setRecapOpen] = useState(true);
   // Each (re)connect brings a fresh recap, shown until it's closed.
   useEffect(() => setRecapOpen(state.recap.length > 0), [state.recap]);
@@ -162,7 +165,11 @@ export function Table({ state, send }: Props) {
           />
         )}
       </div>
-      <Opponents view={view} nameOf={nameOf} awaited={awaited} changed={playback.changed} />
+      {laptop ? (
+        <Seats view={view} nameOf={nameOf} awaited={awaited} changed={playback.changed} />
+      ) : (
+        <Opponents view={view} nameOf={nameOf} awaited={awaited} changed={playback.changed} />
+      )}
 
       {me && (
         <div
@@ -172,7 +179,17 @@ export function Table({ state, send }: Props) {
               : "mine"
           }
         >
-          <Districts player={me} view={view} extra={flowButton} />
+          {laptop ? (
+            <YourRow
+              player={me.id}
+              view={view}
+              extra={flowButton}
+              changed={playback.changed}
+              chooserOpen={open !== null}
+            />
+          ) : (
+            <Districts player={me} view={view} extra={flowButton} />
+          )}
           {open && chooser && (
             <Chooser
               key={open}
