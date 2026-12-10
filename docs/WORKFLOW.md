@@ -148,3 +148,8 @@ Record the output in the PR that introduces the settings (not in the repo).
 | Can't merge before CI finishes | On any fresh PR, look at the merge box right after the push | Blocked while `ci-gate` is pending |
 | Claude identity limits | A PR opened by the Claude identity | Merge blocked until the owner approves; the identity's own approval or merge attempt is rejected |
 | App permissions | The App's settings page, or `gh api /repos/ddblz/bull-city-blocks/installation` as the App | Only the permissions listed in §7.2, installed on one repository |
+
+## 8. Dependency updates
+
+- `.github/dependabot.yml` keeps GitHub Actions up to date (weekly, one grouped PR). Third-party actions are pinned to a full commit SHA with the version in a trailing comment; Dependabot updates both.
+- npm updates stay **manual**. Dependabot version PRs change `package.json`, which the `deps-gate` CI check rejects without a `deps-approved` issue, by design. Dependabot security alerts for npm are the owner's to turn on in the repository settings.

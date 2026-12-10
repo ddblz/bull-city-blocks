@@ -2,6 +2,7 @@
 // dependency change). Declare just what its tests use.
 declare module "node:fs" {
   export function readFileSync(path: string | URL, encoding: "utf8"): string;
+  export function readdirSync(path: string | URL): string[];
 }
 declare class URL {
   constructor(input: string, base?: string | URL);
