@@ -53,9 +53,3 @@ export function rentLine(set: PropertySet, view: View): string {
   if (set.icon) parts.push(`+$${iconBonus} Icon`);
   return parts.join(" · ");
 }
-
-/** Columns for the overlapping hand: every card but the last shrinks to fit, the last stays whole. */
-export const handColumns = (n: number) =>
-  n <= 1
-    ? "var(--hand-card, 10.5rem)"
-    : `repeat(${n - 1}, minmax(2.75rem, var(--hand-card, 10.5rem))) var(--hand-card, 10.5rem)`;

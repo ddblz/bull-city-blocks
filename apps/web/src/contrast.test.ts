@@ -56,14 +56,16 @@ const PAIRS: [text: string, background: string][] = [
   ["--on-tertiary-container", "--tertiary-container"],
   ["--on-card-ink", "--card-ink"],
   // The table surface (#116): text on the felt and on its wood rim
-  ["--on-felt", "--felt"],
-  ["--on-felt-muted", "--felt"],
-  ["--on-wood", "--wood"],
-  ["--on-felt", "--wood"],
+  ["--on-felt", "--table-felt"],
+  ["--on-felt-muted", "--table-felt"],
+  ["--on-wood", "--table-wood"],
+  ["--on-felt", "--table-wood"],
   ["--error", "--surface"],
   ["--error", "--surface-raised"],
   ["--on-error", "--error"],
   ["--on-error-container", "--error-container"],
+  ["--on-card-paper", "--card-paper"],
+  ["--on-card-paper-muted", "--card-paper"],
 ];
 
 describe.each([

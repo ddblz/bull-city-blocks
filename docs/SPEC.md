@@ -254,6 +254,8 @@ Not re-checked: Pages limits on files per site and file size, which the build is
 
 A value that isn't a plain hostname, or only one of the two variables, fails the workflow before anything is deployed. The `workers.dev` and `pages.dev` addresses keep working alongside the custom ones.
 
+**Security headers** (#130). The deploy writes `apps/web/dist/_headers` (from `pagesHeaders` in `scripts/pages-headers.ts`) so every page gets a Content-Security-Policy that allows scripts and connections only to the site itself and the game server's `https:`/`wss:` origin (plus the Google Fonts stylesheet and fonts), `frame-ancestors 'none'`, `nosniff`, a `strict-origin-when-cross-origin` referrer policy and a Permissions-Policy that turns off camera, microphone and location. Local builds don't need it.
+
 ## 8. Milestones
 
 | # | Milestone | Done when |

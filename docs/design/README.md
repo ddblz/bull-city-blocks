@@ -34,6 +34,10 @@ The table redesign in [`table-redesign/`](table-redesign/README.md) supersedes t
 | #124 5–10 players | none: the mockups show 4 players; see the open question in the README |
 | #125 Cleanup | all |
 
+## Landing page
+
+The landing page mockup (#131) is in [`landing/`](landing/): `laptop.dc.html` and `phone.dc.html` are the two artboards ("Landing, laptop" 1280 wide, "Landing, phone" 390 wide) saved from the design canvas, with a PNG of each (`laptop.png` at 1280×1560, `phone.png` at 390×1900). `built-1280x800.png` and `built-390x844.png` show the page as built. The `.dc.html` files expect a `support.js` that isn't saved, so open the PNGs instead. They are a layout and style reference, not a spec: the mockup's `Trinity Park` rent of `$4` is a placeholder (the page reads rent from `content/durham.json`), and its `#how` and `#ways` anchors can't be used with hash routing.
+
 ## What not to take from them
 
 1. **Another game's wording.** "Just Say No", "Deal Breaker", and a `$3M`-style currency. SPEC §1 forbids this. Use our names (Appeal, Hostile Takeover, plain `$`) and the card names in `content/durham.json`.

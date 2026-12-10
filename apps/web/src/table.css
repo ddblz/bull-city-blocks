@@ -200,24 +200,36 @@
   text-align: center;
 }
 
-/* Your hand: cards overlap and open up on hover or focus; the selected card's moves sit below */
+/* Your hand (#118): a fan. Each card is placed by fanLayout through --x, --y and --rot; hover, focus
+   and selection only change transform, so nothing around the fan moves. */
+.hand {
+  position: relative;
+}
 .hand-fan {
-  display: grid;
-  justify-content: start;
+  position: relative;
   margin: 0;
-  padding: 1rem 0 var(--space-sm);
+  padding: 0;
   list-style: none;
 }
 .hand-fan li {
-  position: relative;
-  width: 10.5rem;
+  position: absolute;
+  top: 1.25rem;
+  left: var(--x);
+  width: var(--hand-card, 8rem);
+  transform: translateY(var(--y)) rotate(var(--rot)) translateY(var(--lift, 0rem));
+  transform-origin: 50% calc(50% + var(--pivot));
   transition: transform 0.15s ease;
 }
 .hand-fan li:hover,
 .hand-fan li:focus-within,
+.hand-fan li:active {
+  --lift: -0.9rem;
+}
 .hand-fan li.is-selected {
-  z-index: 3;
-  transform: translateY(-0.5rem);
+  --lift: -1.1rem;
+}
+.hand-fan .card-face {
+  width: var(--hand-card, 8rem);
 }
 .hand-fan .card-select {
   display: block;
@@ -230,6 +242,22 @@
   background: transparent;
   box-shadow: none;
   text-align: left;
+}
+/* the selected card, whole and readable, above the fan */
+.hand-held {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: 8;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+  pointer-events: none;
+}
+.hand-held .card-face {
+  width: 10.5rem;
+  box-shadow: var(--shadow-3, 0 8px 24px rgb(0 0 0 / 0.35));
 }
 .hand-actions {
   display: flex;
@@ -244,10 +272,13 @@
   margin: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hand-fan li:hover,
-  .hand-fan li:focus-within,
-  .hand-fan li.is-selected {
+  .hand-fan li {
+    left: var(--x0);
     transform: none;
+    transition: none;
+  }
+  .hand-fan li.is-selected .card-face {
+    box-shadow: 0 0 0 3px var(--primary);
   }
 }
 
@@ -507,23 +538,15 @@
     clip-path: inset(50%);
   }
   .hand-fan {
-    display: flex;
-    gap: 0.25rem;
     height: var(--hand-h);
-    padding: 0.3rem var(--space-md) 0;
-    overflow: hidden;
-    overflow-x: auto;
+    overflow: visible;
   }
   .hand-fan li {
-    flex: none;
-    width: auto;
+    top: 0.3rem;
+    width: 3.7rem;
   }
-  /* a lifted card must not cover its neighbour */
-  .hand-fan li:hover,
-  .hand-fan li:focus-within,
-  .hand-fan li.is-selected {
-    z-index: auto;
-    transform: none;
+  .hand-fan .card-face {
+    width: 3.7rem;
   }
   .hand-fan li.is-selected .card-face {
     box-shadow: 0 0 0 3px var(--primary);
@@ -884,9 +907,9 @@ dialog.sheet:has(.map-panel) {
     content: "";
     grid-column: 1;
     grid-row: 3 / 6;
-    border: 0.5rem solid var(--wood);
+    border: 0.5rem solid var(--table-wood);
     border-radius: var(--radius-xl);
-    background: var(--felt);
+    background: var(--table-felt);
     box-shadow: inset 0 0 3rem rgba(0, 0, 0, 0.25);
   }
   .table > .table-seats,
@@ -942,14 +965,9 @@ dialog.sheet:has(.map-panel) {
   .hand {
     flex: none;
   }
-  .hand-fan li {
-    width: var(--hand-card);
-  }
+  .hand-fan li,
   .hand-fan .card-face {
     width: var(--hand-card);
-  }
-  .hand-fan {
-    padding-top: 0.3rem;
   }
   .hand-actions {
     min-height: 2.2rem;

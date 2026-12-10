@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landing page, phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fcf9f3;color:#1c1c18;font-family:Inter,system-ui,sans-serif}
+a{color:#a6331b}a:hover{color:#891e07}
+</style>
+</helmet>
+<div style="max-width:1280px;margin:0 auto;box-sizing:border-box;padding:0 20px 40px;display:flex;flex-direction:column;gap:40px">
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-bottom:1px solid #e0bfb9">
+<span style="font-family:Epilogue,sans-serif;font-weight:800;font-size:22px;color:#a6331b">Bull City Blocks</span>
+<nav style="display:flex;gap:24px;font-weight:500"><a href="#how">How to play</a><a href="#ways">Ways to play</a></nav>
+</header>
+<section style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 460px;display:flex;flex-direction:column;gap:24px;min-width:0">
+<h1 style="margin:0;font-family:Epilogue,sans-serif;font-weight:800;font-size:34px;line-height:40px;letter-spacing:-0.02em">Collect Durham, one district at a time.</h1>
+<p style="margin:0;font-size:17px;line-height:26px;color:#58413c;max-width:520px">A quick card game for 2 to 10 players. Gather whole districts, charge your friends rent, and finish 3 complete districts before anyone else. It plays in your browser, on a phone or a laptop, with a link and no sign-in.</p>
+<div style="display:flex;flex-direction:column;gap:16px;padding:24px;background:#fff;border:1px solid #e0bfb9;border-radius:16px;max-width:520px">
+<a href="#" style="display:block;text-align:center;text-decoration:none;background:#a6331b;color:#fff;font-weight:600;font-size:18px;padding:14px 20px;border-radius:12px;min-height:20px">Create a room</a>
+<div style="display:flex;align-items:center;gap:12px;color:#58413c;font-size:14px"><span style="flex:1;height:1px;background:#e0bfb9"></span>or join friends<span style="flex:1;height:1px;background:#e0bfb9"></span></div>
+<form style="display:flex;flex-wrap:wrap;gap:12px">
+<label for="code" style="position:absolute;left:-9999px">Room link or code</label>
+<input id="code" placeholder="Paste a room link or code" style="flex:1 1 220px;min-height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8c716b;border-radius:12px;font:inherit;background:#fcf9f3">
+<button type="button" style="min-height:48px;padding:0 22px;border:2px solid #a6331b;background:#fff;color:#a6331b;border-radius:12px;font:600 16px Inter,sans-serif">Join a room</button>
+</form>
+</div>
+<a href="#how" style="font-weight:600">New to the game? How to play, in a minute</a>
+</div>
+<div style="flex:1 1 420px;min-width:0;display:flex;justify-content:center">
+<div style="position:relative;width:100%;height:240px;background:#0f5c45;border:10px solid #7a5230;border-radius:28px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:14px">
+<div style="width:88px;height:140px;background:#fff;border-radius:10px;overflow:hidden;transform:rotate(-8deg);display:flex;flex-direction:column;box-shadow:0 4px 12px rgba(0,0,0,.3)"><div style="background:#7E22CE;color:#fff;font-weight:700;font-size:14px;padding:10px">Hayti</div><div style="padding:10px;font-size:13px;color:#58413c;margin-top:auto">2 of 3<br><b style="color:#1c1c18">Rent $2</b></div></div>
+<div style="width:88px;height:140px;background:#fff;border-radius:10px;overflow:hidden;margin-top:-30px;display:flex;flex-direction:column;box-shadow:0 4px 12px rgba(0,0,0,.3)"><div style="background:#BE123C;color:#fff;font-weight:700;font-size:14px;padding:10px">Trinity Park</div><div style="padding:10px;font-size:13px;color:#58413c;margin-top:auto">3 of 3 · FULL<br><b style="color:#1c1c18">Rent $4</b></div></div>
+<div style="width:88px;height:140px;background:#fff;border-radius:10px;overflow:hidden;transform:rotate(8deg);display:flex;flex-direction:column;box-shadow:0 4px 12px rgba(0,0,0,.3)"><div style="background:#D97706;color:#1c1c18;font-weight:700;font-size:14px;padding:10px">Old West Durham</div><div style="padding:10px;font-size:13px;color:#58413c;margin-top:auto">1 of 2<br><b style="color:#1c1c18">Rent $1</b></div></div>
+</div>
+</div>
+</section>
+<section id="how" style="display:flex;flex-direction:column;gap:24px">
+<h2 style="margin:0;font-family:Epilogue,sans-serif;font-weight:700;font-size:32px">How a turn goes</h2>
+<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px">
+<div style="padding:24px;background:#f6f3ed;border-radius:16px;display:flex;flex-direction:column;gap:8px"><span style="font:800 28px Epilogue,sans-serif;color:#a6331b">1</span><h3 style="margin:0;font-size:18px">Draw and play</h3><p style="margin:0;color:#58413c;line-height:24px">Draw your cards, then make your plays: lay a property down, bank a card as cash, or use an action.</p></div>
+<div style="padding:24px;background:#f6f3ed;border-radius:16px;display:flex;flex-direction:column;gap:8px"><span style="font:800 28px Epilogue,sans-serif;color:#a6331b">2</span><h3 style="margin:0;font-size:18px">Mind your bank</h3><p style="margin:0;color:#58413c;line-height:24px">Rent and actions come at you from every seat. Keep some cash where you can reach it.</p></div>
+<div style="padding:24px;background:#f6f3ed;border-radius:16px;display:flex;flex-direction:column;gap:8px"><span style="font:800 28px Epilogue,sans-serif;color:#a6331b">3</span><h3 style="margin:0;font-size:18px">Finish 3 districts</h3><p style="margin:0;color:#58413c;line-height:24px">The first player to hold 3 different complete districts wins the game.</p></div>
+</div>
+</section>
+<section id="ways" style="display:flex;flex-direction:column;gap:24px">
+<h2 style="margin:0;font-family:Epilogue,sans-serif;font-weight:700;font-size:32px">Ways to play</h2>
+<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px">
+<div style="padding:24px;border:1px solid #e0bfb9;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:18px">With friends, by link</h3><p style="margin:0;color:#58413c;line-height:24px">Create a room and share the link. Up to 10 players, no accounts.</p></div>
+<div style="padding:24px;border:1px solid #e0bfb9;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:18px">Fill seats with bots</h3><p style="margin:0;color:#58413c;line-height:24px">Short a player or two? Add bots in the lobby and start anyway.</p></div>
+<div style="padding:24px;border:1px solid #e0bfb9;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:18px">Change the rules</h3><p style="margin:0;color:#58413c;line-height:24px">Tweak the house rules in the lobby before you deal.</p></div>
+</div>
+</section>
+<footer style="border-top:1px solid #e0bfb9;padding-top:24px;color:#58413c;font-size:14px">An original card game of Durham's districts.</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

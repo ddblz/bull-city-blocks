@@ -41,16 +41,23 @@
   --landmark-gold: #b8860b;
 
   /* The table (#116): green felt in a wood rim, the same in both themes */
-  --felt: #1d5c43;
+  --table-felt: #1d5c43;
   --on-felt: #f6f2e8;
   --on-felt-muted: #cfe3d6;
-  --wood: #4e3220;
+  --table-wood: #4e3220;
   --on-wood: #f6ead8;
 
   --error: #ba1a1a;
   --on-error: #ffffff;
   --error-container: #ffdad6;
   --on-error-container: #93000a;
+
+  /* The sample table on the landing page (#131); the same in light and dark, like a real table */
+  --felt: #0f5c45;
+  --wood: #7a5230;
+  --card-paper: #ffffff;
+  --on-card-paper: #1c1c18;
+  --on-card-paper-muted: #58413c;
 
   /* Elevation: 0 flat table, 1 resting, 2 hand, 3 lifted, 4 dialogs */
   --shadow-0: none;
