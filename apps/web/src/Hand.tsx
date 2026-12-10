@@ -4,6 +4,7 @@ import { faceModel } from "./card-face";
 import { fanLayout } from "./fan-layout";
 import { usePhone } from "./layout-mode";
 import type { MoveGroups } from "./move-groups";
+import { bankText } from "./outcomes";
 import type { Move, View } from "./types";
 
 /** Card sizes in px for the fan: the phone's small tab, and a full card (8rem wide, 5:7). */
@@ -40,6 +41,8 @@ export function Hand(props: {
   onPlay: (m: Move) => void;
   /** The "Play as…", "Charge rent" … button for a card, if it has choices to make. */
   flowButton: (id: string) => ReactNode;
+  /** Starts the card's multi-step move (what the flow button does). */
+  onFlow?: (id: string) => void;
   /** End turn sits with the card's moves, so on a phone one bar holds every action. */
   endTurn?: ReactNode;
   /** Pointer handlers that let a card be dragged (#119), and the card being dragged. */
@@ -64,6 +67,12 @@ export function Hand(props: {
     pivot: size.h * 1.6,
   });
   const [cursor, setCursor] = useState(0);
+  /** The Enter menu (#120): Play or Bank, for a selected card that can go either way. */
+  const [menu, setMenu] = useState(false);
+  const both = Boolean(moves?.bank && (moves.play || flow));
+  useEffect(() => {
+    if (!selected || !both) setMenu(false);
+  }, [selected, both]);
   const at = Math.min(cursor, props.ids.length - 1);
   /** Arrow keys move through the hand; Enter (or Space) on the focused card selects it. */
   const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
@@ -87,8 +96,55 @@ export function Hand(props: {
     <section className="hand" aria-labelledby="hand-h">
       <h2 id="hand-h">Your hand ({props.ids.length})</h2>
       {selected && (
-        <div className="hand-held" aria-hidden="true">
-          <Face id={selected} view={props.view} selected />
+        <div className="hand-held">
+          {both && (
+            <div className="hand-held__side hand-held__side--play">
+              {moves?.play ? (
+                <MoveButton move={moves.play} label="Play" onPlay={props.onPlay} />
+              ) : (
+                flow
+              )}
+            </div>
+          )}
+          <div aria-hidden="true">
+            <Face id={selected} view={props.view} selected />
+          </div>
+          {both && moves?.bank && (
+            <div className="hand-held__side hand-held__side--bank">
+              <MoveButton
+                move={moves.bank}
+                label={`Bank ${bankText(selected, props.view).replace(", ", " · ")}`}
+                onPlay={props.onPlay}
+              />
+            </div>
+          )}
+        </div>
+      )}
+      {menu && selected && moves?.bank && (
+        <div className="hand-menu" role="menu" aria-label="Play or bank this card">
+          <button
+            type="button"
+            role="menuitem"
+            // biome-ignore lint/a11y/noAutofocus: the menu was just opened with Enter
+            autoFocus
+            onClick={() => {
+              setMenu(false);
+              if (moves.play) props.onPlay(moves.play);
+              else props.onFlow?.(selected);
+            }}
+          >
+            Play
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setMenu(false);
+              if (moves.bank) props.onPlay(moves.bank);
+            }}
+          >
+            Bank {bankText(selected, props.view)}
+          </button>
         </div>
       )}
       <ul
@@ -128,6 +184,13 @@ export function Hand(props: {
                   props.onSelect(id);
                 }}
                 onFocus={() => setCursor(i)}
+                onKeyDown={(e) => {
+                  // Enter on the selected card opens the Play / Bank menu.
+                  if (e.key === "Enter" && selected === id && both) {
+                    e.preventDefault();
+                    setMenu(true);
+                  } else if (e.key === "Escape") setMenu(false);
+                }}
                 {...props.bind?.(id)}
               >
                 <Face
@@ -162,9 +225,17 @@ export function Hand(props: {
             ))}
           </p>
         )}
-        {moves?.play && <MoveButton move={moves.play} label="Play" onPlay={props.onPlay} />}
-        {flow}
-        {moves?.bank && <MoveButton move={moves.bank} label="Bank" onPlay={props.onPlay} />}
+        {!both && moves?.play && (
+          <MoveButton move={moves.play} label="Play" onPlay={props.onPlay} />
+        )}
+        {!both && flow}
+        {!both && moves?.bank && (
+          <MoveButton
+            move={moves.bank}
+            label={`Bank ${bankText(selected ?? "", props.view)}`}
+            onPlay={props.onPlay}
+          />
+        )}
         {discard && <MoveButton move={discard} label="Discard" onPlay={props.onPlay} />}
         {selected !== null && !moves && !discard && !flow && (
           <p className="status">No moves for this card right now.</p>

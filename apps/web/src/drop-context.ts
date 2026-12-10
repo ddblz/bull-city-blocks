@@ -9,9 +9,11 @@ export interface DropInfo {
   suggested: readonly string[];
   /** The target under the pointer. */
   hover: string | null;
+  /** What each target does, in words (#120), by target id. */
+  labels: Readonly<Record<string, string>>;
 }
 
-const NONE: DropInfo = { targets: new Set(), suggested: [], hover: null };
+const NONE: DropInfo = { targets: new Set(), suggested: [], hover: null, labels: {} };
 export const DropContext = createContext<DropInfo>(NONE);
 
 /** Attributes that make an element a drop target: `drop("player:p2")`, spread onto it. */
@@ -22,6 +24,7 @@ export function useDrop(): (id: string) => Record<string, string | undefined> {
     return {
       "data-drop-id": id,
       "data-drop-state": state,
+      "data-outcome": state !== "idle" ? info.labels[id] : undefined,
       "data-suggested": state !== "idle" && info.suggested.includes(id) ? "true" : undefined,
     };
   };

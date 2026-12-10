@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Face } from "./Cards";
 import { Dialog } from "./Dialog";
 import { useDrop } from "./drop-context";
-import { setId } from "./drop-targets";
+import { BANK_ID, setId } from "./drop-targets";
 import { type HeldSet, holdingsOf } from "./holdings";
 import { BankPile, SetPile } from "./TableSets";
 import { needsText, rentLine, rentNow } from "./table-summary";
@@ -52,6 +52,7 @@ export function YourRow(props: {
         bank={bank}
         view={view}
         label="Your bank"
+        drop={drop(BANK_ID)}
         changed={lit("bank")}
         onOpen={() => setOpen("bank")}
       />

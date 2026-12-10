@@ -8,6 +8,9 @@ import type { Move, View } from "./types";
  * a move that is in `legalMoves`. A target id is `set:<player>:<first card>`, `player:<id>` (a
  * nameplate), `area:mine` (your own row) or `area:play` (the middle of the table).
  */
+/** The drop target id of your bank pile (#120). */
+export const BANK_ID = "bank:mine";
+
 export const setId = (player: string, first: string) => `set:${player}:${first}`;
 
 /** The sets `player` has in `district`, as target ids. */
@@ -34,6 +37,8 @@ export function targetsOf(move: Move, view: View): string[] {
     }
     case "playProperty":
       return ["area:mine", ...(move.district ? setsIn(view, move.player, move.district) : [])];
+    case "bank":
+      return [BANK_ID];
     default:
       return [];
   }

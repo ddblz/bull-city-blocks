@@ -62,6 +62,8 @@ export function BankPile(props: {
   onOpen: () => void;
   changed?: boolean;
   label?: string;
+  /** Drop-target attributes, on your own bank (#120). */
+  drop?: Record<string, string | undefined>;
 }) {
   const total = totalValue(props.bank, props.view);
   const n = props.bank.length;
@@ -71,6 +73,7 @@ export function BankPile(props: {
       className={`bank-pile${props.changed ? " is-changed" : ""}`}
       aria-label={`${props.label ?? "Bank"} $${total}, ${n} card${n === 1 ? "" : "s"}. Show the cards`}
       onClick={props.onOpen}
+      {...props.drop}
     >
       <strong>${total}</strong>
       <span>
