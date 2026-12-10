@@ -2,7 +2,7 @@
 import type { ClientMessage, LobbyView } from "@bull-city-blocks/room";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { LAPTOP_QUERY } from "./layout-mode";
+import { TABLE_QUERY } from "./layout-mode";
 import { Table } from "./Table";
 import { setOf, stubBrowser, table } from "./test-dom";
 
@@ -11,7 +11,7 @@ beforeEach(() => {
   stubBrowser(false);
   // A laptop, so the table is laid out with seats and drop targets.
   const stub = window.matchMedia;
-  window.matchMedia = ((q: string) => ({ ...stub(q), matches: q === LAPTOP_QUERY })) as never;
+  window.matchMedia = ((q: string) => ({ ...stub(q), matches: q === TABLE_QUERY })) as never;
 });
 
 type Stage = Parameters<typeof table>[0];

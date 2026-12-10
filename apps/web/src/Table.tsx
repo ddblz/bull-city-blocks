@@ -18,6 +18,7 @@ import { LogDrawer, LogList, MenuDrawer } from "./Menu";
 import { FLOW_LABEL, groupMoves } from "./move-groups";
 import { Nav, type Tab } from "./Nav";
 import { Opponents } from "./Opponents";
+import { outcomeLabels } from "./outcomes";
 import { Piles } from "./Piles";
 import { RecapPanel } from "./Recap";
 import { buildRecap } from "./recap";
@@ -95,23 +96,30 @@ export function Table({ state, send, room, link, changes }: Props) {
     ...(groups.flows[card] ?? []),
     ...(groups.hand[card]?.play ? [groups.hand[card].play as Move] : []),
   ];
+  /** Everything a drop can finish: the play moves, and the bank move (#120). */
+  const dropMoves = (card: string): Move[] => [
+    ...movesFor(card),
+    ...(groups.hand[card]?.bank ? [groups.hand[card].bank as Move] : []),
+  ];
   const dropOn = (card: string, target: string) => {
-    const step = resolveDrop(movesFor(card), view, target);
+    const step = resolveDrop(dropMoves(card), view, target);
     if (step.kind === "done") play(step.move);
     else if (step.kind === "choose")
-      setAsking({ card, candidates: droppedOn(movesFor(card), view, target) });
+      setAsking({ card, candidates: droppedOn(dropMoves(card), view, target) });
   };
   const { drag, bind } = useCardDrag(
     laptop && open === null && asking === null,
-    (card) => dropTargets(movesFor(card), view),
+    (card) => dropTargets(dropMoves(card), view),
     dropOn,
   );
   const armed = asking ? null : (drag?.card ?? (laptop ? selected : null));
   const armedMoves = armed ? movesFor(armed) : [];
+  const armedDrops = armed ? dropMoves(armed) : [];
   const dropInfo = {
-    targets: dropTargets(armedMoves, view),
+    targets: dropTargets(armedDrops, view),
     suggested: hints ? suggestedTargets(armedMoves, view) : [],
     hover: drag?.hover ?? null,
+    labels: armed ? outcomeLabels(armed, armedDrops, view) : {},
   };
   /** Tap a card, then a lit target: the same drop without dragging. */
   const onTapTarget = (e: React.MouseEvent) => {
@@ -128,15 +136,17 @@ export function Table({ state, send, room, link, changes }: Props) {
     if (open !== null && !chooser) setOpen(null);
   }, [open, chooser]);
   /** Starts a card's multi-step move; one with nothing to choose is sent straight away. */
-  const flowButton = (id: string) => {
+  const startFlow = (id: string) => {
     const moves = groups.flows[id];
-    const first = moves?.[0];
-    if (!moves || !first) return null;
-    const start = () => {
-      const step = nextStep(moves, {});
-      if (step.kind === "done" && !targetsPlayer(step.move)) play(step.move);
-      else setOpen(id);
-    };
+    if (!moves) return;
+    const step = nextStep(moves, {});
+    if (step.kind === "done" && !targetsPlayer(step.move)) play(step.move);
+    else setOpen(id);
+  };
+  const flowButton = (id: string) => {
+    const first = groups.flows[id]?.[0];
+    if (!first) return null;
+    const start = () => startFlow(id);
     return (
       <button type="button" onClick={start}>
         {FLOW_LABEL[first.type]}
@@ -289,6 +299,7 @@ export function Table({ state, send, room, link, changes }: Props) {
             onSelect={(id) => setPicked(pick(selected, id, view.turn))}
             onPlay={play}
             flowButton={flowButton}
+            onFlow={startFlow}
             endTurn={phone ? undefined : endTurn}
             bind={bind}
             lifted={drag?.card}
