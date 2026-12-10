@@ -1,3 +1,4 @@
+import { districtName } from "./card";
 import { matching, nextStep, type Step } from "./choice-flows";
 import { ownerOf } from "./holdings";
 import { suggest } from "./suggest";
@@ -68,4 +69,17 @@ export function suggestedTargets(moves: readonly Move[], view: View): string[] {
   const hint = suggest(view, moves, step.field, step.options);
   const best = hint && matching(moves, { [step.field]: hint.option })[0];
   return best ? targetsOf(best, view) : [];
+}
+
+/** What a drop target is called, for screen readers: "Player 2's Hayti set", "Your bank". */
+export function targetName(id: string, view: View, nameOf: (player: string) => string): string {
+  if (id === "area:play") return "Play area";
+  if (id === "area:mine") return "Your districts";
+  if (id === BANK_ID) return "Your bank";
+  const [kind, player = ""] = id.split(":");
+  if (kind === "player") return nameOf(player);
+  const set = view.players
+    .find((p) => p.id === player)
+    ?.tableau.find((t) => (t.cards[0] ?? t.district) === id.slice(`set:${player}:`.length));
+  return set ? `${nameOf(player)}'s ${districtName(set.district, view)} set` : nameOf(player);
 }

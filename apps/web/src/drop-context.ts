@@ -11,9 +11,11 @@ export interface DropInfo {
   hover: string | null;
   /** What each target does, in words (#120), by target id. */
   labels: Readonly<Record<string, string>>;
+  /** What each target is called (#121), so a lit zone reads as "Player 2's Hayti set: PLAY · …". */
+  names: Readonly<Record<string, string>>;
 }
 
-const NONE: DropInfo = { targets: new Set(), suggested: [], hover: null, labels: {} };
+const NONE: DropInfo = { targets: new Set(), suggested: [], hover: null, labels: {}, names: {} };
 export const DropContext = createContext<DropInfo>(NONE);
 
 /** Attributes that make an element a drop target: `drop("player:p2")`, spread onto it. */
@@ -25,6 +27,9 @@ export function useDrop(): (id: string) => Record<string, string | undefined> {
       "data-drop-id": id,
       "data-drop-state": state,
       "data-outcome": state !== "idle" ? info.labels[id] : undefined,
+      ...(state !== "idle" && info.labels[id]
+        ? { role: "group", "aria-label": `${info.names[id] ?? id}: ${info.labels[id]}` }
+        : {}),
       "data-suggested": state !== "idle" && info.suggested.includes(id) ? "true" : undefined,
     };
   };

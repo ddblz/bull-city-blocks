@@ -136,7 +136,7 @@ describe("play or bank (#120)", () => {
     select(t, "walk-off-win:1:1");
     fireEvent.keyDown(t.hand("walk-off-win:1:1"), { key: "Enter" });
     const items = [...t.container.querySelectorAll("[role=menuitem]")].map((x) => x.textContent);
-    expect(items).toHaveLength(2);
+    expect(items).toHaveLength(3); // ...and "Choose a target…" (#121)
     expect(items[0]).toBe("Play");
     expect(items[1]).toMatch(/^Bank \+\$\d+, no effect$/);
   });
