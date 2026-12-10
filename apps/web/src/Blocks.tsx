@@ -15,6 +15,10 @@ import type { View } from "./types";
 export interface CardPick {
   can: (card: string) => boolean;
   why: (card: string) => string;
+  /** What picking it does, in words (#151): its tooltip and accessible name. */
+  outcome?: (card: string) => string;
+  /** Already chosen in an earlier step: green ring and a check. */
+  chosen?: (card: string) => boolean;
   onPick: (card: string) => void;
 }
 
@@ -53,9 +57,15 @@ function CardTile(props: {
   if (!pick) return <li className="tile">{face}</li>;
   const can = pick.can(id);
   const why = can ? "" : pick.why(id);
-  const label = `${instanceLabel(id, view)}${tag ? `, ${tag}` : ""}${why ? `, ${why}` : ""}`;
+  const said = can ? pick.outcome?.(id) : undefined;
+  const label =
+    said ?? `${instanceLabel(id, view)}${tag ? `, ${tag}` : ""}${why ? `, ${why}` : ""}`;
+  const chosen = pick.chosen?.(id) ?? false;
   return (
-    <li className={can ? "tile is-pickable" : "tile is-dimmed"}>
+    <li
+      className={chosen ? "tile is-chosen" : can ? "tile is-pickable" : "tile is-dimmed"}
+      data-outcome={said}
+    >
       <button
         type="button"
         className="tile__button"
@@ -65,6 +75,11 @@ function CardTile(props: {
       >
         {face}
       </button>
+      {chosen && (
+        <span className="tile__check" aria-hidden="true">
+          ✓
+        </span>
+      )}
       {why && <span className="tile__why">{why}</span>}
     </li>
   );

@@ -15,6 +15,7 @@ import {
   targetsPlayer,
 } from "./choice-flows";
 import { Dialog } from "./Dialog";
+import { outcomeWords, whyNot } from "./highlight";
 import { holdingsOf, ownerOf } from "./holdings";
 import { suggest, suggestPayment } from "./suggest";
 import { useSuggestions } from "./suggestions-setting";
@@ -78,7 +79,8 @@ export function Chooser(props: {
     choosing && byCard
       ? {
           can: (card) => choosing.options.includes(card),
-          why: (card) => (ownerOf(view, card)?.held?.full ? "Complete set" : "Can't be chosen"),
+          why: (card) => whyNot(choosing.field, card, view),
+          outcome: (card) => outcomeWords(choosing.field, card, view),
           onPick: (card) => choose(choosing.field, card),
         }
       : undefined;

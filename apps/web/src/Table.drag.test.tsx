@@ -119,12 +119,40 @@ describe("dragging a card (#119)", () => {
     t.release(b);
     expect(t.sent).toEqual([]);
     const prompt = t.container.querySelector(".drop-prompt") as HTMLElement;
-    expect(prompt.textContent).toContain("Give which of yours?");
+    expect(prompt.textContent).toContain("pick one of yours to give");
     fireEvent.click(prompt.querySelector("button.tile__button:not([disabled])") as HTMLElement);
     expect(t.sent).toHaveLength(1);
     expect(t.sent[0]).toMatchObject({
       move: { type: "playAction", card: "swap-meet:1:1", target: "p2", take: "erwin-rd:1:1" },
     });
+  });
+
+  it("swap meet shows its step and keeps the first pick; cancel sends nothing (#151)", () => {
+    const t = setup(buyoutTable);
+    const b = t.dragOver("swap-meet:1:1", t.drop("set:p2:erwin-rd:1:1"));
+    t.release(b);
+    const prompt = t.container.querySelector(".drop-prompt") as HTMLElement;
+    expect(prompt.textContent).toContain("Step 2 of 2: pick one of yours to give");
+    expect(prompt.querySelector(".drop-prompt__took")?.textContent).toContain("Erwin Rd");
+    // A pickable card's accessible name is the outcome in words; a blocked one says why.
+    expect(
+      prompt.querySelector("button.tile__button:not([disabled])")?.getAttribute("aria-label"),
+    ).toMatch(/^Give /);
+    fireEvent.click(
+      [...prompt.querySelectorAll("button")].find((x) =>
+        /^Cancel/.test(x.textContent ?? ""),
+      ) as HTMLElement,
+    );
+    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+    expect(t.sent).toEqual([]);
+  });
+
+  it("Esc at the step clears the prompt and sends nothing (#151)", () => {
+    const t = setup(buyoutTable);
+    t.release(t.dragOver("swap-meet:1:1", t.drop("set:p2:erwin-rd:1:1")));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+    expect(t.sent).toEqual([]);
   });
 
   it("releasing on felt cancels and sends nothing", () => {

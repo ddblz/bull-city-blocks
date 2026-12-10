@@ -45,6 +45,36 @@
 .hand-fan .card-select {
   cursor: grab;
 }
+.drop-prompt kbd {
+  margin-left: 0.3rem;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+.drop-prompt__dots {
+  display: inline-flex;
+  gap: 0.3rem;
+  margin-left: 0.6rem;
+}
+.drop-prompt__dots i {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: var(--on-wood);
+  opacity: 0.4;
+}
+.drop-prompt__dots i.is-on {
+  background: var(--pick-ring);
+  opacity: 1;
+}
+.drop-prompt__took {
+  display: inline-block;
+  margin: 0 0 var(--space-xs);
+  padding: 0.25rem 0.6rem;
+  border: 3px solid var(--picked-ring);
+  border-radius: 0.6rem;
+  background: var(--picked-ring);
+  color: var(--card-ink);
+}
 .drop-prompt {
   margin: var(--space-sm) 0;
   padding: var(--space-sm);

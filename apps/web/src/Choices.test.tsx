@@ -53,7 +53,7 @@ const block = (c: HTMLElement, label: string) =>
   c.querySelector<HTMLElement>(`section.block[aria-label="${label}"]`) as HTMLElement;
 const tile = (c: HTMLElement, name: string) =>
   [...c.querySelectorAll<HTMLButtonElement>(".tile__button")].find((b) =>
-    b.getAttribute("aria-label")?.startsWith(name),
+    b.getAttribute("aria-label")?.includes(name),
   ) as HTMLButtonElement;
 const only = (target: string) => (m: Move) => m.type === "playAction" && m.target === target;
 
@@ -127,7 +127,7 @@ describe("choosing by tapping a card (#100)", () => {
     // p2's Hayti is complete, so every card in it is disabled and says why.
     const fayetteville = tile(container, "Fayetteville St");
     expect(fayetteville.disabled).toBe(true);
-    expect(fayetteville.getAttribute("aria-label")).toContain("Complete set");
+    expect(fayetteville.getAttribute("aria-label")).toContain("Complete: can't be taken");
     expect(fayetteville.closest("li")?.className).toContain("is-dimmed");
     fireEvent.click(fayetteville);
     expect(onPlay).not.toHaveBeenCalled();
