@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { instanceLabel } from "./card";
 import { playPips } from "./table-summary";
 import type { StateMessage } from "./types";
 
@@ -38,7 +37,7 @@ function Clock({ game }: { game: StateMessage }) {
   );
 }
 
-/** The bar across the top: turn, plays left, the piles, the clock, and the way back to the recap. */
+/** The bar across the top: turn, plays left, the clock, and the way back to the recap. */
 export function TableBar(props: {
   game: StateMessage;
   status: string;
@@ -48,7 +47,6 @@ export function TableBar(props: {
 }) {
   const { view } = props.game;
   const pips = playPips(view);
-  const top = view.discard.at(-1);
   return (
     <header className="table-bar">
       <span className="chip">
@@ -66,11 +64,6 @@ export function TableBar(props: {
           <span className="short">{pips.left} left</span>
         </span>
       )}
-      <span className="chip">Deck {view.deckCount}</span>
-      <span className="chip">
-        <span className="wide">Discard {top ? instanceLabel(top, view) : "empty"}</span>
-        <span className="short">Discard {view.discard.length}</span>
-      </span>
       <Clock game={props.game} />
       <button type="button" className="map-btn" onClick={props.onMap}>
         Neighborhoods

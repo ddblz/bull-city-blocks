@@ -1,0 +1,85 @@
+/* The middle of the table (#117): draw pile, discard pile, play area. */
+.piles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  margin: var(--space-sm) 0;
+  color: var(--on-felt);
+}
+.pile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.pile__back,
+.pile__empty {
+  display: block;
+  width: 3.2rem;
+  height: 4.6rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md, 6px);
+}
+.pile__back {
+  background: var(--primary);
+  box-shadow:
+    2px 2px 0 var(--table-wood),
+    4px 4px 0 var(--line);
+}
+.pile__empty {
+  border-style: dashed;
+}
+.pile__n {
+  font-weight: 700;
+}
+.play-area {
+  flex: 1;
+  min-width: 10rem;
+  min-height: 5.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--on-felt-muted);
+  border-radius: var(--radius-lg);
+}
+.play-area__label {
+  margin: 0;
+  color: var(--on-felt-muted);
+}
+.play-area .laydown {
+  margin: var(--space-xs);
+  color: var(--on-surface, inherit);
+}
+.play-area[data-drop-state="valid"],
+.pile[data-drop-state="valid"] {
+  outline: 3px dashed var(--primary);
+}
+.play-area[data-drop-state="hover"],
+.pile[data-drop-state="hover"] {
+  outline: 3px solid var(--primary);
+  background: rgba(255, 255, 255, 0.12);
+}
+.pile-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 64rem) {
+  .table > .piles {
+    z-index: 1;
+    grid-column: 1;
+    grid-row: 4;
+    margin: 0;
+    padding: 0 var(--space-md);
+  }
+}
