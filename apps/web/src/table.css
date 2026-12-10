@@ -311,21 +311,12 @@
  */
 @media (max-width: 639px), (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
   :root {
-    --nav-h: 3rem;
-    --hand-h: 4.8rem;
     --safe-b: env(safe-area-inset-bottom, 0px);
   }
   .page:has(.table) {
     padding-top: 0;
     padding-right: max(var(--space-md), env(safe-area-inset-right, 0px));
     padding-left: max(var(--space-md), env(safe-area-inset-left, 0px));
-  }
-  .table {
-    /* room for the pinned hand and the dock, and for the moves bar once a card is selected */
-    padding-bottom: calc(var(--nav-h) + var(--hand-h) + 0.75rem + var(--safe-b));
-  }
-  .table[data-selected="true"] {
-    padding-bottom: calc(var(--nav-h) + var(--hand-h) + 3.75rem + var(--safe-b));
   }
   .wide {
     display: none;
@@ -364,197 +355,7 @@
     text-align: left;
   }
 
-  /* Opponents: mini tableaux, two across (four on their side) */
-  .strip {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-xs);
-    margin: var(--space-xs) 0;
-    padding: 0;
-    list-style: none;
-  }
-  .strip-chip {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.1rem;
-    width: 100%;
-    margin: 0;
-    border-radius: var(--radius-lg);
-    font-size: 0.75rem;
-    text-align: left;
-  }
-  .strip-chip.is-awaited {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px var(--primary);
-  }
-  .mini-sets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem 0.5rem;
-  }
-  .mini-set {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-  }
-  .mini-set.is-full {
-    color: var(--tertiary);
-    font-weight: 700;
-  }
-  .peek {
-    display: block;
-    margin: 0 0 var(--space-sm);
-    padding: 0;
-    list-style: none;
-  }
-  .trays {
-    grid-template-columns: 1fr;
-  }
-
-  /* Your sets and bank: stacks that open in a sheet */
-  .holdings {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .holdings h3 {
-    margin: 0.4rem 0 0.2rem;
-    font-size: 0.95rem;
-  }
-  .stacks {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-xs);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .stack {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.1rem;
-    width: 100%;
-    margin: 0;
-    border-radius: var(--radius-lg);
-    text-align: left;
-  }
-  .stack .fan-card {
-    width: 1.5rem;
-    height: 2.2rem;
-    margin-left: -0.9rem;
-  }
-  .stack .fan-card:first-child {
-    margin-left: 0;
-  }
-  .stack.is-full {
-    border-color: var(--tertiary);
-  }
-  .stack-name {
-    font-size: 0.85rem;
-    font-weight: 700;
-  }
-  .stack-meta {
-    color: var(--on-surface-muted);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 400;
-  }
-  .district-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .set-card .cards.faces {
-    flex-wrap: wrap;
-  }
-
-  /* The nav picks what shows */
-  .table[data-tab="table"] .trays,
-  .table[data-tab="players"] :is(.mine, .strip, .peek, .recap-slot) {
-    display: none;
-  }
-
-  /* The dock: the views, and End turn */
-  .table-nav {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 7;
-    display: flex;
-    padding-bottom: var(--safe-b);
-    border-top: 1px solid var(--line);
-    background: var(--surface);
-  }
-  .table-nav button {
-    flex: 1;
-    min-width: 0;
-    height: var(--nav-h);
-    margin: 0;
-    padding: 0 0.2rem;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    font-size: 0.85rem;
-  }
-  .table-nav button[aria-current="page"] {
-    color: var(--primary);
-    font-weight: 700;
-    box-shadow: inset 0 -3px 0 var(--primary);
-  }
-  .table-nav button.primary {
-    flex: 1.3;
-    background: var(--primary);
-    color: var(--on-primary);
-  }
-
-  /* The hand: pinned, cards overlapped so only their tops show; the moves sit above it */
-  .hand {
-    position: fixed;
-    right: 0;
-    bottom: calc(var(--nav-h) + var(--safe-b));
-    left: 0;
-    z-index: 6;
-    display: flex;
-    flex-direction: column-reverse;
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-  }
-  .hand h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .hand-fan {
-    height: var(--hand-h);
-    overflow: visible;
-  }
-  .hand-fan li {
-    top: 0.3rem;
-    width: 3.7rem;
-  }
-  .hand-fan .card-face {
-    width: 3.7rem;
-  }
-  .hand-fan li.is-selected .card-face {
-    box-shadow: 0 0 0 3px var(--primary);
-  }
-  /* the moves bar only exists while a card is selected: End turn is in the dock */
-  .hand-actions {
-    display: none;
-    position: static;
-    min-height: 2.6rem;
-    padding: 0 var(--space-md);
-    border-top: 0;
-  }
-  .table[data-selected="true"] .hand-actions {
-    display: flex;
-  }
-  /* the selected card in full, in plain text, beside its moves (#83) */
+  /* The selected card in plain text, for the moves bar (#83) */
   .card-detail {
     flex: 1 1 12rem;
     min-width: 0;
@@ -570,65 +371,10 @@
   }
 }
 
-/* On its side: the dock becomes a rail down the right edge, so the screen's short height is kept */
+/* A phone on its side: a little smaller type, so more fits on a screen this short */
 @media (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
   :root {
-    /* a little smaller type, so more fits on a screen this short */
     font-size: 87.5%;
-    --rail: 5rem;
-  }
-  .page:has(.table) {
-    padding-right: calc(var(--rail) + var(--space-sm));
-  }
-  .table {
-    padding-bottom: calc(var(--hand-h) + 0.75rem);
-  }
-  .table[data-selected="true"] {
-    padding-bottom: calc(var(--hand-h) + 3.75rem);
-  }
-  /* your districts and bank beside the opponents, as two sides of a table */
-  .table {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: var(--space-md);
-    align-items: start;
-  }
-  .table > * {
-    grid-column: 1 / -1;
-  }
-  .table > .strip,
-  .table > .peek {
-    grid-column: 1;
-  }
-  .table > .mine {
-    grid-column: 2;
-    grid-row: 3 / span 2;
-  }
-  .table-nav {
-    top: 0;
-    left: auto;
-    width: var(--rail);
-    flex-direction: column;
-    padding-bottom: 0;
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
-  .table-nav button {
-    height: auto;
-    min-height: 2.75rem;
-  }
-  .hand {
-    right: var(--rail);
-    bottom: 0;
-  }
-  .table > .strip {
-    grid-row: 3;
-  }
-  .table > .peek {
-    grid-row: 4;
-  }
-  .status-line {
-    min-width: 0;
   }
 }
 
@@ -845,7 +591,8 @@ dialog.sheet:has(.map-panel) {
  * empty middle (for the piles, #117), your row and your hand. The log keeps a column to the right,
  * so the page doesn't scroll. Phones and tablets keep their own layout above.
  */
-@media (min-width: 640px) and (min-height: 600px) {
+@media (min-width: 640px) and (min-height: 600px), (max-width: 639px),
+  (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
   :root {
     --hand-card: 6.25rem;
   }
@@ -1003,6 +750,19 @@ dialog.sheet:has(.map-panel) {
     font-weight: 700;
     white-space: nowrap;
   }
+  .mini button {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    min-height: 0;
+    min-width: 0;
+  }
   .piles[hidden] {
     display: none;
   }
@@ -1158,6 +918,280 @@ dialog.sheet:has(.map-panel) {
     align-self: flex-end;
     min-height: 5.5rem;
     justify-content: center;
+  }
+}
+
+/*
+ * The phone's felt table (#123): the same felt as the laptop, in one screen that does not scroll.
+ * Portrait: opponents as small stacks across the top, the piles, your sets and bank, then the hand
+ * as a tray along the bottom with the selected card lifted and Play and Bank on its two sides.
+ * Landscape: the same rows, tighter, with the hand along the bottom and End turn at its right.
+ */
+@media (max-width: 639px), (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
+  :root {
+    --hand-card: 3.6rem;
+  }
+  .page:has(.table) {
+    padding-right: max(var(--space-xs), env(safe-area-inset-right, 0px));
+    padding-bottom: max(var(--space-xs), var(--safe-b));
+    padding-left: max(var(--space-xs), env(safe-area-inset-left, 0px));
+  }
+  .table {
+    column-gap: 0;
+  }
+  .table::before {
+    border-width: 0.3rem;
+    border-radius: var(--radius-lg);
+  }
+  .table > .piles {
+    z-index: 1;
+    grid-column: 1;
+    grid-row: 4;
+    align-self: start;
+    flex-wrap: nowrap;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0 var(--space-sm);
+  }
+  .table > .table-seats,
+  .table > .mine {
+    padding-right: var(--space-sm);
+    padding-left: var(--space-sm);
+  }
+  .table > .table-seats {
+    gap: var(--space-xs);
+    flex-wrap: nowrap;
+    padding-top: var(--space-xs);
+  }
+  .table-seat {
+    padding: 0.15rem;
+  }
+  .table-seat__plate {
+    gap: 0 0.3rem;
+    font-size: 0.68rem;
+  }
+  .table-seat__plate strong,
+  .table-seat__name {
+    font-size: 0.78rem;
+  }
+  .table-seat__bank {
+    margin-left: 0;
+  }
+  /* Each set is a tiny stack: its colour, have/size, FULL when done. No tap needed. */
+  .minis {
+    gap: 0.25rem 0.3rem;
+    margin-top: 0.3rem;
+  }
+  .mini {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    box-sizing: border-box;
+    width: 1.9rem;
+    height: 2.2rem;
+    padding: 0;
+    border-radius: 3px;
+    box-shadow:
+      1px 1px 0 rgba(0, 0, 0, 0.35),
+      2px 2px 0 rgba(255, 255, 255, 0.4);
+    font-size: 0.62rem;
+    line-height: 1.1;
+  }
+  .mini__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mini.is-full {
+    outline: 2px solid var(--secondary-container);
+    font-size: 0.55rem;
+  }
+  .mini button {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  /* one row of controls; the status sits under it, and beside it on a phone on its side */
+  .table-bar {
+    flex-wrap: wrap;
+  }
+  .table-bar {
+    gap: 0.15rem;
+  }
+  .table-bar .icon-btn {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+  }
+  .table-bar .map-btn,
+  .table-bar .speed-btn {
+    margin: 0;
+  }
+  .table-bar .status-line {
+    order: 9;
+    flex: 1 0 100%;
+    margin: 0;
+  }
+  .bank-pile {
+    min-width: 0;
+    padding: 0.05rem 0.35rem;
+    font-size: 0.62rem;
+  }
+  .bank-pile strong {
+    font-size: 0.85rem;
+  }
+  /* Draw and discard piles, small, and a play area that shares their row */
+  .table > .piles .pile {
+    width: 3.6rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on-felt);
+    font-size: 0.65rem;
+  }
+  .table > .piles .pile__back,
+  .table > .piles .pile__empty {
+    width: 2.3rem;
+    height: 3.2rem;
+  }
+  .table > .piles .pile .card-face {
+    width: 2.6rem;
+  }
+  .table > .piles .play-area {
+    min-width: 0;
+    min-height: 3.4rem;
+    margin-right: 0;
+  }
+  .play-area__label {
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  /* a card being played is shown small, so the play area stays one short row */
+  .table > .piles .play-area {
+    max-height: 4.2rem;
+    overflow: hidden;
+  }
+  .table > .piles .laydown {
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0.15rem var(--space-xs);
+    font-size: 0.7rem;
+  }
+  .table > .piles .laydown .card-face {
+    width: 2.6rem;
+  }
+  .your-row {
+    gap: var(--space-xs);
+    margin-bottom: 0;
+  }
+  .your-row .plate {
+    font-size: 0.75rem;
+  }
+  .your-row .piles {
+    gap: var(--space-xs);
+  }
+  .your-row .pile,
+  .your-row .pile-item {
+    width: 6.4rem;
+  }
+  .pile__caption {
+    display: none;
+  }
+  .your-row .bank-pile {
+    width: 3.8rem;
+    min-height: 3.6rem;
+    margin-left: auto;
+  }
+  /* The hand is a tray along the bottom edge; the selected card is lifted out of it */
+  .table > .mine {
+    padding-bottom: 0;
+  }
+  .hand {
+    margin: 0 calc(-1 * var(--space-sm));
+    padding: 0 var(--space-sm);
+    background: rgba(0, 0, 0, 0.28);
+  }
+  .hand-fan {
+    overflow: hidden;
+  }
+  .hand-fan li.is-selected .card-face {
+    box-shadow: 0 0 0 3px var(--secondary-container);
+  }
+  .hand-held {
+    margin-bottom: 0.25rem;
+  }
+  /* the lifted card grows taller than 5:7 when its text needs it, so none is cut off */
+  .hand-held .card-face {
+    width: 9rem;
+    height: auto;
+    aspect-ratio: auto;
+    min-height: 12.6rem;
+    overflow: visible;
+  }
+  .hand-held__side {
+    max-width: 6.5rem;
+  }
+  .hand-held__side button {
+    width: 100%;
+    font-size: 0.8rem;
+  }
+  .hand-actions {
+    min-height: 0;
+    padding: 0.15rem 0;
+    border-top: 0;
+    font-size: 0.8rem;
+  }
+  .hand-actions .card-detail {
+    display: none;
+  }
+  .hand-actions .status {
+    flex: 1;
+    font-size: 0.75rem;
+  }
+  .hand-actions button {
+    min-height: var(--tap, 44px);
+    margin: 0;
+  }
+  .hand-actions > .primary,
+  .hand-actions > button:last-child {
+    margin-left: auto;
+  }
+}
+@media (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
+  :root {
+    --hand-card: 3.2rem;
+  }
+  .table > .table-seats .table-seat__backs {
+    display: none;
+  }
+  .table-bar .icon-btn {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
+  .table-bar .status-line {
+    order: 0;
+    flex: 1 1 8rem;
+  }
+  /* the hand along the bottom, End turn and the other moves at its right */
+  .hand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .hand-actions {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    width: 9rem;
+  }
+  .hand-actions > .primary,
+  .hand-actions > button:last-child {
+    margin-left: 0;
   }
 }
 

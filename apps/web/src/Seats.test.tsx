@@ -50,6 +50,24 @@ describe("a seat (#116)", () => {
   });
 });
 
+describe("opponents on a phone (#123)", () => {
+  it("every set is a small stack with have/size, and FULL, without a tap", () => {
+    const { view } = board();
+    const { container } = render(<Seats view={view} nameOf={nameOf} awaited={null} flat />);
+    const minis = [...container.querySelectorAll(".minis .mini")];
+    expect(minis.map((m) => m.querySelector(".mini__label")?.textContent)).toEqual(["FULL", "2/3"]);
+    expect(container.querySelectorAll(".mini.is-full")).toHaveLength(1);
+  });
+
+  it("the stacks stay when it is their move, and tapping one opens its cards", () => {
+    const { view } = board();
+    const { container } = render(<Seats view={view} nameOf={nameOf} awaited="p2" flat />);
+    expect(container.querySelector(".table-seat.is-awaited .minis")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Duke 2\/3/ }));
+    expect(container.querySelector("dialog .block")).not.toBeNull();
+  });
+});
+
 describe("your row (#116)", () => {
   const row = () => {
     const { view } = board();
