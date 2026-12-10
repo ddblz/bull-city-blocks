@@ -130,4 +130,34 @@ describe("a played move leaves nothing open (#149)", () => {
     t.settle(t.sent[0] as ClientMessage);
     expect(leftOpen(t.container)).toEqual(NONE);
   });
+
+  /** Drag the Swap Meet onto Player 2's set; the browser then sends the click that ends a press. */
+  const dropAndClick = (t: ReturnType<typeof setup>) => {
+    const card = t.q(".card-select") as HTMLElement;
+    document.elementFromPoint = () => t.q('[data-drop-id="set:p2:erwin-rd:1:1"]');
+    fireEvent.pointerDown(card, { pointerType: "mouse", button: 0, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(card, { pointerType: "mouse", clientX: 80, clientY: 60 });
+    fireEvent.pointerUp(card, { pointerType: "mouse", clientX: 80, clientY: 60 });
+    fireEvent.click(card);
+  };
+
+  it("the click that ends a drag does not select the card under the open prompt", () => {
+    const t = setup();
+    dropAndClick(t);
+    expect(t.q(".drop-prompt")).not.toBeNull();
+    expect(t.q(".table")?.getAttribute("data-selected")).toBe("false");
+    expect(leftOpen(t.container).lit).toBe(0);
+  });
+
+  it("cancel clears the prompt", () => {
+    const t = setup();
+    dropAndClick(t);
+    fireEvent.click(
+      [...t.container.querySelectorAll(".drop-prompt button")].find(
+        (b) => b.textContent === "Cancel",
+      ) as HTMLElement,
+    );
+    expect(t.sent).toEqual([]);
+    expect(leftOpen(t.container)).toEqual(NONE);
+  });
 });
