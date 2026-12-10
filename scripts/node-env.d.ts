@@ -5,6 +5,10 @@ declare module "node:fs" {
 }
 declare class URL {
   constructor(input: string, base?: string | URL);
+  readonly protocol: string;
+  readonly username: string;
+  readonly password: string;
+  readonly host: string;
 }
 interface ImportMeta {
   readonly url: string;
