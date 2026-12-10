@@ -8,7 +8,7 @@ import { Districts } from "./Districts";
 import type { Context } from "./describe-event";
 import { Hand } from "./Hand";
 import { SpeedPopover } from "./LayDown";
-import { useLaptop, usePhone } from "./layout-mode";
+import { useFeltTable, usePhone } from "./layout-mode";
 import type { ClientState } from "./lobby-state";
 import { MapPanel } from "./MapPanel";
 import { LogDrawer, LogList, MenuDrawer } from "./Menu";
@@ -44,7 +44,7 @@ export function Table({ state, send, room, link, changes }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const phone = usePhone();
-  const laptop = useLaptop();
+  const laptop = useFeltTable();
   const [recapOpen, setRecapOpen] = useState(true);
   // Each (re)connect brings a fresh recap, shown until it's closed.
   useEffect(() => setRecapOpen(state.recap.length > 0), [state.recap]);

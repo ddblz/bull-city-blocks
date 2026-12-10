@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPhone, PHONE_QUERY } from "./layout-mode";
+import { isPhone, layoutFor, PHONE_QUERY, TABLE_QUERY } from "./layout-mode";
 
 describe("phone layout rule (#79)", () => {
   it("portrait phones, common and small", () => {
@@ -31,5 +31,30 @@ describe("phone layout rule (#79)", () => {
     expect(PHONE_QUERY).toContain("max-width: 639px");
     expect(PHONE_QUERY).toContain("max-height: 500px");
     expect(PHONE_QUERY).toContain("max-width: 950px");
+  });
+});
+
+describe("layoutFor (#122)", () => {
+  it("the boundaries: 639, 640, 1023 and 1024 px wide", () => {
+    expect(layoutFor(639, 1000)).toBe("phone");
+    expect(layoutFor(640, 1000)).toBe("tablet");
+    expect(layoutFor(1023, 1000)).toBe("tablet");
+    expect(layoutFor(1024, 768)).toBe("desktop");
+  });
+
+  it("the tablet sizes in the issue", () => {
+    expect(layoutFor(820, 1180)).toBe("tablet");
+    expect(layoutFor(768, 1024)).toBe("tablet");
+    expect(layoutFor(1024, 768)).toBe("desktop");
+  });
+
+  it("a phone on its side stays a phone", () => {
+    expect(layoutFor(844, 390)).toBe("phone");
+    expect(layoutFor(932, 430)).toBe("phone");
+  });
+
+  it("the felt table query starts at 640 x 600, so it never overlaps the phone layout", () => {
+    expect(TABLE_QUERY).toContain("min-width: 640px");
+    expect(TABLE_QUERY).toContain("min-height: 600px");
   });
 });
