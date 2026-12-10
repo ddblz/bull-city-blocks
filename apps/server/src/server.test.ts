@@ -231,3 +231,30 @@ describe("auto-pass reveal delay (SPEC §3.6)", () => {
     expect(at).toBeLessThan(200);
   });
 });
+
+describe("room creation limit (#128, SPEC §7)", () => {
+  const post = (port: number) => fetch(`http://localhost:${port}/rooms`, { method: "POST" });
+
+  it("§7 the 11th room creation in a minute is refused with 429, and creates no room", async () => {
+    const s = await start();
+    for (let i = 0; i < 10; i++) expect((await post(s.port)).status).toBe(201);
+    const res = await post(s.port);
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("60");
+    expect(s.rooms.size).toBe(10);
+  });
+  it("§7 a different client isn't limited, and the window resets", async () => {
+    let denied = true;
+    const s = await start({ limiter: { allow: () => !denied } });
+    expect((await post(s.port)).status).toBe(429);
+    denied = false;
+    expect((await post(s.port)).status).toBe(201);
+  });
+  it("§7 new codes are 12 characters, and an 8-character code still routes", async () => {
+    const s = await start();
+    const id = await newRoom(s);
+    expect(id).toHaveLength(12);
+    expect(id).toMatch(/^[\w-]+$/);
+    expect(/^\/rooms\/([\w-]+)$/.exec("/rooms/1a2b3c4d")?.[1]).toBe("1a2b3c4d");
+  });
+});

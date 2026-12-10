@@ -245,6 +245,12 @@ The engine is pure, so it can be moved between hosts.
 
 Not re-checked: Pages limits on files per site and file size, which the build is far below.
 
+**Abuse and cost limits** (#128). `POST /rooms` is limited to 10 rooms per minute per client address (`CF-Connecting-IP`), using Cloudflare's rate limiting binding `ROOM_LIMITER` in `apps/worker/wrangler.jsonc`, so a refused request creates no Durable Object and adds no Durable Object traffic. Over the limit the Worker answers `429` with `Retry-After: 60`. `pnpm play` applies the same limit in memory. New room codes are 12 characters; older 8-character rooms still work. Owner steps that can't be done in code:
+
+1. **Billing alert:** if the account is ever moved to a paid plan, set one in the Cloudflare dashboard (Manage account → Notifications → Add, a usage-based billing notification) so a burst can't run up a bill unnoticed.
+2. **See usage:** Workers & Pages → the `bull-city-blocks` Worker → Metrics shows requests and errors; Storage & Databases → Durable Objects shows Durable Object requests, duration and storage. On the free plan, check these when the game goes offline before the 00:00 UTC reset.
+3. **Optional:** a Cloudflare dashboard rate-limit rule (Security → WAF → Rate limiting rules) on `POST /rooms` can be added on top. It is not needed for the in-code limit.
+
 **Custom domain** (optional, #51). Without one, the site is at `bull-city-blocks.pages.dev` and the server at its `workers.dev` address. To use your own domain, which costs the yearly registration fee (about $10–15) and nothing else:
 
 1. Register the domain with Cloudflare (Domain Registration), or move its nameservers to Cloudflare, so it is a zone in the same account.
