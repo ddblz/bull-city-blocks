@@ -59,6 +59,8 @@ const PAIRS: [text: string, background: string][] = [
   ["--error", "--surface-raised"],
   ["--on-error", "--error"],
   ["--on-error-container", "--error-container"],
+  ["--on-card-paper", "--card-paper"],
+  ["--on-card-paper-muted", "--card-paper"],
 ];
 
 describe.each([

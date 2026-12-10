@@ -45,6 +45,13 @@
   --error-container: #ffdad6;
   --on-error-container: #93000a;
 
+  /* The sample table on the landing page (#131); the same in light and dark, like a real table */
+  --felt: #0f5c45;
+  --wood: #7a5230;
+  --card-paper: #ffffff;
+  --on-card-paper: #1c1c18;
+  --on-card-paper-muted: #58413c;
+
   /* Elevation: 0 flat table, 1 resting, 2 hand, 3 lifted, 4 dialogs */
   --shadow-0: none;
   --shadow-1: 0 2px 4px rgba(30, 27, 24, 0.06);
