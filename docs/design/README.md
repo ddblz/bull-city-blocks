@@ -16,6 +16,24 @@ Mockups made in Google Stitch for the M5 polish work (issues #56–#62). They ar
 | #61 Recap, payment, response and choice panels | `recap_payment_choice_flows` |
 | #62 Durham map view | none: the mockups don't include a map |
 
+## Table redesign (supersedes the Stitch table layouts)
+
+The table redesign in [`table-redesign/`](table-redesign/README.md) supersedes the Stitch table layouts (`game_table_your_turn_light_mode`, `game_table_dark_mode`, `6_player_mobile_game_table`) wherever they differ. The Stitch screens still apply to everything the redesign doesn't cover: tokens, the card face, lobby, recap and choice panels. The redesign mockups are layout and style references, not specs, like the Stitch ones.
+
+| Issue | Look at (in `table-redesign/`) |
+|---|---|
+| #115 Menu and drawers | `laptop-your-turn` (top bar) |
+| #116 Table surface | `laptop-your-turn` |
+| #117 Piles | `laptop-your-turn`, `laptop-play-or-bank` |
+| #118 Hand | `laptop-your-turn`, `laptop-dragging` |
+| #119 Drag | `laptop-dragging` |
+| #120 Play or bank | `laptop-play-or-bank` |
+| #121 Touch and keyboard | `phone-portrait`, `laptop-play-or-bank`; the finger numbers in the README |
+| #122 Tablet | `tablet-portrait` |
+| #123 Phones | `phone-portrait`, `phone-landscape` |
+| #124 5–10 players | none: the mockups show 4 players; see the open question in the README |
+| #125 Cleanup | all |
+
 ## What not to take from them
 
 1. **Another game's wording.** "Just Say No", "Deal Breaker", and a `$3M`-style currency. SPEC §1 forbids this. Use our names (Appeal, Hostile Takeover, plain `$`) and the card names in `content/durham.json`.
