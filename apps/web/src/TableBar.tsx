@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { instanceLabel } from "./card";
 import { playPips } from "./table-summary";
 import type { StateMessage } from "./types";
@@ -38,19 +38,26 @@ function Clock({ game }: { game: StateMessage }) {
   );
 }
 
-/** The bar across the top: turn, plays left, the piles, the clock, and the way back to the recap. */
+/** The bar across the top: the menu, turn, plays left, the piles, the clock, the status and icon buttons (#115). */
 export function TableBar(props: {
   game: StateMessage;
   status: string;
   updates: number;
   onUpdates?: (() => void) | undefined;
+  onMenu: () => void;
+  onLog: () => void;
   onMap: () => void;
+  /** The speed icon and its popover; the speed-up button and the speed choice. */
+  speed: ReactNode;
 }) {
   const { view } = props.game;
   const pips = playPips(view);
   const top = view.discard.at(-1);
   return (
     <header className="table-bar">
+      <button type="button" className="icon-btn" aria-label="Menu" onClick={props.onMenu}>
+        <span aria-hidden="true">☰</span>
+      </button>
       <span className="chip">
         Turn {view.turn}
         <span className="wide"> · Round {view.round}</span>
@@ -72,15 +79,24 @@ export function TableBar(props: {
         <span className="short">Discard {view.discard.length}</span>
       </span>
       <Clock game={props.game} />
-      <button type="button" className="map-btn" onClick={props.onMap}>
-        Neighborhoods
-      </button>
+      <p className="status-line">{props.status}</p>
       {props.onUpdates && (
-        <button type="button" onClick={props.onUpdates}>
+        <button type="button" className="text-btn" onClick={props.onUpdates}>
           Updates{props.updates > 0 && <span className="badge">{props.updates}</span>}
         </button>
       )}
-      <p className="status-line">{props.status}</p>
+      <button type="button" className="icon-btn" aria-label="Log" onClick={props.onLog}>
+        <span aria-hidden="true">≡</span>
+      </button>
+      {props.speed}
+      <button
+        type="button"
+        className="icon-btn map-btn"
+        aria-label="Neighborhoods"
+        onClick={props.onMap}
+      >
+        <span aria-hidden="true">⌖</span>
+      </button>
     </header>
   );
 }

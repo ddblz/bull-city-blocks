@@ -2,20 +2,30 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 /**
  * A modal panel (#61): a dialog on wide screens, a bottom sheet on phones. The browser traps focus
- * in it, and puts focus back where it was when it closes. Esc calls `onClose`; without one the
- * dialog can't be dismissed (a payment or response the game is waiting on).
+ * in it; on close, focus goes back to the control that opened it (#115). Esc calls `onClose`;
+ * without one the dialog can't be dismissed (a payment or response the game is waiting on).
+ * `drawer` slides it in from the right edge instead (the menu and the log).
  */
-export function Dialog(props: { label: string; onClose?: () => void; children: ReactNode }) {
+export function Dialog(props: {
+  label: string;
+  onClose?: () => void;
+  drawer?: boolean;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    const opener = document.activeElement;
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
   }, []);
   return (
     <dialog
       ref={ref}
-      className="sheet"
+      className={props.drawer ? "sheet drawer" : "sheet"}
       aria-label={props.label}
       onCancel={(e) => {
         e.preventDefault();

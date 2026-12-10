@@ -5,12 +5,13 @@ import { Chooser, PaymentPanel, ResponsePanel } from "./Choices";
 import { cardLabel, districtName } from "./card";
 import { nextStep, targetsPlayer } from "./choice-flows";
 import { Districts } from "./Districts";
-import { type Context, describeEvent } from "./describe-event";
+import type { Context } from "./describe-event";
 import { Hand } from "./Hand";
-import { LayDown, PlaybackBar } from "./LayDown";
+import { LayDown, SpeedPopover } from "./LayDown";
 import { usePhone } from "./layout-mode";
 import type { ClientState } from "./lobby-state";
 import { MapPanel } from "./MapPanel";
+import { LogDrawer, LogList, MenuDrawer } from "./Menu";
 import { FLOW_LABEL, groupMoves } from "./move-groups";
 import { Nav, type Tab } from "./Nav";
 import { Opponents } from "./Opponents";
@@ -18,21 +19,27 @@ import { RecapPanel } from "./Recap";
 import { buildRecap } from "./recap";
 import { type Picked, pick, selectedCard } from "./selection";
 import { TableBar } from "./TableBar";
-import type { HistoryEntry, Move, StateMessage, View } from "./types";
+import type { Move, StateMessage, View } from "./types";
 import { usePlayback } from "./usePlayback";
 import "./table.css";
 
 interface Props {
   state: ClientState & { game: StateMessage; lobby: LobbyView };
   send: (msg: ClientMessage) => void;
+  /** For the menu (#115): the room's code and link, and how its rules differ from base. */
+  room: string;
+  link: string;
+  changes: string[];
 }
 
 /** The game table (#37, #38, #41): the view, every move, the clock, the recap, the log and game over. */
-export function Table({ state, send }: Props) {
+export function Table({ state, send, room, link, changes }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [tab, setTab] = useState<Tab>("table");
   const [mapOpen, setMapOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
   const phone = usePhone();
   const [recapOpen, setRecapOpen] = useState(true);
   // Each (re)connect brings a fresh recap, shown until it's closed.
@@ -117,7 +124,8 @@ export function Table({ state, send }: Props) {
             ))}
           </ol>
         </details>
-        <Log entries={log} ctx={ctx} />
+        <h3>Log</h3>
+        <LogList entries={log} ctx={ctx} />
       </section>
     );
   }
@@ -133,18 +141,27 @@ export function Table({ state, send }: Props) {
         game={game}
         status={waitingText(game, view, state.seat, nameOf, seatName)}
         updates={updates}
+        onMenu={() => setMenuOpen(true)}
+        onLog={() => setLogOpen(true)}
         onMap={() => setMapOpen(true)}
         onUpdates={state.recap.length > 0 && !recapOpen ? () => setRecapOpen(true) : undefined}
+        speed={
+          <SpeedPopover
+            busy={playback.busy}
+            holding={playback.hold}
+            speed={playback.speed}
+            onSpeed={playback.setSpeed}
+            onSkip={playback.skip}
+            onContinue={playback.resume}
+          />
+        }
       />
       <div className="recap-slot">
-        <PlaybackBar
-          busy={playback.busy}
-          holding={playback.hold}
-          speed={playback.speed}
-          onSpeed={playback.setSpeed}
-          onSkip={playback.skip}
-          onContinue={playback.resume}
-        />
+        {playback.hold && (
+          <button type="button" className="primary" onClick={playback.resume}>
+            Continue
+          </button>
+        )}
         {playback.beatNow && playback.upcoming && (
           <LayDown beat={playback.beatNow} view={playback.upcoming.view} />
         )}
@@ -213,47 +230,30 @@ export function Table({ state, send }: Props) {
             flowButton={flowButton}
             endTurn={phone ? undefined : endTurn}
           />
-          <section className="controls">
-            <label title="Accept actions automatically when you can't Appeal">
-              <input
-                type="checkbox"
-                checked={me.prefs?.autoPass ?? false}
-                onChange={(e) =>
-                  play({ type: "setPref", player: me.id, autoPass: e.target.checked })
-                }
-              />{" "}
-              Auto-pass
-              <span className="wide"> (accept actions automatically when you can't Appeal)</span>
-            </label>
-            <label title="Pay debts for me: least overpaid, cash before property">
-              <input
-                type="checkbox"
-                checked={me.prefs?.autoPay ?? false}
-                onChange={(e) =>
-                  play({ type: "setPref", player: me.id, autoPay: e.target.checked })
-                }
-              />{" "}
-              Autopay
-              <span className="wide">
-                {" "}
-                (pay debts for me: least overpaid, cash before property)
-              </span>
-            </label>
-          </section>
         </div>
       )}
 
-      <Log
-        entries={log}
-        ctx={ctx}
-        onRecap={state.recap.length > 0 && !recapOpen ? () => setRecapOpen(true) : undefined}
-      />
-      <Nav
-        tab={tab}
-        onTab={setTab}
-        onMap={() => setMapOpen(true)}
-        endTurn={phone ? endTurn : undefined}
-      />
+      <Nav tab={tab} onTab={setTab} endTurn={phone ? endTurn : undefined} />
+      {menuOpen && (
+        <MenuDrawer
+          room={room}
+          link={link}
+          changes={changes}
+          ruleset={lobby.ruleset}
+          autoPass={me?.prefs?.autoPass ?? false}
+          autoPay={me?.prefs?.autoPay ?? false}
+          onPref={(pref) => me && play({ type: "setPref", player: me.id, ...pref })}
+          onClose={() => setMenuOpen(false)}
+        />
+      )}
+      {logOpen && (
+        <LogDrawer
+          entries={log}
+          ctx={ctx}
+          onRecap={state.recap.length > 0 && !recapOpen ? () => setRecapOpen(true) : undefined}
+          onClose={() => setLogOpen(false)}
+        />
+      )}
       {mapOpen && <MapPanel view={view} nameOf={nameOf} onClose={() => setMapOpen(false)} />}
     </section>
   );
@@ -286,30 +286,4 @@ function waitingText(
         : `${who}: responding`;
     }
   }
-}
-
-/** The latest events, newest first, in the recap's words. */
-function Log(props: { entries: HistoryEntry[]; ctx: Context; onRecap?: (() => void) | undefined }) {
-  return (
-    <section className="log">
-      <h2>Log</h2>
-      <p>
-        <a className="help-link" href="#/how-to-play" target="_blank" rel="noreferrer">
-          How to play
-        </a>
-      </p>
-      {props.onRecap && (
-        <button type="button" onClick={props.onRecap}>
-          Show what happened since your last move
-        </button>
-      )}
-      <ol reversed>
-        {[...props.entries].reverse().map((e) => (
-          <li key={e.seq}>
-            T{e.turn} · {describeEvent(e.event, props.ctx)}
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
 }

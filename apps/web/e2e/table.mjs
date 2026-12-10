@@ -203,7 +203,8 @@ async function phoneChecks(page, bots) {
   check((await page.locator(".trays .tray").count()) === bots, `${n}: Players lists everyone`);
   check(!(await overflows(page)), `${n}: Players has no horizontal scroll`);
   await page.getByRole("button", { name: "Log" }).tap();
-  check(await page.locator(".log").isVisible(), `${n}: Log is one tap away`);
+  check(await page.locator("dialog[open] .log").isVisible(), `${n}: Log is one tap away`);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Table" }).tap();
   await page
     .locator(".hand-fan .card-select")
