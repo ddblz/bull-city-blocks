@@ -1499,6 +1499,25 @@ dialog.sheet .chooser {
   padding-left: 1.1rem;
 }
 
+/* Sets that outgrow your row slide under their neighbours, each keeping 44px visible and tappable,
+   before they wrap onto another line (#247). A hovered or focused set comes to the front. */
+.your-row .piles.is-compressed {
+  column-gap: 0;
+  /* the overlap is a negative right margin on every set, so a set that starts a new line is not
+     pulled out of the row; the padding keeps the last set on a line inside it */
+  padding-right: var(--set-overlap);
+}
+.your-row .piles.is-compressed .pile-item {
+  flex: none;
+  min-width: 44px;
+  margin-right: calc(-1 * var(--set-overlap));
+}
+.your-row .piles.is-compressed .pile-item:hover,
+.your-row .piles.is-compressed .pile-item:focus-within {
+  position: relative;
+  z-index: 2;
+}
+
 /* Portrait phone (#261): the middle row keeps room for a pile and its caption, so a tall seat strip (10 seats) cannot push your row over the piles. */
 @media (max-width: 639px) {
   :root {
