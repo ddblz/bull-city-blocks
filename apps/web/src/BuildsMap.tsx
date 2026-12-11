@@ -9,12 +9,18 @@ import { AREAS, HOUSES, LAKE, ROADS, SCENE, spots, TILTS, TREES } from "./map-sc
 import type { View } from "./types";
 import "./builds-map.css";
 
-const CROWN = "M-7 -2L-5 -22L-2 -14L0 -24L2 -14L5 -22L7 -2Z";
+const Crown = ({ at }: { at: string }) => (
+  <path
+    className="crown"
+    d="M-7 -2L-5 -22L-2 -14L0 -24L2 -14L5 -22L7 -2Z"
+    transform={`translate(${at})`}
+  />
+);
+const HOUSE = "M-7 6V-2L0-8L7-2V6Z";
 const short = (name: string) => (name.length > 16 ? `${name.slice(0, 15)}…` : name);
 const label = (b: Build, name: string, view: View) =>
   `Built by ${name} on ${districtName(b.district, view)}`;
 
-/** A card's picture, or its plain icon face when it has no art file. */
 function Picture(props: { card: string; w: number; h: number }) {
   const { card, w, h } = props;
   const url = artUrl(card);
@@ -28,11 +34,7 @@ function Picture(props: { card: string; w: number; h: number }) {
   );
 }
 
-/**
- * The end-of-game keepsake (#179): a storybook Durham where every built Landmark and Icon is its own
- * card art, the winner's builds are gold, and two text lists say the same in words. A novelty, not a
- * play aid; the public tableaux are all it reads.
- */
+/** The end-of-game keepsake (#179): a novelty, not a play aid. It reads public tableaux only. */
 export function BuildsMap(props: {
   view: View;
   winner: string | null;
@@ -51,7 +53,6 @@ export function BuildsMap(props: {
     if (spot) place.set(b.card, { ...spot, tilt: TILTS[i % TILTS.length] ?? 0, i });
   });
   const route = gold.builds.flatMap((b) => place.get(b.card) ?? []);
-  const winnerName = winner ? nameOf(winner) : "";
   const row = (b: Build) => (
     <li key={b.card}>
       <svg className="thumb" viewBox="-30 -22 60 44" aria-hidden="true">
@@ -92,35 +93,29 @@ export function BuildsMap(props: {
                 key={`h${x},${y}`}
                 className="house"
                 transform={`translate(${x} ${y})`}
-                d="M-7 6V-2L0-8L7-2V6Z"
+                d={HOUSE}
               />
             ))}
           </g>
           {AREAS.map((a) => {
             const won = gold.districts.includes(a.id);
             const name = districtName(a.id, view);
+            const fill = districtColor(a.id);
             return (
               <g key={a.id} className={won ? "area is-won" : "area"}>
-                <rect x={a.x} y={a.y} width={a.w} height={a.h} rx={14} fill={districtColor(a.id)} />
+                <rect x={a.x} y={a.y} width={a.w} height={a.h} rx={14} fill={fill} />
                 <rect
-                  className="ribbon"
                   x={a.x + 8}
                   y={a.y + 7}
                   width={name.length * 6.4 + 14}
                   height={18}
                   rx={9}
-                  fill={districtColor(a.id)}
+                  fill={fill}
                 />
                 <text x={a.x + 15} y={a.y + 20} fill={districtText(a.id)}>
                   {name}
                 </text>
-                {won && (
-                  <path
-                    className="crown"
-                    d={CROWN}
-                    transform={`translate(${a.x + a.w - 16} ${a.y + 24})`}
-                  />
-                )}
+                {won && <Crown at={`${a.x + a.w - 16} ${a.y + 24}`} />}
               </g>
             );
           })}
@@ -132,7 +127,7 @@ export function BuildsMap(props: {
             if (!at) return null;
             const n = gold.builds.indexOf(b) + 1;
             const h = at.w * 0.75;
-            const s = n ? 1.12 : 1;
+            const box = { x: -at.w / 2, y: -h / 2, width: at.w, height: h, rx: 5 };
             const name = nameOf(b.player);
             const choose = () => setPicked(b);
             return (
@@ -150,25 +145,11 @@ export function BuildsMap(props: {
                   onClick={choose}
                   onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && choose()}
                 >
-                  <g transform={`rotate(${at.tilt}) scale(${s})`}>
+                  <g transform={`rotate(${at.tilt}) scale(${n ? 1.12 : 1})`}>
                     {n > 0 && <circle className="sunburst" r={at.w * 0.72} />}
-                    <rect
-                      className="shadow"
-                      x={-at.w / 2 + 2}
-                      y={-h / 2 + 3}
-                      width={at.w}
-                      height={h}
-                      rx={5}
-                    />
+                    <rect className="shadow" {...box} transform="translate(2 3)" />
                     <Picture card={b.card} w={at.w} h={h} />
-                    <rect
-                      className="frame"
-                      x={-at.w / 2}
-                      y={-h / 2}
-                      width={at.w}
-                      height={h}
-                      rx={5}
-                    />
+                    <rect className="frame" {...box} />
                     <text className="tag" y={h / 2 + 11}>
                       {short(b.name)}
                     </text>
@@ -180,11 +161,7 @@ export function BuildsMap(props: {
                     </g>
                     {n > 0 && (
                       <>
-                        <path
-                          className="crown"
-                          d={CROWN}
-                          transform={`translate(0 ${-h / 2 + 2}) scale(0.9)`}
-                        />
+                        <Crown at={`0 ${-h / 2 + 2}`} />
                         <g transform={`translate(${at.w / 2} ${-h / 2})`}>
                           <circle className="order" r={8} />
                           <text className="badge-n" y={3.5}>
@@ -209,7 +186,7 @@ export function BuildsMap(props: {
         <section>
           <h3>The winning builds</h3>
           <p className="why">
-            {winnerName}&rsquo;s complete districts:{" "}
+            {nameOf(winner ?? "")}&rsquo;s complete districts:{" "}
             {gold.districts.map((d) => districtName(d, view)).join(", ")}.
           </p>
           <ol className="build-list">{gold.builds.map(row)}</ol>

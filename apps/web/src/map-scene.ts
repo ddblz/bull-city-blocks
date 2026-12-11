@@ -1,18 +1,7 @@
-/**
- * The storybook scene behind the end-of-game map (#179). An illustration, not geographic data:
- * every position is fixed here (nothing is random at render time), so the map looks the same each
- * time. Districts sit roughly like Durham: the Eno and North Durham at the top, Duke in the west,
- * Downtown in the middle, Hayti and RTP in the south, East Durham on the east edge.
- */
+/** The storybook scene behind the end-of-game map (#179): fixed positions, nothing random. */
 export const SCENE = { width: 800, height: 600 };
 
-export interface Area {
-  id: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+export type Area = { id: string; x: number; y: number; w: number; h: number };
 
 // biome-ignore format: fixed scenery positions, kept compact
 export const AREAS: readonly Area[] = [
@@ -32,7 +21,6 @@ export const AREAS: readonly Area[] = [
   { id: "rtp", x: 640, y: 440, w: 140, h: 130 },
 ];
 
-/** Roads and water, as SVG paths. */
 export const ROADS = {
   river: "M0 38C120 52 220 24 340 40S600 56 800 34",
   creek: "M205 170C198 230 214 300 200 380S214 470 205 600",
@@ -40,7 +28,6 @@ export const ROADS = {
   mainStreet: "M470 0C474 120 466 240 474 320S470 460 476 600",
   rail: "M0 500C180 486 300 520 440 466S640 420 800 430",
 };
-/** The lake sits between North Durham and East Durham. */
 export const LAKE = { cx: 540, cy: 118, rx: 62, ry: 34 };
 
 /** Trees (x, y) and little generic houses (x, y), placed in the gaps and the corners of districts. */
@@ -56,15 +43,10 @@ export const HOUSES: readonly (readonly [number, number])[] = [
   [768, 430], [30, 480], [120, 170],
 ];
 
-/** Fixed tilts, in degrees, handed out in turn so no two neighbours lean the same way. */
 export const TILTS = [-4, 3, -2, 5, -5, 2] as const;
 
-export interface Spot {
-  x: number;
-  y: number;
-  /** The sticker's width; its height is three quarters of that. */
-  w: number;
-}
+/** A sticker's centre and width (its height is three quarters of that). */
+export type Spot = { x: number; y: number; w: number };
 
 /** Where `n` stickers go in an area: centred under its name ribbon, in rows of up to four. */
 export function spots(area: Area, n: number): Spot[] {

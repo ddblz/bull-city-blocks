@@ -1,14 +1,13 @@
 import { isComplete } from "./card";
 import type { View } from "./types";
 
-/** One Landmark or Icon on a public tableau: who built it, and on which district's set. */
+/** One built Landmark or Icon: who built it (seat from 1) and on which district. */
 export interface Build {
   card: string;
   name: string;
   kind: "Landmark" | "Icon";
   district: string;
   player: string;
-  /** The builder's seat number, from 1. */
   seat: number;
 }
 
@@ -39,17 +38,12 @@ export function builtCards(view: View): Build[] {
   return out;
 }
 
-export interface Highlight {
-  /** The winner's builds that get the gold treatment, in the order they are numbered. */
-  builds: Build[];
-  /** The winner's complete districts (gold outline and crown). */
-  districts: string[];
-}
+/** The winner's numbered gold builds and complete districts (gold outline and crown). */
+export type Highlight = { builds: Build[]; districts: string[] };
 
 /**
- * What the winner gets to show. The win mode is read here and nowhere else, so a new win
- * condition (#162) only adds a case. Today ("complete districts win", SPEC §3.2) it is the winner's
- * complete districts and the builds standing on them. A stalled game has no winner.
+ * What the winner gets to show. The win mode is read only here, so a new win condition (#162) adds
+ * a case. Today (SPEC §3.2) it is the winner's complete districts and the builds on them.
  */
 export function highlight(view: View, builds: readonly Build[], winner: string | null): Highlight {
   const none = { builds: [], districts: [] };
