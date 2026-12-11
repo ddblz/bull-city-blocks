@@ -8,6 +8,7 @@ import missingParent from "../../../rulesets/__fixtures__/missing-parent.json" w
 import rodeoCap4 from "../../../rulesets/__fixtures__/rodeo-cap-4.json" with { type: "json" };
 import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" with { type: "json" };
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
+import slowBurn from "../../../rulesets/slow-burn.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
 import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { createGame } from "./create-game";
@@ -17,6 +18,7 @@ import { baseJson, baseRules, durhamContent } from "./test-content";
 const files = [
   baseJson,
   rodeoCap4,
+  slowBurn,
   upgradeRentUp,
   wildRent5,
   chained,
@@ -90,6 +92,14 @@ describe("loadRuleset", () => {
     if (!result.ok) throw new Error(result.error);
     expect(result.value.upgrades).toEqual({ landmarkBonus: 5, iconBonus: 7 });
     expect(result.value.hypothesis).toBeTruthy();
+    expect(result.value.predictions).toHaveLength(2);
+  });
+
+  it("§5 slow-burn needs 4 districts and adds cash-3 and cash-5", () => {
+    const result = load("slow-burn");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.districtsToWin).toBe(4);
+    expect(result.value.deck.counts).toEqual({ "cash-3": 6, "cash-5": 5 });
     expect(result.value.predictions).toHaveLength(2);
   });
 
