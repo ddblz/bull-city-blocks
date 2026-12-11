@@ -32,7 +32,7 @@ Every number in **bold** is a ruleset parameter and can be changed by a variant.
 
 ### 3.1 Setup
 - **2–10** players.
-- **Deck size scales with the number of players:** 2–5 players use **1** copy of the deck (139 cards), and 6–10 players use **2** copies (278 cards).
+- **Deck size scales with the number of players:** 2–5 players use **1** copy of the deck (155 cards), and 6–10 players use **2** copies (310 cards).
 - Shuffle and deal **5** cards to each player. The starting player is chosen at random using the game's seeded RNG.
 
 ### 3.2 Turn structure
@@ -97,7 +97,7 @@ When the draw pile is empty, shuffle the discard pile to form a new draw pile. I
 ### 3.8 Game length limit
 A game that reaches **60** full rounds ends as a **stall**. For simulations, stalls are a metric, not a winner.
 
-## 4. Deck (`content/durham.json`): one copy is 139 cards
+## 4. Deck (`content/durham.json`): one copy is 155 cards
 
 > Streets and landmarks are draft content for the owner to edit. Counts, values and rent ladders are tunable.
 
@@ -127,13 +127,13 @@ The districts are grouped into **7 pairs**, which rent cards and wilds use: Old 
 - 2 **Bull City Wild** cards that count as any district. Value 0, and they can't be used to pay a debt.
 - Every complete district needs at least 1 non-wild property.
 
-### 4.3 Upgrades: 14 cards
+### 4.3 Upgrades: 30 cards
 The names are flavor only. Any Landmark works on any eligible district, and so does any Icon.
 
 | Type | Count | Value | Cards |
 |---|---|---|---|
-| **Landmark** (+3) | 9 | 3 | Carolina Theatre, Museum of Life and Science, Durham Central Park, Hayti Heritage Center, Golden Belt, Sarah P. Duke Gardens, Durham Farmers' Market, Bennett Place, Erwin Mill |
-| **Icon** (+4, needs a Landmark) | 5 | 4 | DPAC, DBAP, Duke Chapel, The Water Tower, Major the Bull |
+| **Landmark** (+3) | 18 | 3 | Carolina Theatre, Museum of Life and Science, Durham Central Park, Hayti Heritage Center, Golden Belt, Sarah P. Duke Gardens, Durham Farmers' Market, Bennett Place, Erwin Mill, Duke Homestead, Stagville, West Point on the Eno, Duke Lemur Center, Maplewood Cemetery, Durham Athletic Park, Pauli Murray Center, Rock Quarry Park, Durham County Courthouse |
+| **Icon** (+4, needs a Landmark) | 12 | 4 | DPAC, DBAP, Duke Chapel, The Water Tower, Major the Bull, Cameron Indoor Stadium, Hill Building, The Smokestack, Old Bull Durham Factory, Eno River Footbridge, Durham Station Clock, Hayti Gateway |
 
 ### 4.4 Cash: 24 cards
 | Value | 1 | 2 | 3 | 4 | 5 | 10 |
@@ -158,7 +158,7 @@ The names are flavor only. Any Landmark works on any eligible district, and so d
 - 14 pair rent cards, 2 for each of the 7 pairs. Every other player pays you rent for one of your districts in that pair. At most **∞** players are charged. Value 1.
 - 3 **Wild Rent** cards: one player of your choice pays rent for any one of your districts. Value 3.
 
-**One copy: 40 + 9 + 14 + 24 + 35 + 17 = 139 cards.** Games with 6–10 players use 2 copies.
+**One copy: 40 + 9 + 30 + 24 + 35 + 17 = 155 cards.** Games with 6–10 players use 2 copies.
 
 ## 5. Rule variants
 

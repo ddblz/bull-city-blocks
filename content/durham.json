@@ -504,6 +504,60 @@
       "value": 3
     },
     {
+      "kind": "landmark",
+      "id": "duke-homestead",
+      "name": "Duke Homestead",
+      "value": 3
+    },
+    {
+      "kind": "landmark",
+      "id": "stagville",
+      "name": "Stagville",
+      "value": 3
+    },
+    {
+      "kind": "landmark",
+      "id": "west-point-on-the-eno-landmark",
+      "name": "West Point on the Eno",
+      "value": 3
+    },
+    {
+      "kind": "landmark",
+      "id": "duke-lemur-center",
+      "name": "Duke Lemur Center",
+      "value": 3
+    },
+    {
+      "kind": "landmark",
+      "id": "maplewood-cemetery",
+      "name": "Maplewood Cemetery",
+      "value": 3
+    },
+    {
+      "kind": "landmark",
+      "id": "durham-athletic-park",
+      "name": "Durham Athletic Park",
+      "value": 3
+    },
+    {
+      "kind": "landmark",
+      "id": "pauli-murray-center",
+      "name": "Pauli Murray Center",
+      "value": 3
+    },
+    {
+      "kind": "landmark",
+      "id": "rock-quarry-park",
+      "name": "Rock Quarry Park",
+      "value": 3
+    },
+    {
+      "kind": "landmark",
+      "id": "durham-county-courthouse",
+      "name": "Durham County Courthouse",
+      "value": 3
+    },
+    {
       "kind": "icon",
       "id": "dpac",
       "name": "DPAC",
@@ -531,6 +585,48 @@
       "kind": "icon",
       "id": "major-the-bull",
       "name": "Major the Bull",
+      "value": 4
+    },
+    {
+      "kind": "icon",
+      "id": "cameron-indoor-stadium",
+      "name": "Cameron Indoor Stadium",
+      "value": 4
+    },
+    {
+      "kind": "icon",
+      "id": "hill-building",
+      "name": "Hill Building",
+      "value": 4
+    },
+    {
+      "kind": "icon",
+      "id": "the-smokestack",
+      "name": "The Smokestack",
+      "value": 4
+    },
+    {
+      "kind": "icon",
+      "id": "old-bull-durham-factory",
+      "name": "Old Bull Durham Factory",
+      "value": 4
+    },
+    {
+      "kind": "icon",
+      "id": "eno-river-footbridge",
+      "name": "Eno River Footbridge",
+      "value": 4
+    },
+    {
+      "kind": "icon",
+      "id": "durham-station-clock",
+      "name": "Durham Station Clock",
+      "value": 4
+    },
+    {
+      "kind": "icon",
+      "id": "hayti-gateway",
+      "name": "Hayti Gateway",
       "value": 4
     },
     {

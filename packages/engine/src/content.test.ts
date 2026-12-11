@@ -7,21 +7,28 @@ const total = (cards: readonly Card[]) => cards.reduce((n, c) => n + c.count, 0)
 const ofKind = (...kinds: CardKind[]) => content.cards.filter((c) => kinds.includes(c.kind));
 
 describe("content/durham.json", () => {
-  it("§4 one copy is 139 cards", () => {
-    expect(total(content.cards)).toBe(139);
+  it("§4 one copy is 155 cards", () => {
+    expect(total(content.cards)).toBe(155);
   });
 
   it.each([
     ["§4.1 properties", ["property"], 40],
     ["§4.2 wild properties", ["wild"], 9],
-    ["§4.3 upgrades", ["landmark", "icon"], 14],
-    ["§4.3 landmarks", ["landmark"], 9],
-    ["§4.3 icons", ["icon"], 5],
+    ["§4.3 upgrades", ["landmark", "icon"], 30],
+    ["§4.3 landmarks", ["landmark"], 18],
+    ["§4.3 icons", ["icon"], 12],
     ["§4.4 cash", ["cash"], 24],
     ["§4.5 actions", ["action"], 35],
     ["§4.6 rent cards", ["rent"], 17],
   ] as const)("%s: %s", (_name, kinds, expected) => {
     expect(total(ofKind(...kinds))).toBe(expected);
+  });
+
+  it("§4.3 every upgrade has a unique name", () => {
+    const ups = ofKind("landmark", "icon");
+    expect(new Set(ups.map((c) => c.name)).size).toBe(ups.length);
+    expect(new Set(ups.map((c) => c.id)).size).toBe(ups.length);
+    expect(ups.every((c) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id))).toBe(true);
   });
 
   it("§4.1 each of the 14 districts has set-size properties at its card value", () => {

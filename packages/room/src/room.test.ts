@@ -214,7 +214,10 @@ describe("Room game", () => {
     room.runBots(); // the three bots take their turns, until Ana is awaited again
     const history = room.historyFor(0);
     expect(history.every((e) => e.seat !== 0)).toBe(true);
-    expect(history.map((e) => e.seq)).toEqual(history.map((_, i) => (history[0]?.seq ?? 0) + i));
+    // Ascending: an event hidden from Ana (another player's private draw) can leave a gap in her seqs.
+    const seqs = history.map((e) => e.seq);
+    expect(seqs).toEqual([...seqs].sort((a, b) => a - b));
+    expect(new Set(seqs).size).toBe(seqs.length);
     // p2's turn began as part of Ana's own move (her end turn), so the recap starts with p3.
     const turns = history.flatMap((e) => (e.event.type === "turnStarted" ? [e.event.player] : []));
     expect(turns).toEqual(["p3", "p4", "p1"]);
