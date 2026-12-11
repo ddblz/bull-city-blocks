@@ -118,11 +118,13 @@ describe("a played move leaves nothing open (#149)", () => {
     fireEvent.click(
       buttons().find((b) => b.textContent === "Play") ?? (t.q(".card-select") as HTMLElement),
     );
-    if (!t.q("dialog"))
+    if (!t.q("dialog") && !t.q(".drop-prompt"))
       fireEvent.click(buttons().find((b) => b.textContent === "Play") as HTMLElement);
-    for (let i = 0; i < 6 && t.q("dialog"); i++) {
+    for (let i = 0; i < 6 && (t.q("dialog") || t.q(".drop-prompt")); i++) {
       const next = [
-        ...t.container.querySelectorAll<HTMLElement>("dialog button:not([disabled])"),
+        ...t.container.querySelectorAll<HTMLElement>(
+          "dialog button:not([disabled]), .drop-prompt button:not([disabled])",
+        ),
       ].find((b) => !/Cancel|Start over|Show/.test(b.textContent ?? ""));
       fireEvent.click(next as HTMLElement);
     }

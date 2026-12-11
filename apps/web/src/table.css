@@ -1420,3 +1420,35 @@ fieldset.pay-stepper {
   padding: 0;
   border: 0;
 }
+
+/* A dialog or sheet never outgrows the window (#223): the title and buttons stay, the middle scrolls. */
+dialog.sheet {
+  max-height: calc(100dvh - 2rem);
+}
+dialog.sheet[open]:has(.chooser) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog.sheet .chooser {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - 2rem - 2 * var(--space-md));
+}
+.chooser > .banner,
+.chooser__actions {
+  flex: none;
+}
+.chooser__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.chooser__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm, 0.5rem);
+  padding-top: var(--space-sm, 0.5rem);
+}

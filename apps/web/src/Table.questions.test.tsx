@@ -210,7 +210,8 @@ describe.each(CARDS)("$name asks, and leaves nothing open (#157)", ({ card, play
   it("Cancel after the Play button leaves nothing open", () => {
     const t = setup(card);
     t.press(play);
-    expect(t.q("dialog"), "the chooser asks").not.toBeNull();
+    // The strip asks (#223); a move already settled against a player keeps the popup's confirmation.
+    expect(t.q(".drop-prompt") ?? t.q("dialog"), "it asks").not.toBeNull();
     t.cancel();
     expect(t.sent).toEqual([]);
     expect(cancelled(t.container)).toEqual(NONE);
@@ -219,7 +220,8 @@ describe.each(CARDS)("$name asks, and leaves nothing open (#157)", ({ card, play
   it("Esc after the Play button leaves nothing open", () => {
     const t = setup(card);
     t.press(play);
-    expect(t.q("dialog"), "the chooser asks").not.toBeNull();
+    // The strip asks (#223); a move already settled against a player keeps the popup's confirmation.
+    expect(t.q(".drop-prompt") ?? t.q("dialog"), "it asks").not.toBeNull();
     t.esc();
     expect(t.sent).toEqual([]);
     expect(cancelled(t.container)).toEqual(NONE);
@@ -240,5 +242,14 @@ describe.each(CARDS)("$name asks, and leaves nothing open (#157)", ({ card, play
       expect(t.sent).toEqual([]);
       expect(cancelled(t.container)).toEqual(NONE);
     }
+  });
+});
+
+describe("the Play button opens the strip (#223)", () => {
+  it("Swap Meet by Play button asks in the strip, not a popup", () => {
+    const t = setup("swap-meet:1:1");
+    t.press(/^Play$/);
+    expect(t.q(".drop-prompt")).not.toBeNull();
+    expect(t.q("dialog")).toBeNull();
   });
 });

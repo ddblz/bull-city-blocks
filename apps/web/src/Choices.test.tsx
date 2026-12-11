@@ -224,3 +224,32 @@ describe("suggestions in the popup (#101)", () => {
     );
   });
 });
+
+describe("the popup never traps you (#223)", () => {
+  it("the buttons sit outside the scrolling body, so they stay visible with many choices", () => {
+    const { container } = openBuyout();
+    const dialog = container.ownerDocument.querySelector("dialog.sheet");
+    const body = dialog?.querySelector(".chooser__body");
+    const actions = dialog?.querySelector(".chooser__actions");
+    expect(body?.querySelectorAll("button").length).toBeGreaterThan(0);
+    expect(actions?.textContent).toContain("Cancel");
+    expect(body?.contains(actions ?? null)).toBe(false);
+  });
+
+  it("Cancel closes and plays nothing", () => {
+    const onPlay = vi.fn();
+    const onClose = vi.fn();
+    const { getByText } = openBuyout({ onPlay, onClose });
+    fireEvent.click(getByText("Cancel"));
+    expect(onClose).toHaveBeenCalled();
+    expect(onPlay).not.toHaveBeenCalled();
+  });
+
+  it("Esc closes", () => {
+    const onClose = vi.fn();
+    const { container } = openBuyout({ onClose });
+    const dialog = container.ownerDocument.querySelector("dialog.sheet") as HTMLElement;
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(onClose).toHaveBeenCalled();
+  });
+});

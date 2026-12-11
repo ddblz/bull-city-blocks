@@ -91,64 +91,68 @@ export function Chooser(props: {
     <Dialog label="Choose" onClose={props.onClose}>
       <section className="chooser">
         <p className="banner">{instanceLabel(props.card, view)}</p>
-        {step.kind !== "none" &&
-          shown.map((id) => (
-            <section key={id} className="blocks-of" aria-label={`${props.nameOf(id)}'s blocks`}>
-              <h3>{id === view.viewer ? "Yours" : props.nameOf(id)}</h3>
-              <Blocks view={view} player={id} pick={pick} />
-            </section>
-          ))}
-        {choosing && (
-          <>
-            <p>{PROMPT[choosing.field]}</p>
-            {hint && byCard && (
-              <p className="suggested">
-                <strong>Suggested:</strong> {instanceLabel(hint.option as string, view)} —{" "}
-                {hint.reason}
-              </p>
-            )}
-            {!byCard &&
-              choosing.options.map((value) => (
-                <button
-                  key={value ?? "none"}
-                  type="button"
-                  onClick={() => choose(choosing.field, value)}
-                >
-                  {label(choosing.field, value)}
-                  {hint?.option === value && (
-                    <span className="suggested">
-                      {" "}
-                      <strong>Suggested</strong> · {hint.reason}
-                    </span>
-                  )}
-                </button>
-              ))}
-          </>
-        )}
-        <SuggestionsToggle on={showHints} set={setShowHints} />
-        {step.kind === "done" && (
-          <>
-            <p className="confirm">{confirmText(step.move, view, props.nameOf)}</p>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => {
-                props.onPlay(step.move);
-                props.onClose();
-              }}
-            >
-              Confirm
+        <div className="chooser__body">
+          {step.kind !== "none" &&
+            shown.map((id) => (
+              <section key={id} className="blocks-of" aria-label={`${props.nameOf(id)}'s blocks`}>
+                <h3>{id === view.viewer ? "Yours" : props.nameOf(id)}</h3>
+                <Blocks view={view} player={id} pick={pick} />
+              </section>
+            ))}
+          {choosing && (
+            <>
+              <p>{PROMPT[choosing.field]}</p>
+              {hint && byCard && (
+                <p className="suggested">
+                  <strong>Suggested:</strong> {instanceLabel(hint.option as string, view)} —{" "}
+                  {hint.reason}
+                </p>
+              )}
+              {!byCard &&
+                choosing.options.map((value) => (
+                  <button
+                    key={value ?? "none"}
+                    type="button"
+                    onClick={() => choose(choosing.field, value)}
+                  >
+                    {label(choosing.field, value)}
+                    {hint?.option === value && (
+                      <span className="suggested">
+                        {" "}
+                        <strong>Suggested</strong> · {hint.reason}
+                      </span>
+                    )}
+                  </button>
+                ))}
+            </>
+          )}
+          <SuggestionsToggle on={showHints} set={setShowHints} />
+        </div>
+        <div className="chooser__actions">
+          {step.kind === "done" && (
+            <>
+              <p className="confirm">{confirmText(step.move, view, props.nameOf)}</p>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => {
+                  props.onPlay(step.move);
+                  props.onClose();
+                }}
+              >
+                Confirm
+              </button>
+            </>
+          )}
+          {Object.keys(picked).length > 0 && (
+            <button type="button" onClick={() => setPicked({})}>
+              Start over
             </button>
-          </>
-        )}
-        {Object.keys(picked).length > 0 && (
-          <button type="button" onClick={() => setPicked({})}>
-            Start over
+          )}
+          <button type="button" onClick={props.onClose}>
+            Cancel
           </button>
-        )}
-        <button type="button" onClick={props.onClose}>
-          Cancel
-        </button>
+        </div>
       </section>
     </Dialog>
   );
