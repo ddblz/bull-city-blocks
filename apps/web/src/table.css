@@ -644,6 +644,7 @@ dialog.sheet:has(.map-panel) {
   (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
   :root {
     --hand-card: 6.25rem;
+    --middle-min: 7rem;
   }
   .page:has(.table) {
     display: flex;
@@ -659,7 +660,8 @@ dialog.sheet:has(.map-panel) {
     display: grid;
     flex: 1;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    /* The middle keeps a reserved height (#221); your row and hand take what is left and scroll inside it. */
+    grid-template-rows: auto auto auto minmax(var(--middle-min), 1fr) minmax(0, auto);
     column-gap: var(--space-md);
     min-height: 0;
   }
@@ -948,9 +950,23 @@ dialog.sheet:has(.map-panel) {
   /* Your row: sets at the left, your bank at the far right */
   .your-row {
     display: flex;
-    align-items: flex-end;
+    flex: 1 1 auto;
+    align-items: flex-start;
     gap: var(--space-md);
+    min-height: 0;
     margin-bottom: var(--space-xs);
+    padding-top: 3px;
+    /* A full tableau scrolls inside its own box instead of growing over the middle (#221); the
+       shadows at the top and bottom edges show there is more to scroll to. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+      linear-gradient(var(--table-felt) 30%, transparent) top / 100% 1.2rem no-repeat local,
+      linear-gradient(transparent, var(--table-felt) 70%) bottom / 100% 1.2rem no-repeat local,
+      radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.45), transparent) top / 100% 0.6rem
+      no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.45), transparent) bottom / 100%
+      0.6rem no-repeat scroll;
   }
   .your-row .plate {
     align-self: flex-start;
@@ -979,6 +995,7 @@ dialog.sheet:has(.map-panel) {
 @media (max-width: 639px), (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
   :root {
     --hand-card: 3.6rem;
+    --middle-min: 4.4rem;
   }
   .page:has(.table) {
     padding-right: max(var(--space-xs), env(safe-area-inset-right, 0px));
