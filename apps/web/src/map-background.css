@@ -1,0 +1,57 @@
+/* The roads, creeks and trails behind the Durham maps (#244): soft, so tiles and pins stay the focus. */
+.map-bg {
+  --bg-road: #d9a14a;
+  --bg-water: #8ec9e8;
+  --bg-trail: #4f8f4a;
+  pointer-events: none;
+}
+.map-bg path,
+.map-legend line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bg-highway {
+  stroke: #d9a14a;
+  stroke-width: 7;
+  opacity: 0.85;
+}
+.bg-loop {
+  stroke: #d9a14a;
+  stroke-width: 3;
+  opacity: 0.8;
+}
+.bg-water {
+  stroke: #8ec9e8;
+  stroke-width: 6;
+  opacity: 0.8;
+}
+.bg-trail {
+  stroke: #4f8f4a;
+  stroke-width: 3;
+  stroke-dasharray: 6 5;
+  opacity: 0.9;
+}
+.bg-shield text {
+  font: 700 9px / 1 var(--font-body, system-ui, sans-serif);
+  text-anchor: middle;
+  stroke: none;
+}
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--on-surface, #1c1c18);
+}
+.map-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.builds-map .map-legend {
+  color: var(--ink);
+}

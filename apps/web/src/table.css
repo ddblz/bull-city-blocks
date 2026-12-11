@@ -1388,20 +1388,6 @@ dialog.sheet.drawer {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.map-river,
-.map-creek {
-  stroke: var(--tertiary-container);
-  stroke-width: 5;
-  opacity: 0.35;
-}
-.map-creek {
-  stroke-width: 2.5;
-}
-.map-freeway {
-  stroke: var(--outline);
-  stroke-width: 4;
-  opacity: 0.3;
-}
 .map-rail {
   stroke: var(--on-surface-muted);
   stroke-width: 2;

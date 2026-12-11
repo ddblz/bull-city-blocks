@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import { districtName } from "./card";
 import { Dialog } from "./Dialog";
 import { districtColor, districtText } from "./district-colors";
+import { MapBackground, MapLegend } from "./MapBackground";
+import { PANEL_BACKGROUND } from "./map-background";
 import {
   districtHolders,
   type Glyph,
@@ -67,10 +69,8 @@ export function MapPanel(props: {
           role="img"
           aria-label="Schematic map of the 14 districts and who holds each. The text version is below."
         >
+          <MapBackground features={PANEL_BACKGROUND} />
           <g className="map-land">
-            <path className="map-river" d="M0 120C80 126 160 130 260 128S440 124 520 128" />
-            <path className="map-creek" d="M180 130C190 200 196 240 190 300S200 400 210 480" />
-            <path className="map-freeway" d="M0 580C120 540 180 430 260 410S440 350 520 340" />
             <path className="map-rail" d="M120 750C190 640 200 520 250 430S400 300 520 230" />
           </g>
           {TILES.map((t) => {
@@ -136,6 +136,7 @@ export function MapPanel(props: {
             );
           })}
         </svg>
+        <MapLegend />
         <details>
           <summary>Text version</summary>
           <ul className="map-list">
