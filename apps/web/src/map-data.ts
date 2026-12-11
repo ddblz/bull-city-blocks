@@ -2,34 +2,12 @@ import { isComplete } from "./card";
 import type { View } from "./types";
 
 /**
- * The Durham map (#62): a schematic tile map, not geographic data. Rows run north to south and
- * columns west to east, roughly like the city: the Eno and North Durham at the top, Duke and Forest
- * Hills in the west, Downtown and Brightleaf in the middle, East Durham in the east, RTP and Transit
- * toward the south.
+ * The Durham map (#62, #163): an illustration, not geographic data. x runs west to east and y north
+ * to south, roughly like the city: the Eno and North Durham at the top, Duke and Trinity Park in
+ * the west, Downtown and Brightleaf in the middle, Hayti and East Durham south and east, RTP in
+ * the south-east. Landmark and Icon pins sit near the places they are named for.
  */
-const LAYOUT: readonly (readonly [id: string, col: number, row: number])[] = [
-  ["north-durham", 1, 0],
-  ["the-eno", 2, 0],
-  ["duke", 0, 1],
-  ["walltown", 1, 1],
-  ["trinity-park", 2, 1],
-  ["east-durham", 3, 1],
-  ["forest-hills", 0, 2],
-  ["old-west-durham", 1, 2],
-  ["downtown", 2, 2],
-  ["brightleaf", 3, 2],
-  ["rtp", 0, 3],
-  ["transit", 1, 3],
-  ["hayti", 2, 3],
-  ["american-tobacco", 3, 3],
-];
-
-const TILE = { w: 92, h: 78, gap: 8 };
-/** The SVG's viewBox. */
-export const MAP_SIZE = {
-  width: 4 * (TILE.w + TILE.gap) + TILE.gap,
-  height: 4 * (TILE.h + TILE.gap) + TILE.gap,
-};
+export const MAP_SIZE = { width: 520, height: 800 };
 
 export interface Tile {
   id: string;
@@ -39,13 +17,170 @@ export interface Tile {
   h: number;
 }
 
-export const TILES: readonly Tile[] = LAYOUT.map(([id, col, row]) => ({
-  id,
-  x: TILE.gap + col * (TILE.w + TILE.gap),
-  y: TILE.gap + row * (TILE.h + TILE.gap),
-  w: TILE.w,
-  h: TILE.h,
-}));
+/** A drawing for a pin; each is a few strokes in a 16 by 16 box. */
+export type Glyph =
+  | "tower"
+  | "dome"
+  | "hall"
+  | "field"
+  | "tree"
+  | "bridge"
+  | "clock"
+  | "stack"
+  | "arch"
+  | "bull"
+  | "stage"
+  | "cross";
+
+export interface Pin {
+  /** The Landmark or Icon card id in `content/durham.json`. */
+  card: string;
+  /** The card's name, as the map labels it. */
+  name: string;
+  /** The district it is pinned in, near where it really is. */
+  district: string;
+  x: number;
+  y: number;
+  glyph: Glyph;
+}
+
+const TILE_W = 140;
+const PIN_STEP = 66;
+/** Where each district sits (its top-left corner), and the pins in it: card id, name and drawing. */
+const PLACES: readonly {
+  id: string;
+  pins: readonly (readonly [card: string, name: string, glyph: Glyph])[];
+}[] = [
+  {
+    id: "the-eno",
+    pins: [
+      ["eno-river-state-park", "Eno River State Park", "tree"],
+      ["eno-river-footbridge", "Eno River Footbridge", "bridge"],
+    ],
+  },
+  {
+    id: "north-durham",
+    pins: [
+      ["duke-homestead", "Duke Homestead", "hall"],
+      ["stagville", "Stagville", "hall"],
+    ],
+  },
+  {
+    id: "duke",
+    pins: [
+      ["duke-chapel", "Duke Chapel", "tower"],
+      ["cameron-indoor-stadium", "Cameron Indoor Stadium", "dome"],
+      ["sarah-p-duke-gardens", "Sarah P. Duke Gardens", "tree"],
+      ["duke-lemur-center", "Duke Lemur Center", "tree"],
+    ],
+  },
+  {
+    id: "trinity-park",
+    pins: [
+      ["museum-of-life-and-science", "Museum of Life and Science", "dome"],
+      ["durham-central-park", "Durham Central Park", "tree"],
+    ],
+  },
+  {
+    id: "east-durham",
+    pins: [
+      ["golden-belt", "Golden Belt", "stack"],
+      ["rock-quarry-park", "Rock Quarry Park", "tree"],
+    ],
+  },
+  {
+    id: "walltown",
+    pins: [["the-water-tower", "The Water Tower", "tower"]],
+  },
+  {
+    id: "downtown",
+    pins: [
+      ["durham-county-courthouse", "Durham County Courthouse", "hall"],
+      ["carolina-theatre", "Carolina Theatre", "stage"],
+      ["durham-farmers-market", "Durham Farmers' Market", "hall"],
+      ["hill-building", "Hill Building", "tower"],
+    ],
+  },
+  {
+    id: "brightleaf",
+    pins: [
+      ["old-bull-durham-factory", "Old Bull Durham Factory", "stack"],
+      ["major-the-bull", "Major the Bull", "bull"],
+    ],
+  },
+  {
+    id: "old-west-durham",
+    pins: [
+      ["erwin-mill", "Erwin Mill", "stack"],
+      ["maplewood-cemetery", "Maplewood Cemetery", "cross"],
+    ],
+  },
+  {
+    id: "transit",
+    pins: [["durham-station-clock", "Durham Station Clock", "clock"]],
+  },
+  {
+    id: "american-tobacco",
+    pins: [
+      ["dbap", "DBAP", "field"],
+      ["dpac", "DPAC", "stage"],
+      ["the-smokestack", "The Smokestack", "stack"],
+    ],
+  },
+  {
+    id: "forest-hills",
+    pins: [["bennett-place", "Bennett Place", "hall"]],
+  },
+  {
+    id: "hayti",
+    pins: [
+      ["hayti-heritage-center", "Hayti Heritage Center", "hall"],
+      ["hayti-gateway", "Hayti Gateway", "arch"],
+      ["pauli-murray-center", "Pauli Murray Center", "hall"],
+      ["durham-athletic-park", "Durham Athletic Park", "field"],
+    ],
+  },
+  {
+    id: "rtp",
+    pins: [],
+  },
+];
+
+/** Three columns, west to east, each stacked north to south from its own start. */
+const COLUMNS: readonly { x: number; y: number; ids: readonly string[] }[] = [
+  { x: 20, y: 20, ids: ["the-eno", "duke", "walltown", "old-west-durham", "forest-hills"] },
+  { x: 210, y: 30, ids: ["north-durham", "trinity-park", "downtown", "transit", "hayti"] },
+  { x: 370, y: 130, ids: ["east-durham", "brightleaf", "american-tobacco", "rtp"] },
+];
+const ROW = 54;
+const GAP = 22;
+const heightOf = (p: (typeof PLACES)[number]) =>
+  Math.max(72, 56 + Math.ceil(p.pins.length / 2) * ROW);
+
+export const TILES: readonly Tile[] = COLUMNS.flatMap((col) => {
+  let y = col.y;
+  return col.ids.map((id) => {
+    const place = PLACES.find((p) => p.id === id) as (typeof PLACES)[number];
+    const tile = { id, x: col.x, y, w: TILE_W, h: heightOf(place) };
+    y += tile.h + GAP;
+    return tile;
+  });
+});
+
+/** One pin for each Landmark and Icon card, named on the map as the card names it. */
+export const PINS: readonly Pin[] = PLACES.flatMap((p) => {
+  const t = TILES.find((x) => x.id === p.id) as Tile;
+  const cols = Math.min(p.pins.length, 2);
+  const rows = Math.ceil(p.pins.length / cols);
+  return p.pins.map(([card, name, glyph], i) => ({
+    card,
+    name,
+    district: p.id,
+    glyph,
+    x: t.x + t.w / 2 + ((i % cols) - (cols - 1) / 2) * PIN_STEP,
+    y: t.y + t.h - 40 - (rows - 1 - Math.floor(i / cols)) * ROW,
+  }));
+});
 
 export interface Holder {
   player: string;
@@ -85,3 +220,15 @@ export function districtHolders(view: View): Record<string, Holder[]> {
 /** The text for one holder: "Ana 2/3", or "Ana complete". */
 export const holderText = (h: Holder, name: string) =>
   `${name} ${h.full ? "complete" : `${h.have}/${h.size}`}`;
+
+/** The Landmark and Icon cards built on any visible district, by card id (the pins to light). */
+export function litCards(view: View): Set<string> {
+  const out = new Set<string>();
+  for (const p of view.players)
+    for (const set of p.tableau)
+      for (const inst of [set.landmark, set.icon]) {
+        const id = inst ? view.cards[inst]?.id : undefined;
+        if (id) out.add(id);
+      }
+  return out;
+}
