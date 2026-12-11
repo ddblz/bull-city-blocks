@@ -29,7 +29,7 @@ function upgradeSet(
   return p.tableau.find(
     (set) =>
       set.district === district &&
-      isComplete(s, set) &&
+      (s.rules.upgrades.onIncomplete === true || isComplete(s, set)) &&
       (kind === "landmark" ? !set.landmark : set.landmark && !set.icon),
   );
 }

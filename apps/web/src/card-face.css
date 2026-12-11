@@ -306,3 +306,88 @@
 .card-face__art--pair img + img {
   border-left: 2px solid #6b4226;
 }
+
+/* Rent and wild families (#191): a banner (rent), a corner badge and a bottom ribbon (wild). Words at 10px or more. */
+.card-face__banner {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  background: var(--card-ink);
+  color: var(--on-card-ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.card-face__stripe {
+  display: block;
+  height: 0.3rem;
+}
+.card-face__banner-text {
+  padding: 0.1rem 0.2rem;
+  line-height: 1.2;
+}
+.card-face__badge {
+  position: absolute;
+  top: calc(28% + 0.3rem);
+  left: 0.3rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--card-ink);
+  border-radius: 50% 50% 50% 0;
+  box-shadow: 0 0 0 1.5px var(--surface-raised);
+}
+/* The banner pushes the band's 28% down by its own height, so a slimmer band keeps room for the text */
+.card-face--rent .card-face__band,
+.card-face--wild-rent .card-face__band {
+  flex-basis: 22%;
+}
+.card-face--wild-rent .card-face__badge {
+  top: calc(22% + 1.7rem);
+}
+/* The ribbon is a strip along the bottom; the value badge sits just above it so the two never overlap */
+.card-face__wild-ribbon {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0.1rem 0.3rem;
+  background: var(--card-ink);
+  color: var(--on-card-ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-align: center;
+  white-space: nowrap;
+}
+.card-face--wild .card-face__value,
+.card-face--wild-rent .card-face__value {
+  bottom: 1.7rem;
+}
+.card-face--wild .card-face__body,
+.card-face--wild-rent .card-face__body {
+  padding-bottom: 3.2rem;
+}
+.card-face--compact .card-face__banner,
+.card-face--compact .card-face__wild-ribbon {
+  font-size: 0.625rem; /* 10px: never smaller */
+  letter-spacing: 0.03em;
+}
+.card-face--compact .card-face__badge {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+/* The pinned-hand tab is too small for words: it keeps the rent stripe and the charcoal band */
+.card-face--tab .card-face__banner-text,
+.card-face--tab .card-face__wild-ribbon {
+  display: none;
+}
+.card-face--tab .card-face__badge {
+  display: none;
+}
+.card-face.card-face--tab .card-face__value {
+  bottom: auto;
+}

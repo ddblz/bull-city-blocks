@@ -4,6 +4,7 @@ import { createGame } from "./create-game";
 import { payableCards, totalValue } from "./payment";
 import { appealIn } from "./respond";
 import { nextUint32, seedRng } from "./rng";
+import type { RuleSet } from "./ruleset";
 import { baseRules, cardsIn, deepFreeze, durhamContent } from "./test-content";
 import { timeoutMove } from "./timeout";
 import { applyMove, awaitedPlayer, legalMoves } from "./turn";
@@ -28,7 +29,7 @@ const FULL_GAMES = 5;
 /** A full game ends by roundLimit (60 rounds); this only guards against a game that never ends. */
 const SAFETY_CAP = 100_000;
 const content = durhamContent();
-const rules = baseRules();
+const baseRuleSet = baseRules();
 
 /** Invariant 7: nobody is left waiting on a choice the engine should have made for them. */
 function shouldHaveAutoResolved(s: GameState): boolean {
@@ -66,7 +67,7 @@ function* endlessChoices(seed: number): Generator<number> {
 }
 
 /** Plays until the choices run out or the game ends, checking the invariants; returns the final state. */
-function play(n: number, seed: number, choices: Iterable<number>): GameState {
+function play(n: number, seed: number, choices: Iterable<number>, rules: RuleSet): GameState {
   const ids = Array.from({ length: n }, (_, i) => `p${i + 1}`);
   const created = createGame(rules, content, ids, `prop-${seed}`);
   if (!created.ok) throw new Error(created.error);
@@ -124,16 +125,16 @@ function play(n: number, seed: number, choices: Iterable<number>): GameState {
 
 // 8. All of the above, for every player count from 2 to 10: one test file per count
 // (invariants-<n>p.property.test.ts) so Vitest runs them in parallel.
-export function checkInvariants(n: number): void {
+export function checkInvariants(n: number, rules: RuleSet = baseRuleSet, label = ""): void {
   const runs = runsFor(n);
-  describe(`ARCHITECTURE §7 invariants (property-based), ${n} players`, () => {
+  describe(`ARCHITECTURE §7 invariants (property-based), ${n} players${label}`, () => {
     it(`hold over ${runs} random ${n}-player games capped at ${MAX_MOVES} moves`, () => {
       fc.assert(
         fc.property(
           fc.nat(),
           fc.array(fc.nat(), { minLength: MAX_MOVES, maxLength: MAX_MOVES }),
           (seed, choices) => {
-            play(n, seed, choices);
+            play(n, seed, choices, rules);
           },
         ),
         { numRuns: runs },
@@ -143,7 +144,7 @@ export function checkInvariants(n: number): void {
     it(`hold over ${FULL_GAMES} ${n}-player games played to the end (a win or the round-limit stall)`, () => {
       fc.assert(
         fc.property(fc.nat(), (seed) => {
-          const end = play(n, seed, endlessChoices(seed));
+          const end = play(n, seed, endlessChoices(seed), rules);
           expect(end.phase).toBe("gameOver");
           expect(end.result).not.toBeNull();
         }),

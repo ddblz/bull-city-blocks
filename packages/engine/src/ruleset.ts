@@ -8,6 +8,9 @@ import type { Result } from "./result";
 
 const count = z.number().int().min(0);
 
+/** `win.total` when a ruleset leaves it out. */
+export const DEFAULT_WIN_TOTAL = 5;
+
 /** Simulation metrics a variant's predictions can name (they match the sim's scalar metrics). */
 export const PREDICTION_METRICS = [
   "stallRate",
@@ -46,16 +49,24 @@ export const RuleSetSchema = z.strictObject({
   /**
    * §3.2 step 4 win condition. `"districts"` (base): `districtsToWin` complete districts.
    * `"builds"`: `buildsToWin` Landmarks and Icons on complete districts.
+   * `"total"`: complete districts plus builds reach `total`.
    */
   win: z
     .strictObject({
-      require: z.enum(["districts", "builds"]),
+      require: z.enum(["districts", "builds", "total"]),
       buildsToWin: positive,
+      /** `"total"` target; 5 when omitted (DEFAULT_WIN_TOTAL). */
+      total: positive.optional(),
     })
     .default({ require: "districts", buildsToWin: 3 }),
   roundLimit: positive,
   payments: z.strictObject({ giveChange: z.boolean(), autoPay: z.boolean() }),
-  upgrades: z.strictObject({ landmarkBonus: count, iconBonus: count }),
+  /** §4.3: `onIncomplete` (default false) lets a Landmark or Icon go on any set, not only a complete one. */
+  upgrades: z.strictObject({
+    landmarkBonus: count,
+    iconBonus: count,
+    onIncomplete: z.boolean().optional(),
+  }),
   autoPassDefault: z.boolean(),
   actions: z.strictObject({
     foodTruckRodeo: z.strictObject({ maxTargets }),
@@ -95,6 +106,9 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 /** Map-valued settings: an override may add a new key under these (checked against content later). */
 const MAP_PATHS = new Set(["deck.counts", "deck.values", "deck.rent"]);
 
+/** Optional settings (absent in base, with a default at the point of use): an override may add them. */
+const OPTIONAL_PATHS = new Set(["win.total", "upgrades.onIncomplete"]);
+
 /** Sets `path` (e.g. "actions.foodTruckRodeo.maxTargets") in a copy of `target`. The path must exist. */
 function applyOverride(target: unknown, path: string, value: unknown): Result<unknown> {
   const keys = path.split(".");
@@ -102,7 +116,8 @@ function applyOverride(target: unknown, path: string, value: unknown): Result<un
   let node: unknown = root;
   for (const [i, key] of keys.entries()) {
     const last = i === keys.length - 1;
-    const isMapKey = last && MAP_PATHS.has(keys.slice(0, -1).join("."));
+    const isMapKey =
+      last && (MAP_PATHS.has(keys.slice(0, -1).join(".")) || OPTIONAL_PATHS.has(path));
     if (!isObject(node) || (!Object.hasOwn(node, key) && !isMapKey)) {
       return { ok: false, error: `unknown override path "${path}"` };
     }

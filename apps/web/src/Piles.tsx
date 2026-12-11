@@ -41,11 +41,7 @@ export function Piles(props: { view: View; beat: Beat | null; beatView: View | n
         </span>
       </button>
       <div className="play-area" {...drop("area:play")}>
-        {beat ? (
-          <LayDown beat={beat} view={props.beatView ?? view} />
-        ) : (
-          <p className="play-area__label">Played cards go here</p>
-        )}
+        {beat && <LayDown beat={beat} view={props.beatView ?? view} />}
       </div>
       {open && (
         <Dialog label="Discard pile" onClose={() => setOpen(false)}>

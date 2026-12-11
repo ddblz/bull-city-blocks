@@ -38,9 +38,11 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** "Your game": the room's rules in one short paragraph. */
 export function gameSentence(rules: RuleSet, clock: boolean): string {
   const win =
-    rules.win.require === "builds"
-      ? `The first to ${plural(rules.win.buildsToWin, "build")} on complete districts wins.`
-      : `The first to complete ${plural(rules.districtsToWin, "district")} wins.`;
+    rules.win.require === "total"
+      ? `The first to ${rules.win.total ?? 5} complete districts and builds in total wins.`
+      : rules.win.require === "builds"
+        ? `The first to ${plural(rules.win.buildsToWin, "build")} on complete districts wins.`
+        : `The first to complete ${plural(rules.districtsToWin, "district")} wins.`;
   return [
     `${rules.players.min} to ${rules.players.max} players.`,
     `Draw ${rules.draw.perTurn}, play up to ${rules.playsPerTurn}, hand limit ${rules.hand.limit}.`,

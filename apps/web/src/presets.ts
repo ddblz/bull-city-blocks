@@ -28,6 +28,19 @@ export const PRESETS: readonly Preset[] = [
     art: "old-bull-durham-factory",
   },
   {
+    id: "combo-win",
+    name: "Combo win",
+    blurb:
+      "Districts and builds add up: five in total win, and upgrades can go on unfinished sets.",
+    art: "the-smokestack",
+  },
+  {
+    id: "quick-dash",
+    name: "Quick dash",
+    blurb: "Two complete districts win. A shorter game.",
+    art: "durham-station-clock",
+  },
+  {
     id: "rodeo-cap-4",
     name: "Rodeo cap 4",
     blurb: "Food Truck Rodeo and pair rents hit at most 4 players.",
