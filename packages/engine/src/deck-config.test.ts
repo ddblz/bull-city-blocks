@@ -30,28 +30,33 @@ describe("§5 deck overrides", () => {
   it("base produces exactly today's SPEC §4 deck: same instance ids and same shuffle", () => {
     const four = game(createGame(baseRules(), content, players(4), "golden"));
     expect(Object.keys(four.cards)).toEqual(Object.keys(buildDeck(content, 1)));
-    // Recorded from main before this change (PR #19): the shuffled deck began golden-belt,
-    // assessment, ninth-st. Since #5 the starting player (p3) draws those first two.
+    // Re-recorded for #160 (155-card deck): adding 16 upgrades changes the shuffle for this seed.
+    // The starting player is p1 and draws 2, so p1's hand has 7 cards.
     expect(four.deck[0]).toBe("ninth-st:1:1");
-    expect(four.players[2]?.hand.slice(-2)).toEqual(["golden-belt:1:1", "assessment:1:2"]);
-    expect(four.players[0]?.hand).toEqual([
-      "hostile-takeover:1:2",
-      "food-truck-rodeo:1:1",
-      "rent-north-durham-the-eno:1:2",
-      "walk-off-win:1:7",
-      "alston-ave:1:1",
+    expect(four.players[2]?.hand.slice(-2)).toEqual([
+      "cash-3:1:1",
+      "rent-old-west-durham-walltown:1:2",
     ]);
-    expect(four.currentPlayer).toBe("p3");
+    expect(four.players[0]?.hand).toEqual([
+      "walk-off-win:1:8",
+      "angier-ave:1:1",
+      "bull-city-wild:1:1",
+      "cash-5:1:2",
+      "walk-off-win:1:6",
+      "wild-trinity-park-forest-hills:1:1",
+      "cash-1:1:7",
+    ]);
+    expect(four.currentPlayer).toBe("p1");
     const eight = game(createGame(baseRules(), content, players(8), "golden"));
-    expect(Object.keys(eight.cards)).toHaveLength(278);
-    expect(eight.deck[0]).toBe("cash-1:1:4"); // p6 drew dbap and berkeley-st
-    expect(eight.players[5]?.hand.slice(-2)).toEqual(["dbap:1:1", "berkeley-st:1:1"]);
-    expect(eight.currentPlayer).toBe("p6");
+    expect(Object.keys(eight.cards)).toHaveLength(310);
+    expect(eight.deck[0]).toBe("rent-hike:1:1");
+    expect(eight.players[5]?.hand.slice(-2)).toEqual(["cash-3:1:3", "erwin-mill:2:1"]);
+    expect(eight.currentPlayer).toBe("p4");
   });
 
   it.each([
-    [4, 136, 6],
-    [8, 272, 12],
+    [4, 152, 6],
+    [8, 304, 12],
   ])(
     "counts: fewer-walk-offs at %i players has %i cards, %i Walk-Off Wins",
     (n, size, walkOffs) => {
@@ -64,7 +69,7 @@ describe("§5 deck overrides", () => {
   it("counts: appeal 0 removes every Appeal", () => {
     const s = game(setup({ "deck.counts.appeal": 0 }, 8));
     expect(instancesOf(s, "appeal")).toHaveLength(0);
-    expect(Object.keys(s.cards)).toHaveLength(278 - 8);
+    expect(Object.keys(s.cards)).toHaveLength(310 - 8);
   });
 
   it.each([4, 8])("values: cheap-takeover at %i players revalues every Hostile Takeover", (n) => {

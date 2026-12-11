@@ -20,7 +20,7 @@ const allCards = (s: GameState) => [
 describe("createGame", () => {
   it.each([2, 3, 4, 5, 6, 7, 8, 9, 10])("§3.1 sets up %i players", (n) => {
     const s = game(n);
-    const deckSize = n <= 5 ? 139 : 278;
+    const deckSize = n <= 5 ? 155 : 310;
     expect(Object.keys(s.cards)).toHaveLength(deckSize);
     // Everyone is dealt 5; the starting player has also drawn 2 for their first turn (§3.2).
     expect(s.players.map((p) => p.hand.length)).toEqual(
