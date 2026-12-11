@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import chained from "../../../rulesets/__fixtures__/chained.json" with { type: "json" };
 import cycleA from "../../../rulesets/__fixtures__/cycle-a.json" with { type: "json" };
@@ -91,6 +92,16 @@ describe("rulesets/base.json", () => {
     expect(r.win.total).toBeUndefined(); // omitted means DEFAULT_WIN_TOTAL
     expect(DEFAULT_WIN_TOTAL).toBe(5);
     expect(loadRuleset("combo-win", [baseJson, comboWin]).ok).toBe(true);
+  });
+
+  it.each([3, 4, 5, 6, 7])("combo-win-%i overrides only win.total", (t) => {
+    const sweep = JSON.parse(
+      readFileSync(new URL(`../../../rulesets/combo-win-${t}.json`, import.meta.url), "utf8"),
+    );
+    expect(sweep.extends).toBe("combo-win");
+    expect(sweep.overrides).toEqual({ "win.total": t });
+    const loaded = loadRuleset(`combo-win-${t}`, [baseJson, comboWin, sweep]);
+    expect(loaded.ok && loaded.value.win.total).toBe(t);
   });
 
   it("§4.3 upgrades.onIncomplete defaults to false", () => {
