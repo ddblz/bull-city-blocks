@@ -205,6 +205,7 @@ Every variant pull request **must include a simulation report** that compares th
 | `rodeo-cap-4` | Food Truck Rodeo and pair rent charge at most 4 players | `reports/rodeo-cap-4.md` |
 | `builds-win` | Win with 3 **builds** (`win.require: "builds"`, `win.buildsToWin: 3`) instead of 3 complete districts. A build is a Landmark or an Icon on one of your complete districts (a district with both counts 2; two sets of one district count once). It is checked like §3.2 step 4, even during another player's turn. A district that stops being complete loses its builds (§3.5). | `reports/builds-win.md` |
 | `cutthroat` | More steals and bigger hits: 4 Hostile Takeovers per deck copy that cost 1 play instead of 2 (`deck.counts.hostile-takeover: 4`, `actions.hostileTakeover.playCost: 1`), Buyout is free: you don't pay the card value (`actions.buyout.payCardValue: false`), Assessment capped at 8 (`actions.assessment.cap: 8`), 5 Food Truck Rodeos (`deck.counts.food-truck-rodeo: 5`). Same pace as base; more comebacks at 4–10 players. | `reports/cutthroat.md` |
+| `quick-dash` | Win with 2 complete districts (`districtsToWin: 2`) instead of 3. The room clock suggestion (45 s turn, 10 s response) is a room setting, not part of the ruleset. | `reports/quick-dash.md` |
 
 ### Large-table questions to test first
 "Every other player pays" effects get much stronger with 10 players: a Food Truck Rodeo at 10 players collects 18. The first variants should test `maxTargets` caps and the deck-copy thresholds, and possibly a 2-districts-to-win rule for 2 players later.

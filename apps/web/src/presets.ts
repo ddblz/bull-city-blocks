@@ -22,6 +22,18 @@ export const PRESETS: readonly Preset[] = [
     art: "old-bull-durham-factory",
   },
   {
+    id: "cutthroat",
+    name: "Cutthroat",
+    blurb: "More steals and bigger hits. Same pace as Classic.",
+    art: "hostile-takeover",
+  },
+  {
+    id: "quick-dash",
+    name: "Quick dash",
+    blurb: "Two complete districts win. A shorter game.",
+    art: "durham-station-clock",
+  },
+  {
     id: "rodeo-cap-4",
     name: "Rodeo cap 4",
     blurb: "Food Truck Rodeo and pair rents hit at most 4 players.",

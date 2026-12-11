@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
 import { CardFace } from "./CardFace";
+import css from "./card-face.css?raw";
 import type { Card, View } from "./types";
 
 /** A real PlayerView (districts and rules), and the card definitions from content/durham.json. */
@@ -47,9 +48,12 @@ describe("CardFace (#57)", () => {
     ["west-point-on-the-eno", "The Eno $2 West Point on the Eno 1: $1 · 2: $2 · Full: $4"],
     [
       "wild-old-west-durham-walltown",
-      "Old West Durham Walltown $1 Old West Durham / Walltown Wild Counts toward Old West Durham or Walltown.",
+      "Old West Durham Walltown $1 Old West Durham / Walltown Wild Counts toward Old West Durham or Walltown. WILD",
     ],
-    ["bull-city-wild", "Any district $0 Bull City Wild Counts as any district. Can't pay a debt."],
+    [
+      "bull-city-wild",
+      "Any district $0 Bull City Wild Counts as any district. Can't pay a debt. WILD",
+    ],
     ["carolina-theatre", "Landmark $3 Carolina Theatre +$3 rent on a complete district."],
     ["dpac", "Icon $4 DPAC +$4 rent on a complete district with a Landmark."],
     ["cash-5", "Cash $5 $5"],
@@ -61,11 +65,11 @@ describe("CardFace (#57)", () => {
     ["appeal", "Action $4 Appeal Cancel an action aimed at you. It can be Appealed back."],
     [
       "rent-old-west-durham-walltown",
-      "Old West Durham Walltown $1 Old West Durham / Walltown Rent Every other player pays rent on one of your Old West Durham or Walltown districts.",
+      "RENT Old West Durham Walltown $1 Old West Durham / Walltown Rent Every other player pays rent on one of your Old West Durham or Walltown districts.",
     ],
     [
       "wild-rent",
-      "Any district $3 Wild Rent One player of your choice pays rent on any one of your districts.",
+      "WILD RENT Any district $3 Wild Rent One player of your choice pays rent on any one of your districts. ANY DISTRICT",
     ],
   ])("%s shows its name, value, kind and text", (id, expected) => {
     expect(words(html(card(id)))).toBe(expected);
@@ -155,5 +159,52 @@ describe("CardFace (#57)", () => {
       expect(m, id).toContain("card-face__icon");
       expect(m, id).not.toContain("<img");
     }
+  });
+
+  describe("rent and wild families (#191)", () => {
+    const rent = "rent-old-west-durham-walltown";
+    it("a rent card shows the Rent banner and both district colours", () => {
+      const m = html(card(rent));
+      expect(m).toContain("card-face__banner");
+      expect(words(m)).toMatch(/^RENT /);
+      expect(m).toMatch(
+        /card-face__stripe" style="background:linear-gradient\(90deg, #D97706 0% 50%, #3B82F6 50%/,
+      );
+      expect(m).not.toContain("card-face__badge");
+    });
+    it("a wild property shows the Wild badge and ribbon, and no banner", () => {
+      for (const id of ["bull-city-wild", "wild-old-west-durham-walltown"]) {
+        const m = html(card(id));
+        expect(m).toContain("card-face__badge");
+        expect(m).toContain("card-face__wild-ribbon");
+        expect(words(m)).toMatch(/WILD$/);
+        expect(m).not.toContain("card-face__banner");
+      }
+      expect(html(card("wild-old-west-durham-walltown"))).toContain("#3B82F6");
+    });
+    it("Wild Rent shows both, with a rainbow and ANY DISTRICT", () => {
+      const m = html(card("wild-rent"));
+      expect(m).toContain("card-face__banner");
+      expect(m).toContain("card-face__badge");
+      expect(words(m)).toMatch(/^WILD RENT .* ANY DISTRICT$/);
+      expect(m).toContain("#dc2626");
+    });
+    it("the family label is present at compact size", () => {
+      expect(words(html(card(rent), { compact: true }))).toContain("RENT");
+      expect(words(html(card("bull-city-wild"), { compact: true }))).toContain("WILD");
+      expect(words(html(card("wild-rent"), { compact: true }))).toContain("ANY DISTRICT");
+    });
+    it("properties, actions, cash and landmarks have no family marks", () => {
+      for (const id of ["ninth-st", "walk-off-win", "cash-5", "carolina-theatre"]) {
+        expect(html(card(id))).not.toMatch(/card-face__(banner|badge|wild-ribbon)/);
+      }
+    });
+    it("the family words are never below 10px", () => {
+      const sizes = [
+        ...css.matchAll(/__(?:banner|wild-ribbon)[^{]*\{[^}]*font-size:\s*([\d.]+)rem/g),
+      ];
+      expect(sizes.length).toBeGreaterThan(0);
+      for (const m of sizes) expect(Number(m[1]) * 16).toBeGreaterThanOrEqual(10);
+    });
   });
 });

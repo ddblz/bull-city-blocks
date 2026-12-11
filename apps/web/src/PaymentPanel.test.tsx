@@ -60,3 +60,68 @@ describe("the payment panel (#101)", () => {
     expect(container.querySelectorAll(".pay-cards li")).toHaveLength(1);
   });
 });
+
+const ones = ["cash-1:1:1", "cash-1:1:2", "cash-1:1:3", "cash-1:1:4"];
+
+describe("stacks and groups in the payment panel (#195)", () => {
+  it("identical cards stack with a count", () => {
+    const { container } = panel(2, ones);
+    expect(container.querySelectorAll(".pay-stack")).toHaveLength(1);
+    expect(container.querySelector(".pay-stepper")?.textContent).toContain("× 4");
+  });
+
+  it("stepper selects n of m", () => {
+    const { container, getByLabelText } = panel(2, ones);
+    const more = getByLabelText(/Pay one more/);
+    fireEvent.click(more);
+    fireEvent.click(more);
+    expect(container.querySelector("output")?.textContent).toBe("pay 2 of 4");
+    expect(container.querySelector(".banner")?.textContent).toContain("Selected $2");
+    fireEvent.click(getByLabelText(/Pay one fewer/));
+    expect(container.querySelector("output")?.textContent).toBe("pay 1 of 4");
+  });
+
+  it("suggestion fills the stacks", () => {
+    const { container, getByText } = panel(2, ones);
+    fireEvent.click(getByText("Use suggestion"));
+    expect(container.querySelector("output")?.textContent).toBe("pay 2 of 4");
+  });
+
+  it("same move as individual picks", () => {
+    const viaStack = vi.fn();
+    const a = panel(2, ones, [], viaStack);
+    fireEvent.click(a.getByLabelText(/Pay one more/));
+    fireEvent.click(a.getByLabelText(/Pay one more/));
+    fireEvent.click(a.getByText("Pay $2"));
+    cleanup();
+    const single = vi.fn();
+    const { view } = owing(2, ones);
+    const b = render(<PaymentPanel payable={ones} view={view} nameOf={(p) => p} onPlay={single} />);
+    fireEvent.click(b.getByText("Use suggestion"));
+    fireEvent.click(b.getByText("Pay $2"));
+    expect(viaStack.mock.calls[0]?.[0]).toEqual(single.mock.calls[0]?.[0]);
+    expect(viaStack.mock.calls[0]?.[0]).toEqual({
+      type: "pay",
+      player: "p1",
+      cards: ones.slice(0, 2),
+    });
+  });
+
+  it("groups show subtotals", () => {
+    const { container } = panel(1, ["cash-1:1:1", "cash-3:1:1"], ["duke-1:1:1"]);
+    const groups = [...container.querySelectorAll(".pay-group")];
+    expect(groups[0]?.querySelector("summary")?.textContent).toContain("Bank, $4");
+    expect(groups[0]?.hasAttribute("open")).toBe(true);
+    expect(groups[1]?.hasAttribute("open")).toBe(false);
+    expect(groups[1]?.querySelector("summary")?.textContent).toMatch(/set, \$\d+, 1 card/);
+  });
+
+  it("Pay stays visible with many cards", () => {
+    const many = Array.from({ length: 24 }, (_, i) => `cash-${i + 1}:1:1`);
+    const { container } = panel(1, many);
+    const panelEl = container.querySelector(".pay-panel");
+    expect(panelEl?.querySelector(":scope > .pay-list")).not.toBeNull();
+    expect(panelEl?.querySelector(":scope > .banner")).not.toBeNull();
+    expect(panelEl?.querySelector(":scope > button.primary")).not.toBeNull();
+  });
+});

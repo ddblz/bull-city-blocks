@@ -9,6 +9,7 @@ import rodeoCap4 from "../../../rulesets/__fixtures__/rodeo-cap-4.json" with { t
 import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" with { type: "json" };
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
 import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
+import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
 import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { createGame } from "./create-game";
@@ -19,6 +20,7 @@ const files = [
   baseJson,
   rodeoCap4,
   cutthroat,
+  quickDash,
   upgradeRentUp,
   wildRent5,
   chained,
@@ -115,6 +117,22 @@ describe("loadRuleset", () => {
     expect(value.actions.assessment.cap).toBe(8);
     expect(value.predictions).toHaveLength(3);
     expect(value).toMatchObject({ roundLimit: 60, districtsToWin: 3, playsPerTurn: 3 });
+  });
+
+  it("§5 quick-dash wins with 2 complete districts and changes nothing else", () => {
+    const result = load("quick-dash");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.districtsToWin).toBe(2);
+    expect(result.value.predictions).toHaveLength(3);
+    const base = baseRules();
+    expect({
+      ...result.value,
+      id: base.id,
+      description: base.description,
+      hypothesis: undefined,
+      predictions: undefined,
+      districtsToWin: base.districtsToWin,
+    }).toEqual({ ...base, hypothesis: undefined, predictions: undefined });
   });
 
   it("§5 applies dotted-path overrides and keeps everything else from the parent", () => {

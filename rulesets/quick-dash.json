@@ -1,0 +1,12 @@
+{
+  "id": "quick-dash",
+  "extends": "base",
+  "description": "First to 2 complete districts",
+  "hypothesis": "roundsToWin is lower than base by at least 20% at 2–10 players; stallRate stays under 1%; comebackRate is the same or lower at 2–6 players.",
+  "predictions": [
+    { "metric": "roundsToWin", "players": [2, 10], "expect": "lower" },
+    { "metric": "stallRate", "players": [2, 10], "expect": "same" },
+    { "metric": "comebackRate", "players": [2, 6], "expect": "lower" }
+  ],
+  "overrides": { "districtsToWin": 2 }
+}
