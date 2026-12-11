@@ -272,6 +272,39 @@ describe("touch dragging (#121)", () => {
     expect(t.drop("set:p3:durham-station:1:1").getAttribute("data-drop-state")).toBe("valid");
   });
 
+  /** A touchmove on the page, and whether a listener cancelled it. */
+  const touchMove = () => {
+    const e = new Event("touchmove", { cancelable: true, bubbles: true });
+    window.dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+
+  it("touch drag blocks page scroll once lifted", () => {
+    const t = setup(buyoutTable);
+    const b = t.hand("buyout:1:1");
+    fireEvent.pointerDown(b, touch(500, 700));
+    // the listener is there from the first touch, before the long press (WebKit needs that)
+    expect(touchMove()).toBe(false); // not lifted yet: the page may still scroll
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS);
+    });
+    expect(touchMove()).toBe(true);
+    fireEvent.pointerUp(b, touch(500, 700));
+    expect(touchMove()).toBe(false); // released: scrolling is free again
+  });
+
+  it("swipe before the long press does not drag", () => {
+    const t = setup(buyoutTable);
+    const b = t.hand("buyout:1:1");
+    fireEvent.pointerDown(b, touch(500, 700));
+    fireEvent.pointerMove(b, touch(500, 640));
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS);
+    });
+    expect(t.container.querySelector(".drag-ghost")).toBeNull();
+    expect(touchMove()).toBe(false);
+  });
+
   it("a second finger is ignored", () => {
     const t = setup(buyoutTable);
     const b = hold(t, "buyout:1:1");
