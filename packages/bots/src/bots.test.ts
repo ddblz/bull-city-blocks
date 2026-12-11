@@ -14,6 +14,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
 import { adjustable, greedy, type Policy, playGame, Rng, random, scoreMoves } from "./index";
 
 declare const process: { env: Record<string, string | undefined> };
@@ -24,6 +25,9 @@ const loaded = loadRuleset("base", [base]);
 const parsed = parseContent(durham);
 if (!loaded.ok || !parsed.ok) throw new Error("bad fixtures");
 const rules: RuleSet = loaded.value;
+const builds = loadRuleset("builds-win", [base, buildsWin]);
+if (!builds.ok) throw new Error("bad builds-win fixture");
+const buildsRules: RuleSet = builds.value;
 const content: Content = parsed.value;
 
 /** Greedy and random alternate seats, starting with a different bot each game. */
@@ -132,8 +136,9 @@ describe("bots", () => {
   function holding(
     hand: string[],
     sets: { district: string; cards: string[]; landmark?: string }[],
+    ruleset: RuleSet = rules,
   ) {
-    const g = createGame(rules, content, ["p1", "p2"], "upgrades");
+    const g = createGame(ruleset, content, ["p1", "p2"], "upgrades");
     if (!g.ok) throw new Error(g.error);
     const s: GameState = JSON.parse(JSON.stringify(g.value));
     const me = s.players.find((p) => p.id === s.currentPlayer);
@@ -201,6 +206,88 @@ describe("bots", () => {
       [{ district: "duke", cards: [DUKE[0] as string] }],
     );
     expect(pick()).toEqual({ type: "bank", player: me.id, card: "golden-belt:1:1" });
+  });
+
+  it("§3.2 builds-win: plays an upgrade on a complete district first", () => {
+    const hand = ["golden-belt:1:1", "hillsborough-rd:1:1"];
+    const sets = [
+      { district: "duke", cards: DUKE },
+      { district: "old-west-durham", cards: [OWD[0] as string] },
+    ];
+    // Base rules finish the second district first; builds-win puts the Landmark on Duke first.
+    expect(holding(hand, sets).pick()).toMatchObject({ type: "playProperty" });
+    const { s, me, pick } = holding(hand, sets, buildsRules);
+    const move = pick();
+    expect(move).toEqual({
+      type: "playUpgrade",
+      player: me.id,
+      card: "golden-belt:1:1",
+      district: "duke",
+    });
+    expect(applyMove(s, move).ok).toBe(true);
+  });
+
+  it("builds-win: completes a district first while it holds an upgrade for it", () => {
+    const hand = ["golden-belt:1:1", "hillsborough-rd:1:1"];
+    const { me, pick } = holding(
+      hand,
+      [{ district: "old-west-durham", cards: [OWD[0] as string] }],
+      buildsRules,
+    );
+    expect(pick()).toMatchObject({
+      type: "playProperty",
+      player: me.id,
+      card: "hillsborough-rd:1:1",
+    });
+  });
+
+  it("builds-win: does not bank a Landmark while a complete district has no build", () => {
+    // An Icon can't go on a district without a Landmark, so base rules bank it.
+    const sets = [{ district: "duke", cards: DUKE }];
+    expect(holding(["dpac:1:1"], sets).pick()).toMatchObject({ type: "bank" });
+    expect(holding(["dpac:1:1"], sets, buildsRules).pick()).toMatchObject({ type: "endTurn" });
+    // With a build on every complete district, banking is allowed again.
+    const built = [{ district: "duke", cards: DUKE, landmark: "golden-belt:1:1" }];
+    const done = holding(["dpac:1:1", "cash-1:1:1"], built, buildsRules);
+    expect(done.s.rules.win.require).toBe("builds");
+  });
+
+  it("builds-win: keeps Landmarks and Icons when it discards", () => {
+    const discard = (ruleset: RuleSet) => {
+      const { s, me } = holding(["golden-belt:1:1", "cash-4:1:1"], [], ruleset);
+      s.phase = "discard";
+      return greedy(viewFor(s, me.id), legalMoves(s, me.id), new Rng("x"));
+    };
+    // The Landmark (value 3) is cheaper than the cash (4), so base rules discard it.
+    expect(discard(rules)).toMatchObject({ type: "discard", card: "golden-belt:1:1" });
+    expect(discard(buildsRules)).toMatchObject({ type: "discard", card: "cash-4:1:1" });
+  });
+
+  it("base rules: scores are unchanged", () => {
+    const hand = ["golden-belt:1:1", "dpac:1:1", "hillsborough-rd:1:1"];
+    const sets = [
+      { district: "duke", cards: DUKE },
+      { district: "old-west-durham", cards: [OWD[0] as string] },
+    ];
+    const { s, me } = holding(hand, sets);
+    const view = viewFor(s, me.id);
+    const legal = legalMoves(s, me.id);
+    const score = (m: Move) => scoreMoves(view, legal)[legal.indexOf(m)];
+    const find = (f: (m: Move) => boolean) => legal.find(f) as Move;
+    // complete (tier 12), then an upgrade for its rent (tier 8 + rent detail), bank (tier 2).
+    expect(score(find((m) => m.type === "playProperty"))).toBe(120);
+    expect(score(find((m) => m.type === "playUpgrade"))).toBeGreaterThan(80);
+    expect(score(find((m) => m.type === "playUpgrade"))).toBeLessThan(90);
+    expect(score(find((m) => m.type === "bank" && m.card === "dpac:1:1"))).toBe(20);
+    expect(score(find((m) => m.type === "endTurn"))).toBe(10);
+  });
+
+  it("builds-win: a seeded game replays identically", () => {
+    for (const n of [2, 4]) {
+      const seats = Array.from({ length: n }, () => greedy);
+      const a = playGame(buildsRules, content, seats, `builds-${n}`);
+      expect(playGame(buildsRules, content, seats, `builds-${n}`)).toEqual(a);
+    }
   });
 
   it("§6 adjustable at skill 10 plays greedy's move", () => {
