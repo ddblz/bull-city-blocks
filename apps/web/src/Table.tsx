@@ -24,7 +24,7 @@ import { Piles } from "./Piles";
 import { RecapPanel } from "./Recap";
 import { buildRecap } from "./recap";
 import { Seats } from "./Seats";
-import { type Picked, pick, selectedCard } from "./selection";
+import { canPickCards, type Picked, pick, selectedCard } from "./selection";
 import { useSuggestions } from "./suggestions-setting";
 import { TableBar } from "./TableBar";
 import { wonWith } from "./table-summary";
@@ -79,8 +79,10 @@ export function Table({ state, send, room, link, changes }: Props) {
     <MoveButton move={groups.endTurn} label="End turn" onPlay={play} primary />
   );
   const me = view.players.find((p) => p.id === view.viewer);
-  const selected = selectedCard(picked, view.turn, me?.hand ?? []);
   const myMove = game.awaiting?.seat === state.seat;
+  // Nothing is selected or lit unless the room waits on you to play or discard (#194).
+  const live = canPickCards(game.awaiting, state.seat, playback.busy);
+  const selected = live ? selectedCard(picked, view.turn, me?.hand ?? []) : null;
   // Something needs you (your move, a payment, a response): bring the table back into view.
   useEffect(() => {
     if (myMove) setTab("table");
@@ -95,7 +97,9 @@ export function Table({ state, send, room, link, changes }: Props) {
   const debt = view.pending[0]?.type === "debt" ? view.pending[0] : null;
   // Drag a card (or select one) and its legal targets light up (#119).
   const [hints] = useSuggestions();
-  const [asking, setAsking] = useState<{ card: string; candidates: Move[] } | null>(null);
+  const [askingNow, setAsking] = useState<{ card: string; candidates: Move[] } | null>(null);
+  const inHand = (card: string) => me?.hand?.includes(card) ?? false;
+  const asking = live && askingNow && inHand(askingNow.card) ? askingNow : null;
   const movesFor = (card: string): Move[] => [
     ...(groups.flows[card] ?? []),
     ...(groups.hand[card]?.play ? [groups.hand[card].play as Move] : []),
@@ -108,7 +112,16 @@ export function Table({ state, send, room, link, changes }: Props) {
   const cardName = (card: string) => view.cards[card]?.name ?? "Card";
   // The live region (#121): what is being played, the choices, the result.
   const [said, say] = useState("");
-  const [aim, setAim] = useState<{ card: string; target: string } | null>(null);
+  const [aimNow, setAim] = useState<{ card: string; target: string; turn: number } | null>(null);
+  // Once nothing can be played, what was chosen is forgotten, not just hidden: it must not return (#194).
+  useEffect(() => {
+    if (!live) {
+      setPicked(null);
+      setAim(null);
+      setAsking(null);
+    }
+  }, [live]);
+  const aim = live && aimNow && aimNow.turn === view.turn && inHand(aimNow.card) ? aimNow : null;
   const dropOn = (card: string, target: string) => {
     const step = resolveDrop(dropMoves(card), view, target);
     const name = cardName(card);
@@ -128,19 +141,25 @@ export function Table({ state, send, room, link, changes }: Props) {
       setAsking({ card, candidates: droppedOn(dropMoves(card), view, target) });
     }
   };
-  const { drag, bind } = useCardDrag(
-    laptop && open === null && asking === null,
+  const { drag, bind, cancel } = useCardDrag(
+    live && laptop && open === null && asking === null,
     (card) => dropTargets(dropMoves(card), view),
     dropOn,
   );
-  const armed = asking ? null : (drag?.card ?? aim?.card ?? (laptop ? selected : null));
+  // A drag whose card has left the hand is over (#194).
+  const heldCard = drag?.card;
+  const heldGone = heldCard !== undefined && !inHand(heldCard);
+  useEffect(() => {
+    if (heldGone) cancel();
+  }, [heldGone, cancel]);
+  const armed = asking || heldGone ? null : (drag?.card ?? aim?.card ?? (laptop ? selected : null));
   const armedMoves = armed ? movesFor(armed) : [];
   const armedDrops = armed ? dropMoves(armed) : [];
   const dropInfo = {
     targets: dropTargets(armedDrops, view),
     suggested: hints ? suggestedTargets(armedMoves, view) : [],
-    hover: drag?.hover ?? aim?.target ?? null,
-    dragging: drag !== null,
+    hover: (heldGone ? null : drag?.hover) ?? aim?.target ?? null,
+    dragging: drag !== null && !heldGone,
     labels: armed ? outcomeLabels(armed, armedDrops, view) : {},
     names: Object.fromEntries(
       [...dropTargets(armedDrops, view)].map((id) => [id, targetName(id, view, nameOf)]),
@@ -157,7 +176,7 @@ export function Table({ state, send, room, link, changes }: Props) {
   const startAim = (card: string): boolean => {
     const first = laptop && open === null && !asking ? aimable(card)[0] : undefined;
     if (first === undefined) return false;
-    setAim({ card, target: first });
+    setAim({ card, target: first, turn: view.turn });
     say(`${cardName(card)}: choose a target. Arrow keys move, Enter plays, Escape cancels.`);
     return true;
   };
@@ -173,7 +192,7 @@ export function Table({ state, send, room, link, changes }: Props) {
       const step = /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0;
       if (step !== 0 && all.length > 0) {
         const target = all[(at + step + all.length) % all.length] ?? aim.target;
-        setAim({ card: aim.card, target });
+        setAim({ card: aim.card, target, turn: view.turn });
         say(`${dropInfo.names[target] ?? target}: ${dropInfo.labels[target] ?? ""}`);
       } else if (e.key === "Enter") dropOn(aim.card, aim.target);
       else if (e.key === "Escape") {
@@ -273,7 +292,7 @@ export function Table({ state, send, room, link, changes }: Props) {
       data-tab={tab}
       data-selected={selected !== null}
       data-armed={armed !== null ? "" : undefined}
-      data-dragging={drag !== null ? "" : undefined}
+      data-dragging={drag !== null && !heldGone ? "" : undefined}
       onClickCapture={onTapTarget}
     >
       <TableBar
@@ -388,7 +407,7 @@ export function Table({ state, send, room, link, changes }: Props) {
             onFlow={startFlow}
             endTurn={endTurn}
             bind={bind}
-            lifted={drag?.card}
+            lifted={heldGone ? undefined : drag?.card}
             onAim={startAim}
           />
           {asking && (
@@ -429,7 +448,7 @@ export function Table({ state, send, room, link, changes }: Props) {
         />
       )}
       {mapOpen && <MapPanel view={view} nameOf={nameOf} onClose={() => setMapOpen(false)} />}
-      {drag && <DragGhost drag={drag} view={view} />}
+      {drag && !heldGone && <DragGhost drag={drag} view={view} />}
       <p className="sr-only" role="status" aria-live="polite">
         {said}
       </p>

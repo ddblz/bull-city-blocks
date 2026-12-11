@@ -50,4 +50,20 @@ describe("BuildsMap (#179)", () => {
     const { container } = show();
     expect(container.querySelector(".builds-map")?.hasAttribute("data-still")).toBe(true);
   });
+
+  it("caption names districts and builds under total", () => {
+    const view = buildsView();
+    const caption = (require: "districts" | "builds" | "total") => {
+      const v = { ...view, rules: { ...view.rules, win: { ...view.rules.win, require } } };
+      const { container, unmount } = render(
+        <BuildsMap view={v} winner="p1" nameOf={(p) => p.toUpperCase()} />,
+      );
+      const text = container.querySelector(".why")?.textContent;
+      unmount();
+      return text;
+    };
+    expect(caption("districts")).toMatch(/^P1’s complete districts: /);
+    expect(caption("builds")).toMatch(/^P1’s complete districts: /);
+    expect(caption("total")).toMatch(/^P1’s complete districts and builds: /);
+  });
 });

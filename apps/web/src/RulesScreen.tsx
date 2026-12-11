@@ -1,11 +1,11 @@
-import { type Content, loadRuleset } from "@bull-city-blocks/engine";
+import { type Content, DEFAULT_WIN_TOTAL, loadRuleset } from "@bull-city-blocks/engine";
 import { useRef } from "react";
 import { artUrl } from "./card-art";
 import { resolveRules, valueAt } from "./config-form";
 import { isRecommended, PRESET_GROUPS, type Preset, presetFor } from "./presets";
 import { RulesEditor, useRulesDraft, VariantExport } from "./RulesEditor";
 import { changesFrom, gameSentence } from "./rules-summary";
-import { TUNE, TuneRow } from "./tune";
+import { TUNE, TuneRow, winControl } from "./tune";
 
 type Overrides = Record<string, unknown>;
 export interface Configure {
@@ -73,11 +73,13 @@ export function RulesScreen(props: {
     if (!same) props.onConfigure(o);
     props.onClose();
   };
+  const current = (path: string) =>
+    path === "win.total" ? (d.current(path) ?? DEFAULT_WIN_TOTAL) : d.current(path);
   const row = (c: (typeof TUNE)[number]) => (
     <TuneRow
       key={c.label}
       c={c}
-      current={d.current}
+      current={current}
       preset={(path) => valueAt(d.defaults, path)}
       changed={(path) => path in d.draft}
       edit={d.editAll}
@@ -172,7 +174,7 @@ export function RulesScreen(props: {
             <>
               <h2>Tune it</h2>
               <div className="tune">
-                {TUNE.slice(0, 4).map(row)}
+                {[winControl(d.current("win.require")), ...TUNE.slice(1, 4)].map(row)}
                 {turnClock}
                 {TUNE.slice(4).map(row)}
               </div>
