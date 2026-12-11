@@ -29,8 +29,32 @@ export interface FaceModel {
   bandText: string;
   /** The ladder or effect lines under the name. */
   lines: string[];
+  /** The look-alike family (#191): who is a Rent, a Wild property or a Wild Rent; null for every other card. */
+  family: Family | null;
   /** Read aloud: the name, kind, value and the lines. */
   description: string;
+}
+
+/** Rent and wild cards look alike, so each family gets its own words and shapes on the face (#191). */
+export type Family = "rent" | "wild" | "wild-rent";
+
+export interface FamilyMark {
+  family: Family;
+  /** The banner across the top of a rent card; null when the card has none. */
+  banner: string | null;
+  /** The ribbon along the bottom of a wild card; null when the card has none. */
+  ribbon: string | null;
+  /** The two district colours of a pair, for the stripe and badge; empty means "any district" (a rainbow). */
+  colors: string[];
+}
+
+export function familyMark(card: Card): FamilyMark | null {
+  if (card.kind !== "wild" && card.kind !== "rent") return null;
+  const colors = card.districts === "any" ? [] : card.districts.map(districtColor);
+  if (card.kind === "wild") return { family: "wild", banner: null, ribbon: "WILD", colors };
+  return card.districts === "any"
+    ? { family: "wild-rent", banner: "WILD RENT", ribbon: "ANY DISTRICT", colors }
+    : { family: "rent", banner: "RENT", ribbon: null, colors };
 }
 
 const TAGS: Record<Card["kind"], string> = {
@@ -53,14 +77,23 @@ const part = (id: string, view: FaceView): BandPart => ({
 export const ladderText = (rent: readonly number[]) =>
   rent.map((r, i) => `${i === rent.length - 1 ? "Full" : i + 1}: $${r}`).join(" · ");
 
-type Draft = Omit<FaceModel, "description">;
+type Draft = Omit<FaceModel, "description" | "family">;
 
 function describe(m: Draft): FaceModel {
   const where = m.band.length ? ` for ${m.band.map((b) => b.text).join(" or ")}` : "";
-  return { ...m, description: [m.name, `${m.tag}${where}`, m.value, ...m.lines].join(". ") };
+  return {
+    ...m,
+    family: null,
+    description: [m.name, `${m.tag}${where}`, m.value, ...m.lines].join(". "),
+  };
 }
 
 export function faceModel(card: Card, view: FaceView): FaceModel {
+  const m = faceModelBase(card, view);
+  return { ...m, family: familyMark(card)?.family ?? null };
+}
+
+function faceModelBase(card: Card, view: FaceView): FaceModel {
   const { upgrades, rent } = view.rules;
   const base = { kind: card.kind, tag: TAGS[card.kind], name: card.name, value: `$${card.value}` };
   const plain = { band: [], bandText: "" };

@@ -54,7 +54,7 @@ const PAIRS: [text: string, background: string][] = [
   ["--tertiary", "--surface-sunken"],
   ["--on-tertiary", "--tertiary"],
   ["--on-tertiary-container", "--tertiary-container"],
-  ["--on-card-ink", "--card-ink"],
+  ["--on-card-ink", "--card-ink"], // also the rent banner and wild ribbon (#191)
   // The table surface (#116): text on the felt and on its wood rim
   ["--on-felt", "--table-felt"],
   ["--on-felt-muted", "--table-felt"],

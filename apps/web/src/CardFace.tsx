@@ -1,6 +1,6 @@
 import "./card-face.css";
 import { artUrl } from "./card-art";
-import { faceModel } from "./card-face";
+import { faceModel, familyMark } from "./card-face";
 import { ICON_PATHS } from "./card-icons";
 import type { Card, View } from "./types";
 
@@ -17,6 +17,16 @@ interface Props {
   tab?: boolean;
 }
 
+const RAINBOW = ["#dc2626", "#f59e0b", "#16a34a", "#2563eb", "#7c3aed"];
+
+/** A hard-edged stripe of the pair's two district colours, or a rainbow for "any district" (#191). */
+function stripe(colors: string[], angle = 90) {
+  const cs = colors.length ? colors : RAINBOW;
+  const step = 100 / cs.length;
+  const stops = cs.map((c, i) => `${c} ${i * step}% ${(i + 1) * step}%`).join(", ");
+  return { background: `linear-gradient(${angle}deg, ${stops})` };
+}
+
 /** A card's face (#57): a 5:7 card with its district band, value badge, name, rent ladder or effect. */
 export function CardFace({
   card,
@@ -27,6 +37,7 @@ export function CardFace({
   tab = false,
 }: Props) {
   const m = faceModel(card, view);
+  const fam = familyMark(card);
   const small = compact || tab;
   // A property shows its district's picture, a pair wild shows both districts' (#165); the rest use their own file.
   const arts =
@@ -42,10 +53,16 @@ export function CardFace({
       : m.band[0] && { background: m.band[0].background, color: m.band[0].color };
   return (
     <div
-      className={`card-face card-face--${m.kind}${small ? " card-face--compact" : ""}${tab ? " card-face--tab" : ""}${art ? " card-face--has-art" : ""}${selected ? " is-selected" : ""}${complete ? " is-complete" : ""}`}
+      className={`card-face card-face--${m.kind}${small ? " card-face--compact" : ""}${tab ? " card-face--tab" : ""}${art ? " card-face--has-art" : ""}${fam ? ` card-face--${fam.family}` : ""}${selected ? " is-selected" : ""}${complete ? " is-complete" : ""}`}
       role="img"
       aria-label={m.description}
     >
+      {fam?.banner && (
+        <div className="card-face__banner" aria-hidden="true">
+          <span className="card-face__stripe" style={stripe(fam.colors)} />
+          <span className="card-face__banner-text">{fam.banner}</span>
+        </div>
+      )}
       <div className="card-face__band" style={bandStyle} aria-hidden="true">
         {m.band.length > 1
           ? m.band.map((b) => (
@@ -93,6 +110,14 @@ export function CardFace({
             </span>
           ))}
       </div>
+      {fam && fam.family !== "rent" && (
+        <span className="card-face__badge" style={stripe(fam.colors, 135)} aria-hidden="true" />
+      )}
+      {fam?.ribbon && (
+        <span className="card-face__wild-ribbon" aria-hidden="true">
+          {fam.ribbon}
+        </span>
+      )}
       {m.kind === "action" && <span className="card-face__ribbon" aria-hidden="true" />}
     </div>
   );
