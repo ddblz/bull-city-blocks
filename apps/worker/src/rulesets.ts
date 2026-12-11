@@ -1,4 +1,5 @@
 import base from "../../../rulesets/base.json" with { type: "json" };
+import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
 import rodeoCap4 from "../../../rulesets/rodeo-cap-4.json" with { type: "json" };
 import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 
@@ -6,4 +7,4 @@ import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" }
  * Every committed ruleset, bundled into the Worker (it can't list a directory at run time).
  * do.test.ts fails if a file in rulesets/ is missing here.
  */
-export const RULESETS: readonly unknown[] = [base, rodeoCap4, wildRent5];
+export const RULESETS: readonly unknown[] = [base, buildsWin, rodeoCap4, wildRent5];

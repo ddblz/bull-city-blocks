@@ -50,6 +50,33 @@ export function completeDistricts(s: GameState, player: PlayerId): Set<string> {
   );
 }
 
+/** Builds: each Landmark or Icon on one of the player's complete districts (two sets of a district count once). */
+export function builds(s: GameState, player: PlayerId): number {
+  const done = completeDistricts(s, player);
+  const counted = new Set<string>();
+  let n = 0;
+  for (const set of playerOf(s, player).tableau) {
+    if (!isComplete(s, set) || !done.has(set.district)) continue;
+    for (const [kind, card] of [
+      ["landmark", set.landmark],
+      ["icon", set.icon],
+    ] as const) {
+      if (card === undefined) continue;
+      const key = `${set.district}:${kind}`;
+      if (counted.has(key)) continue;
+      counted.add(key);
+      n += 1;
+    }
+  }
+  return n;
+}
+
+/** §3.2 step 4: has this player met the ruleset's win condition? */
+function hasWon(s: GameState, player: PlayerId): boolean {
+  if (s.rules.win.require === "builds") return builds(s, player) >= s.rules.win.buildsToWin;
+  return completeDistricts(s, player).size >= s.rules.districtsToWin;
+}
+
 function endGame(s: GameState, result: PlayerId | "stall", events: GameEvent[]): void {
   s.phase = "gameOver";
   s.result = result;
@@ -207,7 +234,7 @@ export function applyMove(
 
   // §3.2 step 4: the win check runs after every move, for every player.
   if (s.phase !== "gameOver") {
-    const winner = s.players.find((x) => completeDistricts(s, x.id).size >= s.rules.districtsToWin);
+    const winner = s.players.find((x) => hasWon(s, x.id));
     if (winner) endGame(s, winner.id, events);
     else if (s.phase === "play" && s.playsRemaining === 0) endPlay(s, events);
   }

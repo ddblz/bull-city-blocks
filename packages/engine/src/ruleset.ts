@@ -43,6 +43,16 @@ export const RuleSetSchema = z.strictObject({
   draw: z.strictObject({ perTurn: count, emptyHand: count }),
   playsPerTurn: positive,
   districtsToWin: positive,
+  /**
+   * §3.2 step 4 win condition. `"districts"` (base): `districtsToWin` complete districts.
+   * `"builds"`: `buildsToWin` Landmarks and Icons on complete districts.
+   */
+  win: z
+    .strictObject({
+      require: z.enum(["districts", "builds"]),
+      buildsToWin: positive,
+    })
+    .default({ require: "districts", buildsToWin: 3 }),
   roundLimit: positive,
   payments: z.strictObject({ giveChange: z.boolean(), autoPay: z.boolean() }),
   upgrades: z.strictObject({ landmarkBonus: count, iconBonus: count }),
