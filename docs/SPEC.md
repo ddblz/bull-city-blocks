@@ -132,7 +132,7 @@ The names are flavor only. Any Landmark works on any eligible district, and so d
 
 | Type | Count | Value | Cards |
 |---|---|---|---|
-| **Landmark** (+3) | 18 | 3 | Carolina Theatre, Museum of Life and Science, Durham Central Park, Hayti Heritage Center, Golden Belt, Sarah P. Duke Gardens, Durham Farmers' Market, Bennett Place, Erwin Mill, Duke Homestead, Stagville, West Point on the Eno, Duke Lemur Center, Maplewood Cemetery, Durham Athletic Park, Pauli Murray Center, Rock Quarry Park, Durham County Courthouse |
+| **Landmark** (+3) | 18 | 3 | Carolina Theatre, Museum of Life and Science, Durham Central Park, Hayti Heritage Center, Golden Belt, Sarah P. Duke Gardens, Durham Farmers' Market, Bennett Place, Erwin Mill, Duke Homestead, Stagville, Eno River State Park, Duke Lemur Center, Maplewood Cemetery, Durham Athletic Park, Pauli Murray Center, Rock Quarry Park, Durham County Courthouse |
 | **Icon** (+4, needs a Landmark) | 12 | 4 | DPAC, DBAP, Duke Chapel, The Water Tower, Major the Bull, Cameron Indoor Stadium, Hill Building, The Smokestack, Old Bull Durham Factory, Eno River Footbridge, Durham Station Clock, Hayti Gateway |
 
 ### 4.4 Cash: 24 cards
