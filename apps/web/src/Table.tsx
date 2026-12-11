@@ -363,7 +363,7 @@ export function Table({ state, send, room, link, changes }: Props) {
             ids={me.hand ?? []}
             view={view}
             groups={groups}
-            selected={selected}
+            selected={asking ? null : selected}
             open={open}
             // The click that ends a drag lands here once the prompt is open; it must not select the card.
             onSelect={(id) => !asking && setPicked(pick(selected, id, view.turn))}
