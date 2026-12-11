@@ -28,6 +28,12 @@ export const PRESETS: readonly Preset[] = [
     art: "old-bull-durham-factory",
   },
   {
+    id: "cutthroat",
+    name: "Cutthroat",
+    blurb: "More steals and bigger hits. Same pace as Classic.",
+    art: "hostile-takeover",
+  },
+  {
     id: "family-table",
     name: "Family table",
     blurb: "No steals or targeted attacks. Swap Meet trades stay.",

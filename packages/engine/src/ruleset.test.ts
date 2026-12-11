@@ -10,6 +10,7 @@ import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" wit
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
 import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
+import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
 import familyTable from "../../../rulesets/family-table.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
 import slowBurn from "../../../rulesets/slow-burn.json" with { type: "json" };
@@ -23,6 +24,7 @@ const files = [
   baseJson,
   familyTable,
   rodeoCap4,
+  cutthroat,
   bigTable,
   quickDash,
   slowBurn,
@@ -129,6 +131,18 @@ describe("loadRuleset", () => {
     expect({ ...result.value, ...baseRules(), deck: result.value.deck, id: "x" }).toMatchObject({
       hand: baseRules().hand,
     });
+  });
+
+  it("§5 cutthroat steals more and hits harder, and changes nothing else", () => {
+    const result = load("cutthroat");
+    if (!result.ok) throw new Error(result.error);
+    const { value } = result;
+    expect(value.deck.counts).toEqual({ "hostile-takeover": 4, "food-truck-rodeo": 5 });
+    expect(value.actions.hostileTakeover.playCost).toBe(1);
+    expect(value.actions.buyout.payCardValue).toBe(false);
+    expect(value.actions.assessment.cap).toBe(8);
+    expect(value.predictions).toHaveLength(3);
+    expect(value).toMatchObject({ roundLimit: 60, districtsToWin: 3, playsPerTurn: 3 });
   });
 
   it("§5 family-table removes the steals and targeted attacks but keeps Swap Meet", () => {
