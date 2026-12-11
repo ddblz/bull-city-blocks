@@ -103,6 +103,29 @@ describe("flow status", () => {
   });
 });
 
+describe("extractCriteria headings", () => {
+  it("parses ## Acceptance criteria", () => {
+    expect(extractCriteria("## Acceptance criteria\n- [ ] a\n")).toEqual(["a"]);
+  });
+  it("parses ### Acceptance criteria", () => {
+    expect(extractCriteria("### Acceptance criteria\n- [ ] a\n- [x] b\n")).toEqual(["a", "b"]);
+  });
+  it("returns nothing when the section is missing", () => {
+    expect(extractCriteria("## Why\n- [ ] not a criterion\n")).toEqual([]);
+  });
+  it("ends the section at the next ## or ### heading", () => {
+    expect(extractCriteria("### Acceptance criteria\n- [ ] a\n### Test plan\n- [ ] b\n")).toEqual([
+      "a",
+    ]);
+    expect(extractCriteria("## Acceptance criteria\n- [ ] a\n### Test plan\n- [ ] b\n")).toEqual([
+      "a",
+    ]);
+    expect(extractCriteria("### Acceptance criteria\n- [ ] a\n## Test plan\n- [ ] b\n")).toEqual([
+      "a",
+    ]);
+  });
+});
+
 describe("helpers", () => {
   it("picks an open PR over a newer merged one, else the newest", () => {
     const merged = pr({ number: 9, state: "closed", merged: true });
