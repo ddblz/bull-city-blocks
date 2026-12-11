@@ -1,0 +1,146 @@
+import { show } from "./rules-summary";
+
+/** A plain-language setting on the rules screen (#185). Its `paths` are the same override paths the Advanced form uses. */
+export interface Control {
+  label: string;
+  hint: string;
+  paths: string[];
+  kind: "step" | "switch" | "cap";
+  /** Steppers: the smallest value the schema accepts. */
+  min?: number;
+}
+
+export const TUNE: readonly Control[] = [
+  {
+    label: "Districts to win",
+    hint: "Complete districts that end the game.",
+    paths: ["districtsToWin"],
+    kind: "step",
+    min: 1,
+  },
+  {
+    label: "Cards drawn each turn",
+    hint: "Draw this many at the start of a turn.",
+    paths: ["draw.perTurn"],
+    kind: "step",
+    min: 0,
+  },
+  {
+    label: "Plays per turn",
+    hint: "Properties, cash and actions you may play.",
+    paths: ["playsPerTurn"],
+    kind: "step",
+    min: 1,
+  },
+  {
+    label: "Hand limit",
+    hint: "Discard down to this at the end of a turn.",
+    paths: ["hand.limit"],
+    kind: "step",
+    min: 0,
+  },
+  {
+    label: "Change is given",
+    hint: "Overpaying returns change.",
+    paths: ["payments.giveChange"],
+    kind: "switch",
+  },
+  {
+    label: "Rent and Rodeo hit",
+    hint: "Who one rent or Rodeo play can charge.",
+    paths: ["actions.foodTruckRodeo.maxTargets", "rent.pair.maxTargets"],
+    kind: "cap",
+  },
+];
+
+/** The cap a host gets when they pick "Up to N" (the Advanced form's "unlimited" box starts at the same 4). */
+const DEFAULT_CAP = 4;
+
+export interface TuneProps {
+  /** The value now, with the draft applied. */
+  current: (path: string) => unknown;
+  /** The chosen preset's value. */
+  preset: (path: string) => unknown;
+  changed: (path: string) => boolean;
+  edit: (pairs: [string, unknown][]) => void;
+}
+
+/** One row: label, hint, the control, and "Was: …" tinted gold when it differs from the preset. */
+export function TuneRow({ c, ...p }: { c: Control } & TuneProps) {
+  const [first = ""] = c.paths;
+  const changed = c.paths.some(p.changed);
+  const value = p.current(first);
+  const cap = (c.paths.map(p.current).find((v) => v !== null) as number | undefined) ?? null;
+  const set = (v: unknown) => p.edit(c.paths.map((path) => [path, v]));
+  const id = `tune-${first}`;
+  return (
+    <div className={changed ? "tune-row changed" : "tune-row"}>
+      <div className="tune-text">
+        <span>{c.label}</span>
+        <small>
+          {c.hint}
+          {changed && (
+            <b className="was">
+              {" "}
+              Was: {[...new Set(c.paths.map((x) => show(p.preset(x))))].join(" / ")}
+            </b>
+          )}
+        </small>
+      </div>
+      {c.kind === "step" && (
+        <span className="stepper">
+          <button
+            type="button"
+            aria-label={`Fewer: ${c.label}`}
+            onClick={() => set(Math.max(c.min ?? 0, Number(value) - 1))}
+          >
+            −
+          </button>
+          <input
+            type="number"
+            aria-label={c.label}
+            min={c.min}
+            value={String(value ?? "")}
+            onChange={(e) => set(e.target.value === "" ? null : Number(e.target.value))}
+          />
+          <button
+            type="button"
+            aria-label={`More: ${c.label}`}
+            onClick={() => set(Number(value) + 1)}
+          >
+            +
+          </button>
+        </span>
+      )}
+      {c.kind === "switch" && (
+        <input
+          type="checkbox"
+          role="switch"
+          className="switch"
+          aria-label={c.label}
+          checked={value === true}
+          aria-checked={value === true}
+          onChange={(e) => set(e.target.checked)}
+        />
+      )}
+      {c.kind === "cap" && (
+        <fieldset className="two-way">
+          <legend className="sr-only">{c.label}</legend>
+          <label>
+            <input type="radio" name={id} checked={cap === null} onChange={() => set(null)} />
+            <span>Everyone</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name={id}
+              checked={cap !== null}
+              onChange={() => set(DEFAULT_CAP)}
+            />
+            <span>Up to {cap ?? DEFAULT_CAP}</span>
+          </label>
+        </fieldset>
+      )}
+    </div>
+  );
+}
