@@ -74,6 +74,9 @@ export function formFields(rules: RuleSet): Field[] {
         walk(sub, `${path}.${key}`, section, (value as Record<string, unknown>)?.[key]);
     else if (type === "default" && schema.def.innerType)
       walk(schema.def.innerType, path, section, value, nullable);
+    else if (type === "optional" && schema.def.innerType && path === ".win.total")
+      // The one optional setting with a plain-language stepper (#249); it mirrors in Advanced.
+      walk(schema.def.innerType, path, section, value, nullable);
     else if (type === "nullable" && schema.def.innerType)
       walk(schema.def.innerType, path, section, value, true);
     else if (type === "array" && schema.def.element && Array.isArray(value))
