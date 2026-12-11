@@ -48,6 +48,8 @@ export function TableBar(props: {
   onMenu: () => void;
   onLog: () => void;
   onMap: () => void;
+  /** A must-answer box minimized to a chip (#238): "Pay $4", "Respond". */
+  answer?: { label: string; onOpen: () => void } | null | undefined;
   /** The speed icon and its popover; the speed-up button and the speed choice. */
   speed: ReactNode;
 }) {
@@ -63,6 +65,11 @@ export function TableBar(props: {
         <span className="wide"> · Round {view.round}</span>
       </span>
       {props.myTurn && <span className="turn-pill">Your turn</span>}
+      {props.answer && (
+        <button type="button" className="text-btn answer-chip" onClick={props.answer.onOpen}>
+          {props.answer.label}
+        </button>
+      )}
       {pips && (
         <span className="chip pips">
           {[...Array(pips.total).keys()].map((n) => (

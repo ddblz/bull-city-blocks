@@ -538,9 +538,6 @@ dialog.sheet:has(.map-panel) {
     width: 100%;
   }
 }
-.map-panel h2 {
-  margin-top: 0;
-}
 .durham-map {
   display: block;
   width: 100%;
@@ -1362,15 +1359,6 @@ dialog.sheet.drawer {
   from {
     transform: translateX(100%);
   }
-}
-.drawer__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-.drawer__head h2 {
-  margin: 0;
 }
 .drawer .hint {
   color: var(--on-surface-muted);
