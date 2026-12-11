@@ -1067,10 +1067,6 @@ dialog.sheet:has(.map-panel) {
     min-height: 3.4rem;
     margin-right: 0;
   }
-  .play-area__label {
-    font-size: 0.75rem;
-    text-align: center;
-  }
   /* a card being played is shown small, so the play area stays one short row */
   .table > .piles .play-area {
     max-height: 4.2rem;
