@@ -7,7 +7,7 @@ export default defineConfig({
       "apps/*/src/**/*.test.{ts,tsx}",
       "scripts/**/*.test.ts",
     ],
-    // Vitest empties CSS by default, even with `?raw`. contrast.test.ts reads the colour tokens.
-    css: { include: [/apps\/web\/src\/(tokens|drag)\.css/] },
+    // Vitest empties CSS by default, even with `?raw`. contrast.test.ts reads the colour tokens; card-face.test.ts reads the family font sizes.
+    css: { include: [/apps\/web\/src\/(tokens|drag|card-face)\.css/] },
   },
 });
