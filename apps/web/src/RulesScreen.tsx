@@ -1,5 +1,5 @@
 import { type Content, DEFAULT_WIN_TOTAL, loadRuleset } from "@bull-city-blocks/engine";
-import { useRef } from "react";
+import type { ReactNode } from "react";
 import { artUrl } from "./card-art";
 import { resolveRules, valueAt } from "./config-form";
 import { isRecommended, PRESET_GROUPS, type Preset, presetFor } from "./presets";
@@ -12,6 +12,16 @@ export interface Configure {
   ruleset?: string;
   overrides?: Overrides;
   clock?: boolean;
+}
+
+/** A rules section that can be folded away; open to start with. */
+function Fold(props: { title: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="fold" open={props.open ?? true}>
+      <summary>{props.title}</summary>
+      <div className="fold-body">{props.children}</div>
+    </details>
+  );
 }
 
 /** One "Start from" card: its picture, name and blurb; the chosen one is outlined and tagged. */
@@ -39,9 +49,9 @@ function PresetCard(props: { p: Preset; selected: boolean; onPick?: () => void }
 }
 
 /**
- * The rules screen (#185): start from a preset, tune a few plain-language settings, and keep every
- * number under Advanced. Guests get the same screen read-only. Edits go to the room as they are
- * made; "Back to lobby" puts the rules back as they were when the screen opened.
+ * The rules panel in the lobby (#185, #233): start from a preset, tune a few plain-language
+ * settings, and keep every number under Advanced. Guests get the same panel read-only. Edits go to
+ * the room as they are made, so everyone sees them.
  */
 export function RulesScreen(props: {
   files: readonly unknown[];
@@ -53,9 +63,7 @@ export function RulesScreen(props: {
   /** The room's last error, shown next to the value that caused it. */
   error?: string | null;
   onConfigure: (c: Configure) => void;
-  onClose: () => void;
 }) {
-  const opened = useRef({ ruleset: props.ruleset, overrides: props.overrides, clock: props.clock });
   const d = useRulesDraft({ ...props, onChange: (overrides) => props.onConfigure({ overrides }) });
   const preset = presetFor(props.ruleset);
   const overrides = props.host ? d.draft : props.overrides;
@@ -64,15 +72,6 @@ export function RulesScreen(props: {
   if (!presetRules.ok || !d.defaults)
     return <p className="error">{presetRules.ok ? "" : presetRules.error}</p>;
   const changes = changesFrom(d.defaults, overrides);
-  const back = () => {
-    const o = opened.current;
-    const same =
-      o.ruleset === props.ruleset &&
-      o.clock === props.clock &&
-      JSON.stringify(o.overrides) === JSON.stringify(props.overrides);
-    if (!same) props.onConfigure(o);
-    props.onClose();
-  };
   const current = (path: string) =>
     path === "win.total" ? (d.current(path) ?? DEFAULT_WIN_TOTAL) : d.current(path);
   const row = (c: (typeof TUNE)[number]) => (
@@ -111,9 +110,9 @@ export function RulesScreen(props: {
     </div>
   );
   return (
-    <section className="rules-screen" aria-labelledby="rs-h">
+    <section className="rules-panel" aria-labelledby="rs-h">
       <header>
-        <h1 id="rs-h">Game rules</h1>
+        <h2 id="rs-h">Game rules</h2>
         <p>
           {props.host
             ? "You are the host. Everyone sees these rules."
@@ -125,107 +124,98 @@ export function RulesScreen(props: {
           {props.error}
         </p>
       )}
-      <div className="rs-grid">
+      <div className="rs-body">
         <div className="rs-main">
-          <h2>Start from</h2>
-          {props.host ? (
-            PRESET_GROUPS.map((g) => (
-              <section key={g.title} aria-label={g.title}>
-                <h3 className="preset-group">{g.title}</h3>
-                <div className="presets">
-                  {g.presets.map((p) => (
-                    <PresetCard
-                      key={p.id}
-                      p={p}
-                      selected={p.id === props.ruleset}
-                      onPick={() => {
-                        d.clear();
-                        props.onConfigure({ ruleset: p.id, overrides: {} });
-                      }}
-                    />
-                  ))}
-                </div>
-              </section>
-            ))
-          ) : (
-            <div className="presets">
-              <PresetCard p={preset} selected />
-              {changes.length > 0 && (
+          <Fold title="Start from">
+            {props.host ? (
+              PRESET_GROUPS.map((g) => (
+                <section key={g.title} aria-label={g.title}>
+                  <h4 className="preset-group">{g.title}</h4>
+                  <div className="presets">
+                    {g.presets.map((p) => (
+                      <PresetCard
+                        key={p.id}
+                        p={p}
+                        selected={p.id === props.ruleset}
+                        onPick={() => {
+                          d.clear();
+                          props.onConfigure({ ruleset: p.id, overrides: {} });
+                        }}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))
+            ) : (
+              <div className="presets">
+                <PresetCard p={preset} selected />
+                {changes.length > 0 && (
+                  <div className="preset mix">
+                    <b>Your own mix</b>
+                    <span>
+                      {changes.length} change{changes.length === 1 ? "" : "s"} from {preset.name}.
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+            {props.host && changes.length > 0 && (
+              <div className="presets">
                 <div className="preset mix">
                   <b>Your own mix</b>
                   <span>
                     {changes.length} change{changes.length === 1 ? "" : "s"} from {preset.name}.
                   </span>
                 </div>
-              )}
-            </div>
-          )}
-          {props.host && changes.length > 0 && (
-            <div className="presets">
-              <div className="preset mix">
-                <b>Your own mix</b>
-                <span>
-                  {changes.length} change{changes.length === 1 ? "" : "s"} from {preset.name}.
-                </span>
               </div>
-            </div>
-          )}
+            )}
+          </Fold>
           {props.host && (
-            <>
-              <h2>Tune it</h2>
+            <Fold title="Tune it">
               <div className="tune">
                 {[winControl(d.current("win.require")), ...TUNE.slice(1, 4)].map(row)}
                 {turnClock}
                 {TUNE.slice(4).map(row)}
               </div>
-            </>
+            </Fold>
           )}
         </div>
-        <aside className="rs-side">
-          <div className="your-game">
-            <h2>Your game</h2>
-            <p>{rules.ok ? gameSentence(rules.value, props.clock) : ""}</p>
-            <h3>
-              {changes.length} difference{changes.length === 1 ? "" : "s"} from {preset.name}
-            </h3>
-            <ul>
-              {changes.map((c) => (
-                <li key={c.path}>
-                  <span className="chip">
-                    {c.label}: {c.now} <i>(was {c.was})</i>
-                    {props.host && (
-                      <button
-                        type="button"
-                        aria-label={`Undo ${c.label}`}
-                        onClick={() => d.undo(c.path)}
-                      >
-                        ×
-                      </button>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {props.host && (
-              <button type="button" disabled={changes.length === 0} onClick={d.reset}>
-                Reset to {preset.name}
-              </button>
-            )}
-          </div>
+        <div className="rs-side">
+          <Fold title="Your game">
+            <div className="your-game">
+              <p>{rules.ok ? gameSentence(rules.value, props.clock) : ""}</p>
+              <h4>
+                {changes.length} difference{changes.length === 1 ? "" : "s"} from {preset.name}
+              </h4>
+              <ul>
+                {changes.map((c) => (
+                  <li key={c.path}>
+                    <span className="chip">
+                      {c.label}: {c.now} <i>(was {c.was})</i>
+                      {props.host && (
+                        <button
+                          type="button"
+                          aria-label={`Undo ${c.label}`}
+                          onClick={() => d.undo(c.path)}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {props.host && (
+                <button type="button" disabled={changes.length === 0} onClick={d.reset}>
+                  Reset to {preset.name}
+                </button>
+              )}
+            </div>
+          </Fold>
           {props.host && <RulesEditor files={props.files} content={props.content} d={d} />}
           {props.host && <VariantExport ruleset={props.ruleset} overrides={overrides} />}
-        </aside>
+        </div>
       </div>
-      <footer className="rs-buttons">
-        <button type="button" onClick={props.host ? back : props.onClose}>
-          Back to lobby
-        </button>
-        {props.host && (
-          <button type="button" className="primary" onClick={props.onClose}>
-            Use these rules
-          </button>
-        )}
-      </footer>
     </section>
   );
 }

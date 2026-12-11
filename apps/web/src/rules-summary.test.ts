@@ -4,7 +4,7 @@ import base from "../../../rulesets/base.json" with { type: "json" };
 import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import { formFields } from "./config-form";
-import { PRESETS, presetFor } from "./presets";
+import { PRESETS, presetFor, UNLISTED } from "./presets";
 import { changesFrom, gameSentence, victoryRow } from "./rules-summary";
 import { TUNE } from "./tune";
 
@@ -15,11 +15,11 @@ const load = (id: string) => {
 };
 
 describe("presets (#185)", () => {
-  it("every registry ruleset has a preset", () => {
+  it("every registry ruleset has a preset or a name for old rooms", () => {
     // apps/worker/src/rulesets.ts bundles every file in rulesets/ (its own test checks that).
     const files = import.meta.glob("../../../rulesets/*.json", { eager: true, import: "default" });
     const ids = Object.values(files).map((r) => (r as { id: string }).id);
-    expect(PRESETS.map((p) => p.id).sort()).toEqual(ids.sort());
+    expect([...PRESETS, ...UNLISTED].map((p) => p.id).sort()).toEqual(ids.sort());
   });
 
   it("a ruleset with no card still has a name", () => {
