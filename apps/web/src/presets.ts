@@ -47,6 +47,12 @@ export const PRESETS: readonly Preset[] = [
     art: "food-truck-rodeo",
   },
   {
+    id: "slow-burn",
+    name: "Slow burn",
+    blurb: "Four complete districts win, and there is more cash in the deck.",
+    art: "cash-5",
+  },
+  {
     id: "upgrade-rent-up",
     name: "Pricier upgrades",
     blurb: "Landmarks add $5 rent and Icons add $7.",
