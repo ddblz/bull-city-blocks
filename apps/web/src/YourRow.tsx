@@ -1,10 +1,18 @@
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Face } from "./Cards";
 import { Dialog } from "./Dialog";
 import { useDrop } from "./drop-context";
 import { BANK_ID, setId } from "./drop-targets";
 import { type HeldSet, holdingsOf } from "./holdings";
 import { MyProgress } from "./MyProgress";
+import { type RowFit, rowFit } from "./row-fit";
 import { BankPile, SetPile } from "./TableSets";
 import { needsText, rentLine, rentNow } from "./table-summary";
 import type { View } from "./types";
@@ -33,6 +41,26 @@ export function YourRow(props: {
   const openSet = sets.find((s) => keyOf(s) === open);
   const lit = (key: string) => props.changed?.includes(`${props.player}:${key}`) ?? false;
   const cards = openSet ? openSet.cards : bank;
+  const list = useRef<HTMLUListElement>(null);
+  const [fit, setFit] = useState<RowFit>({ overlap: 0, scroll: false });
+  const count = sets.length;
+  // Sets that outgrow the row slide under each other before the row scrolls (#247).
+  useLayoutEffect(() => {
+    const ul = list.current;
+    if (!ul) return;
+    const measure = () => {
+      const item = ul.querySelector<HTMLElement>(".pile-item");
+      const gap = Number.parseFloat(getComputedStyle(ul).columnGap) || 8;
+      const next = rowFit(count, ul.clientWidth, item?.offsetWidth || 120, gap);
+      setFit((old) => (old.overlap === next.overlap && old.scroll === next.scroll ? old : next));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(ul);
+    return () => watch.disconnect();
+  }, [count]);
+  const compressed = fit.overlap > 0;
   return (
     <div className="your-row" {...drop("area:mine")}>
       <div className="your-row__id">
@@ -40,7 +68,12 @@ export function YourRow(props: {
         {props.myTurn && <span className="turn-pill">Your turn</span>}
         {me && <MyProgress player={me} view={view} />}
       </div>
-      <ul className="piles" aria-label="Your districts">
+      <ul
+        ref={list}
+        className={`piles${compressed ? " is-compressed" : ""}${fit.scroll ? " is-scrolling" : ""}`}
+        style={compressed ? ({ "--set-overlap": `${fit.overlap}px` } as CSSProperties) : undefined}
+        aria-label="Your districts"
+      >
         {sets.map((s) => (
           <SetPile
             key={keyOf(s)}

@@ -1498,3 +1498,26 @@ dialog.sheet .chooser {
   margin: var(--space-xs, 0.25rem) 0;
   padding-left: 1.1rem;
 }
+
+/* Sets that outgrow your row slide under their neighbours, each keeping 44px visible and tappable,
+   before the row scrolls (#247). A hovered or focused set comes to the front. */
+.your-row .piles.is-compressed {
+  flex-wrap: nowrap;
+  gap: 0;
+  padding-bottom: var(--space-xs);
+}
+.your-row .piles.is-compressed .pile-item {
+  flex: none;
+  min-width: 44px;
+}
+.your-row .piles.is-compressed .pile-item + .pile-item {
+  margin-left: calc(-1 * var(--set-overlap));
+}
+.your-row .piles.is-compressed .pile-item:hover,
+.your-row .piles.is-compressed .pile-item:focus-within {
+  position: relative;
+  z-index: 2;
+}
+.your-row .piles.is-compressed.is-scrolling {
+  overflow-x: auto;
+}
