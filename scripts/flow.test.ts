@@ -10,6 +10,7 @@ import {
   type Issue,
   linkedIssues,
   type PullRequest,
+  parseGhJson,
   pickPullRequest,
   planOpen,
   summarizeChecks,
@@ -253,5 +254,20 @@ describe("flow open", () => {
     expect(planOpen({ ...input, branch: "main" }).ok).toBe(false);
     expect(planOpen({ ...input, issue: issue({ labels: [] }) }).ok).toBe(false);
     expect(planOpen({ ...input, issue: issue({ body: "no criteria" }) }).ok).toBe(false);
+  });
+});
+
+describe("flow api output", () => {
+  it("flow open reports an empty gh response", () => {
+    expect(() => parseGhJson("repos/{owner}/{repo}/pulls -X POST", "")).toThrow(
+      "gh api repos/{owner}/{repo}/pulls -X POST: empty response",
+    );
+    expect(() => parseGhJson("x", "  \n")).toThrow("empty response");
+  });
+  it("flow open reports a non-JSON gh response", () => {
+    expect(() => parseGhJson("x", "<html>oops</html>")).toThrow("gh api x: response was not JSON");
+  });
+  it("parses a successful gh response", () => {
+    expect(parseGhJson("x", '{"number":7}')).toEqual({ number: 7 });
   });
 });
