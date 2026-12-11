@@ -139,6 +139,7 @@ export function Table({ state, send, room, link, changes }: Props) {
     targets: dropTargets(armedDrops, view),
     suggested: hints ? suggestedTargets(armedMoves, view) : [],
     hover: drag?.hover ?? aim?.target ?? null,
+    dragging: drag !== null,
     labels: armed ? outcomeLabels(armed, armedDrops, view) : {},
     names: Object.fromEntries(
       [...dropTargets(armedDrops, view)].map((id) => [id, targetName(id, view, nameOf)]),
@@ -263,6 +264,7 @@ export function Table({ state, send, room, link, changes }: Props) {
       data-tab={tab}
       data-selected={selected !== null}
       data-armed={armed !== null ? "" : undefined}
+      data-dragging={drag !== null ? "" : undefined}
       onClickCapture={onTapTarget}
     >
       <TableBar

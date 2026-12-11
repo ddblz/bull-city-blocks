@@ -165,3 +165,26 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Forgiving targets while a card is held (#193): the play area's lit zone grows without moving the table. */
+.table[data-dragging] .play-area {
+  position: relative;
+  overflow: visible;
+  max-height: none;
+}
+.drop-reach {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  min-width: 100%;
+  min-height: 8rem;
+  transform: translate(-50%, -50%);
+  border: 3px dashed var(--primary);
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+.play-area[data-drop-state="hover"] > .drop-reach {
+  border-style: solid;
+  background-color: rgba(255, 255, 255, 0.14);
+}
