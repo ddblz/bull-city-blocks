@@ -1,0 +1,18 @@
+{
+  "id": "cutthroat",
+  "extends": "base",
+  "description": "More steals and bigger hits",
+  "hypothesis": "Same pace as base with a different feel: roundsToWin is within 5% of base at 2–10 players, stallRate stays under 1%, and comebackRate is higher at 8–10 players.",
+  "predictions": [
+    { "metric": "roundsToWin", "players": [2, 10], "expect": "same" },
+    { "metric": "stallRate", "players": [2, 10], "expect": "same" },
+    { "metric": "comebackRate", "players": [8, 10], "expect": "higher" }
+  ],
+  "overrides": {
+    "deck.counts.hostile-takeover": 4,
+    "actions.hostileTakeover.playCost": 1,
+    "actions.buyout.payCardValue": false,
+    "actions.assessment.cap": 8,
+    "deck.counts.food-truck-rodeo": 5
+  }
+}

@@ -8,6 +8,7 @@ import missingParent from "../../../rulesets/__fixtures__/missing-parent.json" w
 import rodeoCap4 from "../../../rulesets/__fixtures__/rodeo-cap-4.json" with { type: "json" };
 import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" with { type: "json" };
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
+import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
 import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { createGame } from "./create-game";
@@ -17,6 +18,7 @@ import { baseJson, baseRules, durhamContent } from "./test-content";
 const files = [
   baseJson,
   rodeoCap4,
+  cutthroat,
   upgradeRentUp,
   wildRent5,
   chained,
@@ -101,6 +103,18 @@ describe("loadRuleset", () => {
     expect({ ...result.value, ...baseRules(), deck: result.value.deck, id: "x" }).toMatchObject({
       hand: baseRules().hand,
     });
+  });
+
+  it("§5 cutthroat steals more and hits harder, and changes nothing else", () => {
+    const result = load("cutthroat");
+    if (!result.ok) throw new Error(result.error);
+    const { value } = result;
+    expect(value.deck.counts).toEqual({ "hostile-takeover": 4, "food-truck-rodeo": 5 });
+    expect(value.actions.hostileTakeover.playCost).toBe(1);
+    expect(value.actions.buyout.payCardValue).toBe(false);
+    expect(value.actions.assessment.cap).toBe(8);
+    expect(value.predictions).toHaveLength(3);
+    expect(value).toMatchObject({ roundLimit: 60, districtsToWin: 3, playsPerTurn: 3 });
   });
 
   it("§5 applies dotted-path overrides and keeps everything else from the parent", () => {
