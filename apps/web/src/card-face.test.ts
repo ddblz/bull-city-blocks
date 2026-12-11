@@ -150,7 +150,7 @@ describe("CardFace (#57)", () => {
   });
 
   it("card face without art is unchanged: the icon, no image", () => {
-    for (const id of ["ninth-st"]) {
+    for (const id of ["bull-city-wild"]) {
       const m = html(card(id));
       expect(m, id).toContain("card-face__icon");
       expect(m, id).not.toContain("<img");

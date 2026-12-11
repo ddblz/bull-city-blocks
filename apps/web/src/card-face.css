@@ -291,3 +291,18 @@
   width: 2.3rem;
   border-radius: 0.25rem;
 }
+
+/* A pair wild (#165): the two districts' pictures side by side, each cropped to its middle half. */
+.card-face__art--pair {
+  display: flex;
+  overflow: hidden;
+}
+.card-face__art--pair img {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.card-face__art--pair img + img {
+  border-left: 2px solid #6b4226;
+}

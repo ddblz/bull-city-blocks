@@ -71,6 +71,27 @@ Each picture must show the features listed for its card.
 | `durham-station-clock` | round clock face with tick marks (no numerals); post; platform canopy |
 | `hayti-gateway` | paired brick pillars; great golden arch with a medallion; paved street |
 
+### Districts
+
+Each district picture also carries its accent colour as a 14 px ground strip along the bottom edge, so no two districts share a look. A sun appears in 2 of the 14.
+
+| Card id | Must show |
+|---|---|
+| `old-west-durham` | mill-village bungalow with porch and picket step; second house with orange roof; shade tree |
+| `walltown` | red brick row house with blue door; mural wall with a round sun and hill; basketball hoop |
+| `east-durham` | low ranch house with green roof and chimney; big shade tree; mailbox; sun |
+| `hayti` | brick cultural centre with slate steeple and purple arched door; brick street; street lamp |
+| `north-durham` | brick-trimmed strip store with teal awnings; big oak; sidewalk; pink dawn sky |
+| `the-eno` | river with stones; wooden arched footbridge on stone abutments; pines and forested hills |
+| `trinity-park` | Victorian house with crimson roof and round turret; wide porch; oaks |
+| `forest-hills` | cottage with green roof; lily pond; tall pines; sun |
+| `brightleaf` | brick tobacco warehouse with arched gold windows; tall smokestack with puffs; water tower; dusk sky |
+| `american-tobacco` | brick factory buildings with lit windows; canal with arched footbridge; moon; night sky |
+| `downtown` | skyline of five buildings including an indigo glass tower and an antenna; lit windows; overcast sky |
+| `duke` | limestone chapel-style tower with blue roof and pointed-arch door; side wings; blue banner; lawn |
+| `rtp` | glass research building with window grid; satellite dish; pines |
+| `transit` | orange-striped bus with wheels; platform canopy; rails with ties |
+
 ### Actions
 
 | Card id | Must show |

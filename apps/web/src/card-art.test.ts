@@ -34,7 +34,7 @@ describe("card art (#164)", () => {
   });
 
   it("every art file belongs to a card, and STYLE.md lists each upgrade", () => {
-    const ids = new Set(durham.cards.map((c) => c.id));
+    const ids = new Set([...durham.cards.map((c) => c.id), ...durham.districts.map((d) => d.id)]);
     for (const [f] of svgs) expect(ids.has(f.replace(/\.svg$/, "")), f).toBe(true);
     const style = files.get("STYLE.md") ?? "";
     for (const c of upgrades) expect(style, c.id).toContain(`\`${c.id}\``);

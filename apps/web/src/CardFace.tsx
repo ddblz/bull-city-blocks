@@ -28,7 +28,14 @@ export function CardFace({
 }: Props) {
   const m = faceModel(card, view);
   const small = compact || tab;
-  const art = artUrl(card.id);
+  // A property shows its district's picture, a pair wild shows both districts' (#165); the rest use their own file.
+  const arts =
+    card.kind === "property"
+      ? [artUrl(card.district)]
+      : card.kind === "wild" && card.districts !== "any"
+        ? card.districts.map(artUrl)
+        : [artUrl(card.id)];
+  const art = arts.every(Boolean) ? (arts as string[]) : undefined;
   const bandStyle =
     m.band.length > 1
       ? undefined
@@ -56,8 +63,14 @@ export function CardFace({
         {m.value}
       </span>
       <div className="card-face__body" aria-hidden="true">
-        {art ? (
-          <img className="card-face__art" src={art} alt={m.name} draggable={false} />
+        {art && art.length > 1 ? (
+          <span className="card-face__art card-face__art--pair">
+            {art.map((src) => (
+              <img key={src} src={src} alt="" draggable={false} />
+            ))}
+          </span>
+        ) : art ? (
+          <img className="card-face__art" src={art[0]} alt={m.name} draggable={false} />
         ) : (
           <svg
             className="card-face__icon"
