@@ -1,0 +1,12 @@
+{
+  "id": "wild-rent-5",
+  "extends": "base",
+  "description": "Five Wild Rent cards per deck copy instead of three",
+  "hypothesis": "More single-target, any-district rent smooths who can collect: comeback rate rises at 2–6 players with rounds to win the same or lower; at 8–10 players comeback rate does not change by more than the CI",
+  "predictions": [
+    { "metric": "comebackRate", "players": [2, 6], "expect": "higher" },
+    { "metric": "roundsToWin", "players": [2, 6], "expect": "same" },
+    { "metric": "comebackRate", "players": [8, 10], "expect": "same" }
+  ],
+  "overrides": { "deck.counts.wild-rent": 5 }
+}
