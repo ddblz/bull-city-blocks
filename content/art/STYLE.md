@@ -7,7 +7,7 @@ One SVG per card at `content/art/<card-id>.svg`, drawn on a **200×150** viewBox
 - **Shapes:** soft and round. Rounded corners, round windows and arches, puffy trees and clouds. No sharp detail that disappears at 120 px wide.
 - **Outline:** warm brown `#6b4226`, **3 px** at the 200×150 viewBox, round joins and round caps, on every shape except the full-frame sky.
 - **Fill:** flat colour only. No gradients, filters, or text.
-- **Sky and ground vary** to suit the place: day, dusk, pink dawn, grey overcast, night with a moon. A sun appears in at most a third of the pictures (8 of 30 today).
+- **Sky and ground vary** to suit the place: day, dusk, pink dawn, grey overcast, night with a moon. A sun appears in at most a third of the pictures (under a third of all pictures).
 - **Size:** under 6 KB, no `<text>` and no business names or logos. Original drawings only (CLAUDE.md rule 9).
 
 ## Palette
@@ -91,3 +91,45 @@ Each district picture also carries its accent colour as a 14 px ground strip alo
 | `duke` | limestone chapel-style tower with blue roof and pointed-arch door; side wings; blue banner; lawn |
 | `rtp` | glass research building with window grid; satellite dish; pines |
 | `transit` | orange-striped bus with wheels; platform canopy; rails with ties |
+
+### Actions
+
+| Card id | Must show |
+|---|---|
+| `walk-off-win` | baseball bat and ball arcing over a green outfield; diamond with bases; light tower |
+| `food-truck-rodeo` | row of three food trucks with awnings in a lot; strung party lights |
+| `assessment` | house beside a clipboard of ruled lines; magnifying glass |
+| `buyout` | house with a money bag marked with a dollar sign; flag on a pole |
+| `swap-meet` | two market stalls with striped awnings; two curved arrows trading between them |
+| `hostile-takeover` | tall crane with a swinging wrecking ball; brick building and rubble |
+| `appeal` | balance scales on a stone bench; gavel |
+| `construction-delay` | crane lifting a block over a downtown street; orange traffic cones |
+| `rent-hike` | house with a tall green up arrow; coin with a dollar sign |
+
+### Rent
+
+Every rent card shows a small scene of each of its two districts with a gold starred coin between them.
+
+| Card id | Must show |
+|---|---|
+| `rent-old-west-durham-walltown` | OWD bungalow + Walltown porch house with oak |
+| `rent-east-durham-hayti` | East Durham ranch house + Hayti brick arch |
+| `rent-north-durham-the-eno` | North Durham barn + Eno river with trees |
+| `rent-trinity-park-forest-hills` | Trinity Park porch house + Forest Hills stone cottage |
+| `rent-brightleaf-american-tobacco` | Brightleaf smokestack + American Tobacco warehouse with water tower |
+| `rent-downtown-duke` | Downtown towers + Duke chapel spire |
+| `rent-rtp-transit` | RTP lab dome + Transit bus |
+| `wild-rent` | row of three coloured houses under a big starred coin; sparkles |
+
+### Cash
+
+Every cash picture has a Durham skyline (smokestack, tower, warehouse) behind it, and is told apart by what is drawn, not by the amount; the card face prints the amount.
+
+| Card id | Must show |
+|---|---|
+| `cash-1` | one big starred coin |
+| `cash-2` | two starred coins |
+| `cash-3` | three starred coins in a triangle |
+| `cash-4` | one banknote with a star |
+| `cash-5` | two banknotes, blue behind green |
+| `cash-10` | sack overflowing with starred coins, night with a moon |

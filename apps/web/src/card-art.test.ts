@@ -21,7 +21,7 @@ describe("card art (#164)", () => {
   });
 
   it("a card with no art has no URL", () => {
-    expect(artUrl("cash-5")).toBeUndefined();
+    expect(artUrl("no-such-card")).toBeUndefined();
   });
 
   it("each art file is under 6 KB, has no <text>, and uses the 200x150 viewBox", () => {
