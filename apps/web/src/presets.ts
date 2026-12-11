@@ -1,3 +1,5 @@
+import { DEFAULT_RULESET } from "@bull-city-blocks/room";
+
 /** The rules screen's "Start from" cards (#185): one per ruleset in the Worker's registry. */
 export interface Preset {
   /** A ruleset id from apps/worker/src/rulesets.ts. */
@@ -9,6 +11,13 @@ export interface Preset {
 }
 
 export const PRESETS: readonly Preset[] = [
+  {
+    id: "combo-win",
+    name: "Combo win",
+    blurb:
+      "Districts and builds add up: five in total win, and upgrades can go on unfinished sets.",
+    art: "the-smokestack",
+  },
   {
     id: "base",
     name: "Classic",
@@ -40,13 +49,6 @@ export const PRESETS: readonly Preset[] = [
     art: "swap-meet",
   },
   {
-    id: "combo-win",
-    name: "Combo win",
-    blurb:
-      "Districts and builds add up: five in total win, and upgrades can go on unfinished sets.",
-    art: "the-smokestack",
-  },
-  {
     id: "quick-dash",
     name: "Quick dash",
     blurb: "Two complete districts win. A shorter game.",
@@ -75,6 +77,24 @@ export const PRESETS: readonly Preset[] = [
     name: "Wild Rent 5",
     blurb: "Five Wild Rent cards in the deck instead of three.",
     art: "wild-rent",
+  },
+];
+
+/** The default's card is tagged "Recommended" (#218). */
+export const isRecommended = (id: string): boolean => id === DEFAULT_RULESET;
+
+/**
+ * The cards in two short groups (#218): the recommended ruleset and Classic first, then every
+ * other variant in list order. Order and grouping live here, not in the registry.
+ */
+export const PRESET_GROUPS: readonly { title: string; presets: readonly Preset[] }[] = [
+  {
+    title: "Recommended and Classic",
+    presets: [DEFAULT_RULESET, "base"].flatMap((id) => PRESETS.filter((p) => p.id === id)),
+  },
+  {
+    title: "More ways to play",
+    presets: PRESETS.filter((p) => p.id !== DEFAULT_RULESET && p.id !== "base"),
   },
 ];
 

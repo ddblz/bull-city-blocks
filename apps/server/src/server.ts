@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
   type ClientMessage,
+  DEFAULT_RULESET,
   limitedResponse,
   memoryLimiter,
   newRoomCode,
@@ -106,6 +107,7 @@ export async function startServer(options: ServerOptions) {
           rulesets: options.rulesets,
           content: options.content,
           makeId: () => randomUUID(),
+          ruleset: DEFAULT_RULESET,
         }),
         sockets: new Map(),
         queue: new DeliveryQueue(

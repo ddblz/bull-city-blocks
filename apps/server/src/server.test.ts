@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import { DeliveryQueue, revealsAutoPass } from "./delivery";
 import { type ServerOptions, startServer } from "./server";
 
@@ -12,7 +13,7 @@ afterEach(async () => server?.close());
 
 async function start(options: Partial<ServerOptions> = {}) {
   server = await startServer({
-    rulesets: [base],
+    rulesets: [base, comboWin],
     content: durham,
     botDelayMs: [0, 0],
     revealDelayMs: [0, 0],
@@ -173,7 +174,7 @@ describe("local game server (#35)", () => {
   it("serves the ruleset files and the card content for the lobby's rules editor", async () => {
     const s = await start();
     const get = async (path: string) => (await fetch(`http://localhost:${s.port}${path}`)).json();
-    expect(await get("/rulesets")).toEqual([base]);
+    expect(await get("/rulesets")).toEqual([base, comboWin]);
     expect(await get("/content")).toMatchObject({ id: "durham" });
   });
 

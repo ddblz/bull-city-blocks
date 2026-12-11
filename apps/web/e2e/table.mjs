@@ -32,9 +32,9 @@ async function startGame(browser, width, bots) {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto(web);
+  await page.getByLabel("Your name (optional)").fill("Ana");
   await page.getByRole("button", { name: "Create a room" }).click();
-  await page.getByLabel("Your name").fill("Ana");
-  await page.getByRole("button", { name: "Join" }).click();
+  await page.waitForURL(/#\/room\//);
   await page.locator(".editor").waitFor();
   for (let i = 0; i < bots; i++)
     await page.getByRole("button", { name: `Add ${i % 2 ? "random" : "greedy"} bot` }).click();
@@ -115,9 +115,9 @@ async function touchDragChecks(browser) {
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   await page.goto(web);
+  await page.getByLabel("Your name (optional)").fill("Ana");
   await page.getByRole("button", { name: "Create a room" }).click();
-  await page.getByLabel("Your name").fill("Ana");
-  await page.getByRole("button", { name: "Join" }).click();
+  await page.waitForURL(/#\/room\//);
   await page.locator(".editor").waitFor();
   await page.getByRole("button", { name: "Add greedy bot" }).click();
   await page.getByRole("button", { name: "Start game" }).click();
@@ -164,9 +164,9 @@ async function mouseDragChecks(browser) {
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   await page.goto(web);
+  await page.getByLabel("Your name (optional)").fill("Ana");
   await page.getByRole("button", { name: "Create a room" }).click();
-  await page.getByLabel("Your name").fill("Ana");
-  await page.getByRole("button", { name: "Join" }).click();
+  await page.waitForURL(/#\/room\//);
   await page.getByRole("button", { name: "Add greedy bot" }).waitFor();
   await page.getByRole("button", { name: "Add greedy bot" }).click();
   await page.getByRole("button", { name: "Start game" }).click();

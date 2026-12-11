@@ -1,5 +1,6 @@
 import {
   type ClientMessage,
+  DEFAULT_RULESET,
   type Outgoing,
   Room,
   type RoomSnapshot,
@@ -102,7 +103,7 @@ export class RoomHost {
   }
 
   async create(): Promise<void> {
-    if (!this.room) this.room = new Room(this.roomOptions);
+    if (!this.room) this.room = new Room({ ...this.roomOptions, ruleset: DEFAULT_RULESET });
     await this.after([]);
   }
 

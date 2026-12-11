@@ -111,9 +111,8 @@ async function start(browser, phone, bots) {
   });
   const page = await context.newPage();
   await page.goto(web);
+  await page.getByLabel("Your name (optional)").fill("Ana");
   await page.getByRole("button", { name: "Create a room" }).click();
-  await page.getByLabel("Your name").fill("Ana");
-  await page.getByRole("button", { name: "Join" }).click();
   await page.locator(".editor").waitFor();
   for (let i = 0; i < bots; i++)
     await page.getByRole("button", { name: `Add ${i % 2 ? "random" : "greedy"} bot` }).click();

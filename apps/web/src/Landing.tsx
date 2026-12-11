@@ -11,6 +11,7 @@ import {
   STEP_ART,
   WAY_ART,
 } from "./landing-art";
+import { MAX_NAME, rememberedName, rememberName } from "./player-name";
 import { roomIdFrom } from "./route";
 import "./landing.css";
 
@@ -83,14 +84,18 @@ export function Landing() {
   const g = useMemo(baseGuide, []);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState("");
-  const create = () =>
-    createRoom().then(
+  const [name, setName] = useState(rememberedName);
+  const create = () => {
+    rememberName(name);
+    return createRoom().then(
       (id) => {
         location.hash = `#/room/${id}`;
       },
       (e: Error) => setError(e.message),
     );
+  };
   const join = () => {
+    rememberName(name);
     const id = roomIdFrom(code);
     if (id) location.hash = `#/room/${id}`;
     else setError("That doesn't look like a room link or code.");
@@ -113,6 +118,14 @@ export function Landing() {
             sign-in.
           </p>
           <div className="start">
+            <label htmlFor="your-name">Your name (optional)</label>
+            <input
+              id="your-name"
+              value={name}
+              maxLength={MAX_NAME}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Guest"
+            />
             <button type="button" className="primary" onClick={create}>
               Create a room
             </button>
