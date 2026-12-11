@@ -19,6 +19,24 @@ export function selectedCard(
   return picked && picked.turn === turn && hand.includes(picked.card) ? picked.card : null;
 }
 
+/**
+ * Whether a hand card can be selected, armed or dragged at all (#194): only while the room waits on
+ * this seat to play or discard, and no other player's move is being played back. Otherwise nothing
+ * in the hand or on the table is selected or lit, whatever was chosen earlier. Pure.
+ */
+export function canPickCards(
+  awaiting: { seat: number; kind: string } | null | undefined,
+  seat: number | null,
+  busy: boolean,
+): boolean {
+  return (
+    !busy &&
+    seat !== null &&
+    awaiting?.seat === seat &&
+    (awaiting.kind === "play" || awaiting.kind === "discard")
+  );
+}
+
 export interface CardActions {
   play?: Move;
   bank?: Move;

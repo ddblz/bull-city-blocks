@@ -122,9 +122,23 @@ export function useCardDrag(
     setDrag(null);
   }, [stop]);
   useEffect(() => () => window.removeEventListener("touchmove", stop), [stop]);
+  // Dragging switched off (the turn moved on, a prompt opened): nothing stays held (#194).
+  useEffect(() => {
+    if (!enabled) end();
+  }, [enabled, end]);
   useEffect(() => {
     if (!drag) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && end();
+    // A drag also ends when the window loses focus, or when the release or cancel never reached the
+    // card (it was removed, or the pointer left the page): otherwise the drop zones stay lit (#194).
+    const lost = () => end();
+    // Another finger lifting is not this drag's release.
+    const released = (e: globalThis.PointerEvent) => {
+      if (e.pointerId === (press.current?.id ?? e.pointerId)) end();
+    };
+    window.addEventListener("blur", lost);
+    window.addEventListener("pointerup", released);
+    window.addEventListener("pointercancel", released);
     // The drop zones moved: measure them again on the next touch hit test.
     const remeasure = () => {
       if (press.current) press.current.zones = undefined;
@@ -133,6 +147,9 @@ export function useCardDrag(
     window.addEventListener("scroll", remeasure, true);
     window.addEventListener("resize", remeasure);
     return () => {
+      window.removeEventListener("blur", lost);
+      window.removeEventListener("pointerup", released);
+      window.removeEventListener("pointercancel", released);
       window.removeEventListener("keydown", esc);
       window.removeEventListener("scroll", remeasure, true);
       window.removeEventListener("resize", remeasure);
@@ -242,5 +259,5 @@ export function useCardDrag(
   });
   // Always bound: a drop that opens a prompt turns `enabled` off, and the click that ends the press must
   // still reach `onClickCapture`. A new press is refused in `onPointerDown` while disabled.
-  return { drag, bind };
+  return { drag, bind, cancel: end };
 }
