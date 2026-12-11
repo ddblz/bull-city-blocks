@@ -4,6 +4,7 @@ import { districtName, instanceLabel, totalValue } from "./card";
 import { Dialog } from "./Dialog";
 import { districtColor, districtText } from "./district-colors";
 import { usePhone } from "./layout-mode";
+import { MyProgress } from "./MyProgress";
 import { BankStack, SetStack } from "./Stacks";
 import { rentLine, setStatus } from "./table-summary";
 import type { PropertySet, View } from "./types";
@@ -136,6 +137,9 @@ export function Districts(props: { player: Player; view: View; extra: (id: strin
     <div className="holdings">
       <section aria-labelledby="districts-h">
         <h3 id="districts-h">Your districts</h3>
+        <p className="my-progress-line">
+          <MyProgress player={player} view={view} label />
+        </p>
         {player.tableau.length === 0 ? (
           <p className="status">Play a property to start a district.</p>
         ) : phone ? (

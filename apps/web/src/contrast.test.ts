@@ -39,7 +39,7 @@ const PAIRS: [text: string, background: string][] = [
   ["--on-surface", "--surface"],
   ["--on-surface", "--surface-raised"],
   ["--on-surface", "--surface-sunken"],
-  ["--on-surface-muted", "--surface"],
+  ["--on-surface-muted", "--surface"], // also the phone progress words (#236)
   ["--on-surface-muted", "--surface-raised"],
   ["--on-surface-muted", "--surface-sunken"],
   ["--primary", "--surface"],
@@ -56,7 +56,7 @@ const PAIRS: [text: string, background: string][] = [
   ["--on-tertiary-container", "--tertiary-container"],
   ["--on-card-ink", "--card-ink"], // also the rent banner and wild ribbon (#191)
   // The table surface (#116): text on the felt and on its wood rim
-  ["--on-felt", "--table-felt"],
+  ["--on-felt", "--table-felt"], // also your own progress beside the plate (#236)
   ["--on-felt-muted", "--table-felt"],
   ["--on-wood", "--table-wood"],
   ["--on-felt", "--table-wood"],
