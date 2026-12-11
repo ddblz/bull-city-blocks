@@ -1,14 +1,22 @@
 import { type ReactNode, useEffect, useRef } from "react";
+import "./dialog.css";
 
 /**
  * A modal panel (#61): a dialog on wide screens, a bottom sheet on phones. The browser traps focus
  * in it; on close, focus goes back to the control that opened it (#115). Esc calls `onClose`;
  * without one the dialog can't be dismissed (a payment or response the game is waiting on).
  * `drawer` slides it in from the right edge instead (the menu and the log).
+ *
+ * The header (title and an X in the top-right corner, #238) sits outside the scrolling body so the
+ * X never scrolls away. `onMinimize` gives a must-answer box an X that hides it for a look at the
+ * table (a chip on the table bar brings it back); the box is never dismissed without an answer.
  */
 export function Dialog(props: {
   label: string;
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
+  onMinimize?: (() => void) | undefined;
+  /** The heading when it should differ from the accessible `label`. */
+  title?: string;
   drawer?: boolean;
   children: ReactNode;
 }) {
@@ -46,7 +54,20 @@ export function Dialog(props: {
         props.onClose?.();
       }}
     >
-      {props.children}
+      <header className="sheet__head">
+        <h2 className="sheet__title">{props.title ?? props.label}</h2>
+        {(props.onClose ?? props.onMinimize) && (
+          <button
+            type="button"
+            className="sheet__x"
+            aria-label={props.onClose ? "Close" : "Minimize"}
+            onClick={props.onClose ?? props.onMinimize}
+          >
+            <span aria-hidden="true">{props.onClose ? "✕" : "–"}</span>
+          </button>
+        )}
+      </header>
+      <div className="sheet__body">{props.children}</div>
     </dialog>
   );
 }

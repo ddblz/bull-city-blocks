@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { artUrl } from "./card-art";
-import { defaultGuide } from "./how-to-play";
+import { baseGuide, defaultGuide } from "./how-to-play";
 import { Landing, Sticker } from "./Landing";
 import { HERO_CARDS, landingCard, landingPicture } from "./landing-art";
 
@@ -95,4 +95,22 @@ it("a card with no art file falls back without breaking the page (#183)", () => 
 it("keeps the How to play link", () => {
   const { container } = render(<Landing />);
   expect(container.querySelector('a[href="#/how-to-play"]')).not.toBeNull();
+});
+
+it("combo-win pitch: the win rule is the total, not 3 districts (#251)", () => {
+  const { container } = render(<Landing />);
+  const t = text(container);
+  expect(t).toContain("reach the total of districts and builds before anyone else");
+  expect(text(container.querySelector(".steps") as HTMLElement)).toContain(defaultGuide().victory);
+  expect(t).not.toMatch(/finish 3 (complete )?districts/i);
+  expect(t).not.toContain("3 different complete districts");
+});
+
+it("classic pitch: Classic still says 3 complete districts (#251)", () => {
+  const g = baseGuide();
+  const { container } = render(<Landing guide={g} />);
+  const t = text(container);
+  expect(t).toContain("finish 3 complete districts before anyone else");
+  expect(text(container.querySelector(".steps") as HTMLElement)).toContain("Finish 3 districts");
+  expect(t).toContain(g.victory);
 });

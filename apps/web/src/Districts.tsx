@@ -171,9 +171,6 @@ export function Districts(props: { player: Player; view: View; extra: (id: strin
           onClose={() => setOpen(null)}
         >
           {openSet ? <ul className="district-grid">{set(openSet)}</ul> : bank}
-          <button type="button" onClick={() => setOpen(null)}>
-            Close
-          </button>
         </Dialog>
       )}
     </div>

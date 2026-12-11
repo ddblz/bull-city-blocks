@@ -145,8 +145,13 @@ export function DropPrompt(props: {
           </button>
         </>
       )}
-      <button type="button" onClick={onCancel}>
-        Cancel <kbd>Esc</kbd>
+      <button
+        type="button"
+        className="sheet__x drop-prompt__x"
+        aria-label="Close"
+        onClick={onCancel}
+      >
+        <span aria-hidden="true">✕</span>
       </button>
     </section>
   );

@@ -144,15 +144,19 @@ function setup(card: string) {
       const buttons = [...open.querySelectorAll<HTMLElement>("button:not([disabled])")];
       const next =
         buttons.find((b) => /^Confirm$/.test(b.textContent ?? "")) ??
-        buttons.find((b) => !/Cancel|Start over|Show|Hide|Back/.test(b.textContent ?? ""));
+        buttons.find(
+          (b) =>
+            !/Cancel|Start over|Show|Hide|Back/.test(b.textContent ?? "") &&
+            !b.matches(".sheet__x"),
+        );
       if (!next) break;
       fireEvent.click(next);
     }
   };
   const cancel = () => {
     const open = q("dialog") ?? q(".drop-prompt");
-    const b = [...(open?.querySelectorAll<HTMLElement>("button") ?? [])].find((x) =>
-      /Cancel/.test(x.textContent ?? ""),
+    const b = [...(open?.querySelectorAll<HTMLElement>("button") ?? [])].find(
+      (x) => /Cancel/.test(x.textContent ?? "") || x.matches(".sheet__x"),
     );
     fireEvent.click(b as HTMLElement);
   };
@@ -171,7 +175,7 @@ function setup(card: string) {
  */
 const leftOpen = (c: HTMLElement) => {
   const asks = [...c.querySelectorAll("dialog[open]")].filter(
-    (d) => !/^You owe/.test(d.textContent ?? ""),
+    (d) => !/You owe/.test(d.textContent ?? ""),
   );
   return {
     dialog: asks.length,

@@ -1,0 +1,63 @@
+/* The close X in the top-right of every box (#238). The header sits outside the scrolling body. */
+dialog.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sheet__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+}
+.sheet__title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sheet__body:has(.chooser) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog.sheet .sheet__body > .chooser {
+  flex: 1 1 auto;
+  max-height: none;
+}
+.sheet__x {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--on-surface);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.sheet__x:focus-visible {
+  outline: 3px solid var(--focus, currentColor);
+  outline-offset: 2px;
+}
+.drop-prompt__x {
+  color: inherit;
+  border-color: currentColor;
+  position: absolute;
+  top: var(--space-xs, 0.25rem);
+  right: var(--space-xs, 0.25rem);
+}
+.answer-chip {
+  font-weight: 700;
+}
