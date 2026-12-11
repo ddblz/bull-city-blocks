@@ -8,7 +8,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
-import { districtHolders, holderText, MAP_SIZE, TILES } from "./map-data";
+import { districtHolders, holderText, litCards, MAP_SIZE, PINS, TILES } from "./map-data";
 import type { Card, PropertySet, View } from "./types";
 
 const content = (() => {
@@ -67,6 +67,39 @@ describe("map tiles (#62)", () => {
     expect(at("duke").x).toBeLessThan(at("downtown").x);
     expect(at("east-durham").x).toBeGreaterThan(at("downtown").x);
     expect(at("rtp").y).toBeGreaterThan(at("downtown").y);
+  });
+});
+
+describe("illustrated map (#163)", () => {
+  it("§map every district has a position and a tile", () => {
+    expect(TILES).toHaveLength(content.districts.length);
+    for (const d of content.districts) expect(TILES.some((t) => t.id === d.id)).toBe(true);
+  });
+
+  it("every landmark and icon has a pin, inside the map, named as its card", () => {
+    const upgrades = content.cards.filter((c) => c.kind === "landmark" || c.kind === "icon");
+    expect(PINS.map((p) => p.card).sort()).toEqual(upgrades.map((c) => c.id).sort());
+    for (const p of PINS) {
+      expect(p.name).toBe(upgrades.find((c) => c.id === p.card)?.name);
+      expect(p.x).toBeGreaterThan(0);
+      expect(p.x).toBeLessThan(MAP_SIZE.width);
+      expect(p.y).toBeGreaterThan(0);
+      expect(p.y).toBeLessThan(MAP_SIZE.height);
+    }
+  });
+
+  it("pins do not sit on top of one another", () => {
+    for (const [i, a] of PINS.entries())
+      for (const b of PINS.slice(i + 1))
+        expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.card} and ${b.card}`).toBeGreaterThan(30);
+  });
+
+  it("litCards lists the Landmarks and Icons built on districts", () => {
+    INSTANCES.l1 = "bennett-place";
+    INSTANCES.i1 = "dpac";
+    const v = viewWith([{ ...set("hayti", ["h1", "h2", "h3"]), landmark: "l1", icon: "i1" }], []);
+    expect([...litCards(v)].sort()).toEqual(["bennett-place", "dpac"]);
+    expect(litCards(viewWith([], [])).size).toBe(0);
   });
 });
 
