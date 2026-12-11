@@ -71,7 +71,7 @@ function Tray({ p, view, nameOf, awaited: awaitedId, changed = [] }: Shared & { 
   const { sets, bank, bankTotal } = holdingsOf(view, p.id);
   const keyOf = (s: HeldSet) => s.set.cards[0] ?? s.set.district;
   return (
-    <li className={lit("sets") ? "tray is-changed" : "tray"}>
+    <li className="tray">
       <div className="tray__head">
         <strong className={awaited ? "plate is-turn" : "plate"}>{nameOf(p.id)}</strong>
         {awaited && <span className="turn-pill">their move</span>}
