@@ -8,11 +8,12 @@ import missingParent from "../../../rulesets/__fixtures__/missing-parent.json" w
 import rodeoCap4 from "../../../rulesets/__fixtures__/rodeo-cap-4.json" with { type: "json" };
 import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" with { type: "json" };
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
+import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
 import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { createGame } from "./create-game";
-import { loadRuleset } from "./ruleset";
-import { baseJson, baseRules, durhamContent } from "./test-content";
+import { DEFAULT_WIN_TOTAL, loadRuleset } from "./ruleset";
+import { baseJson, baseRules, durhamContent, rules } from "./test-content";
 
 const files = [
   baseJson,
@@ -77,6 +78,17 @@ describe("rulesets/base.json", () => {
     const { win: _win, ...rest } = baseJson as Record<string, unknown>;
     const r = loadRuleset("base", [rest]);
     expect(r.ok && r.value.win).toEqual({ require: "districts", buildsToWin: 3 });
+  });
+
+  it("§3.2 win.total defaults to 5", () => {
+    const r = rules({ "win.require": "total" });
+    expect(r.win.total).toBeUndefined(); // omitted means DEFAULT_WIN_TOTAL
+    expect(DEFAULT_WIN_TOTAL).toBe(5);
+    expect(loadRuleset("combo-win", [baseJson, comboWin]).ok).toBe(true);
+  });
+
+  it("§4.3 upgrades.onIncomplete defaults to false", () => {
+    expect(baseRules().upgrades.onIncomplete ?? false).toBe(false);
   });
 
   it("rejects unknown fields", () => {

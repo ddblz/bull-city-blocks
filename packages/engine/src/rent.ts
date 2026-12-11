@@ -1,12 +1,12 @@
 import { queueResponses } from "./respond";
 import type { CardInstanceId, GameEvent, GameState, Move, PlayerId } from "./types";
-import { othersAfter, playerOf } from "./util";
+import { isComplete, othersAfter, playerOf } from "./util";
 
 /** SPEC §3.5 rent and §4.6 rent cards, with Rent Hike (§4.5). */
 
 /**
  * Rent for one of a player's districts (§3.5): the ladder step for the number of cards in a set,
- * plus the ruleset's bonuses for its Landmark and Icon. With two sets, the higher rent counts.
+ * plus the ruleset's bonuses for its Landmark and Icon (complete sets only). With two sets, the higher rent counts.
  */
 export function rentFor(s: GameState, player: PlayerId, district: string): number {
   const ladder = s.districts[district]?.rent ?? [];
@@ -14,7 +14,11 @@ export function rentFor(s: GameState, player: PlayerId, district: string): numbe
   let best = 0;
   for (const set of playerOf(s, player).tableau.filter((t) => t.district === district)) {
     const step = ladder[Math.min(set.cards.length, ladder.length) - 1] ?? 0;
-    best = Math.max(best, step + (set.landmark ? landmarkBonus : 0) + (set.icon ? iconBonus : 0));
+    // §3.5: the bonuses apply only to a complete set (upgrades can sit on an incomplete one).
+    const bonus = isComplete(s, set)
+      ? (set.landmark ? landmarkBonus : 0) + (set.icon ? iconBonus : 0)
+      : 0;
+    best = Math.max(best, step + bonus);
   }
   return best;
 }

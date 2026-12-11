@@ -87,7 +87,10 @@ export function removeOwned(
     if (set.icon) stripUpgrades(p, set);
   } else if (set.icon === card) delete set.icon;
   else set.cards.splice(set.cards.indexOf(card), 1);
-  if (!isComplete(s, set)) stripUpgrades(p, set);
+  // §3.5: upgrades go to the bank when the set stops being complete, or (onIncomplete) when it is emptied.
+  const lost =
+    s.rules.upgrades.onIncomplete === true ? set.cards.length === 0 : !isComplete(s, set);
+  if (lost) stripUpgrades(p, set);
   p.tableau = p.tableau.filter((t) => t.cards.length > 0);
   return set.district;
 }

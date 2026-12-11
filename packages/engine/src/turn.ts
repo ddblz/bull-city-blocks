@@ -3,6 +3,7 @@ import { checkPay, pay, payableCards } from "./payment";
 import { playRent, rentMoves } from "./rent";
 import { appealIn, resolvePending, respond } from "./respond";
 import type { Result } from "./result";
+import { DEFAULT_WIN_TOTAL } from "./ruleset";
 import { moveWild, playUpgrade, tableauMoves } from "./tableau";
 import type { CardInstanceId, GameEvent, GameState, Move, PlayerId, PlayerState } from "./types";
 import { addToTableau, draw, isComplete, playerOf } from "./util";
@@ -50,13 +51,16 @@ export function completeDistricts(s: GameState, player: PlayerId): Set<string> {
   );
 }
 
-/** Builds: each Landmark or Icon on one of the player's complete districts (two sets of a district count once). */
-export function builds(s: GameState, player: PlayerId): number {
+/**
+ * Builds: each Landmark or Icon on one of the player's complete districts, or with `anywhere` on any
+ * set (combo-win). Two sets of a district count one Landmark and one Icon.
+ */
+export function builds(s: GameState, player: PlayerId, anywhere = false): number {
   const done = completeDistricts(s, player);
   const counted = new Set<string>();
   let n = 0;
   for (const set of playerOf(s, player).tableau) {
-    if (!isComplete(s, set) || !done.has(set.district)) continue;
+    if (!anywhere && (!isComplete(s, set) || !done.has(set.district))) continue;
     for (const [kind, card] of [
       ["landmark", set.landmark],
       ["icon", set.icon],
@@ -73,7 +77,13 @@ export function builds(s: GameState, player: PlayerId): number {
 
 /** §3.2 step 4: has this player met the ruleset's win condition? */
 function hasWon(s: GameState, player: PlayerId): boolean {
-  if (s.rules.win.require === "builds") return builds(s, player) >= s.rules.win.buildsToWin;
+  const { require, buildsToWin, total } = s.rules.win;
+  if (require === "builds") return builds(s, player) >= buildsToWin;
+  if (require === "total") {
+    return (
+      completeDistricts(s, player).size + builds(s, player, true) >= (total ?? DEFAULT_WIN_TOTAL)
+    );
+  }
   return completeDistricts(s, player).size >= s.rules.districtsToWin;
 }
 
