@@ -17,7 +17,7 @@ export interface PlayerPrefs {
 export interface PropertySet {
   district: District["id"];
   cards: CardInstanceId[];
-  /** §4.3 upgrades, only on a complete set; an Icon needs a Landmark. */
+  /** §4.3 upgrades, only on a complete set (any set with `upgrades.onIncomplete`); an Icon needs a Landmark. */
   landmark?: CardInstanceId;
   icon?: CardInstanceId;
 }
