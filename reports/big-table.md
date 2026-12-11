@@ -16,6 +16,68 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | `roundsToWin` higher at 8–10 players | 8p: holds, 9p: holds, 10p: holds | supported |
 | `stallRate` same at 6–10 players | 6p: holds, 7p: holds, 8p: holds, 9p: holds, 10p: holds | supported |
 
+## 2 players
+
+| Metric | base | big-table | Changed |
+|---|---|---|---|
+| win rate, seat 1 | 49.9% [49.0–50.9] | 49.9% [49.0–50.9] |  |
+| win rate, seat 2 | 50.1% [49.1–51.0] | 50.1% [49.1–51.0] |  |
+| stallRate | 0.0% [0.0–0.0] | 0.0% [0.0–0.0] |  |
+| comebackRate | 4.8% [4.4–5.2] | 4.8% [4.4–5.2] |  |
+| turnsToWin | 33.89 [33.74–34.04] | 33.89 [33.74–34.04] |  |
+| roundsToWin | 17.20 [17.12–17.28] | 17.20 [17.12–17.28] |  |
+| reshuffles | 0.00 [0.00–0.00] | 0.00 [0.00–0.00] |  |
+| win rate, greedy bot | 86.5% [85.8–87.1] | 86.5% [85.8–87.1] |  |
+| win rate, random bot | 13.5% [12.9–14.2] | 13.5% [12.9–14.2] |  |
+
+## 3 players
+
+| Metric | base | big-table | Changed |
+|---|---|---|---|
+| win rate, seat 1 | 27.5% [26.6–28.4] | 27.5% [26.6–28.4] |  |
+| win rate, seat 2 | 43.1% [42.1–44.1] | 43.1% [42.1–44.1] |  |
+| win rate, seat 3 | 29.4% [28.5–30.3] | 29.4% [28.5–30.3] |  |
+| stallRate | 0.0% [0.0–0.0] | 0.0% [0.0–0.0] |  |
+| comebackRate | 12.8% [12.2–13.5] | 12.8% [12.2–13.5] |  |
+| turnsToWin | 41.15 [40.94–41.35] | 41.15 [40.94–41.35] |  |
+| roundsToWin | 14.05 [13.98–14.12] | 14.05 [13.98–14.12] |  |
+| reshuffles | 0.03 [0.02–0.03] | 0.03 [0.02–0.03] |  |
+| win rate, greedy bot | 59.1% [58.4–59.9] | 59.1% [58.4–59.9] |  |
+| win rate, random bot | 7.5% [7.1–8.0] | 7.5% [7.1–8.0] |  |
+
+## 4 players
+
+| Metric | base | big-table | Changed |
+|---|---|---|---|
+| win rate, seat 1 | 24.9% [24.0–25.7] | 24.9% [24.0–25.7] |  |
+| win rate, seat 2 | 25.3% [24.4–26.1] | 25.3% [24.4–26.1] |  |
+| win rate, seat 3 | 24.8% [24.0–25.7] | 24.8% [24.0–25.7] |  |
+| win rate, seat 4 | 25.1% [24.2–25.9] | 25.1% [24.2–25.9] |  |
+| stallRate | 0.0% [0.0–0.0] | 0.0% [0.0–0.0] |  |
+| comebackRate | 20.7% [19.9–21.5] | 20.7% [19.9–21.5] |  |
+| turnsToWin | 45.25 [45.03–45.46] | 45.25 [45.03–45.46] |  |
+| roundsToWin | 11.69 [11.64–11.74] | 11.69 [11.64–11.74] |  |
+| reshuffles | 0.11 [0.10–0.11] | 0.11 [0.10–0.11] |  |
+| win rate, greedy bot | 47.0% [46.3–47.6] | 47.0% [46.3–47.6] |  |
+| win rate, random bot | 3.0% [2.8–3.3] | 3.0% [2.8–3.3] |  |
+
+## 5 players
+
+| Metric | base | big-table | Changed |
+|---|---|---|---|
+| win rate, seat 1 | 16.0% [15.2–16.7] | 16.0% [15.2–16.7] |  |
+| win rate, seat 2 | 24.4% [23.6–25.3] | 24.4% [23.6–25.3] |  |
+| win rate, seat 3 | 17.7% [16.9–18.4] | 17.7% [16.9–18.4] |  |
+| win rate, seat 4 | 23.6% [22.8–24.5] | 23.6% [22.8–24.5] |  |
+| win rate, seat 5 | 18.3% [17.6–19.1] | 18.3% [17.6–19.1] |  |
+| stallRate | 0.0% [0.0–0.0] | 0.0% [0.0–0.0] |  |
+| comebackRate | 28.0% [27.1–28.9] | 28.0% [27.1–28.9] |  |
+| turnsToWin | 48.43 [48.19–48.66] | 48.43 [48.19–48.66] |  |
+| roundsToWin | 10.09 [10.04–10.14] | 10.09 [10.04–10.14] |  |
+| reshuffles | 0.29 [0.28–0.30] | 0.29 [0.28–0.30] |  |
+| win rate, greedy bot | 38.2% [37.6–38.8] | 38.2% [37.6–38.8] |  |
+| win rate, random bot | 1.8% [1.6–2.0] | 1.8% [1.6–2.0] |  |
+
 ## 6 players
 
 | Metric | base | big-table | Changed |
