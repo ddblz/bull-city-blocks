@@ -21,11 +21,8 @@ export const AREAS: readonly Area[] = [
   { id: "rtp", x: 640, y: 470, w: 140, h: 110 },
 ];
 
+/** The railway. The roads and water are the background layer now (`map-background.ts`, #244). */
 export const ROADS = {
-  river: "M0 38C120 52 220 24 340 40S600 56 800 34",
-  creek: "M205 170C198 230 214 300 200 380S214 470 205 600",
-  freeway: "M0 362C200 352 330 300 470 308S700 252 800 232",
-  mainStreet: "M470 0C474 120 466 240 474 320S470 460 476 600",
   rail: "M0 500C180 486 300 520 440 466S640 420 800 430",
 };
 export const LAKE = { cx: 540, cy: 118, rx: 62, ry: 34 };
