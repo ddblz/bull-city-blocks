@@ -58,7 +58,7 @@ for (const [width, height] of [
       `horizontal scroll: page is ${found.scrollWidth}px in a ${found.innerWidth}px window`,
     );
   for (const [a, ra] of found.mid)
-      for (const [b, rb] of found.others) if (meets(ra, rb)) problems.push(`${a} overlaps ${b}`);
+    for (const [b, rb] of found.others) if (meets(ra, rb)) problems.push(`${a} overlaps ${b}`);
   problems.push(...errors);
   if (problems.length) {
     failed++;
