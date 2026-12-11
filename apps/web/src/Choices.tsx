@@ -17,6 +17,7 @@ import {
 import { Dialog } from "./Dialog";
 import { outcomeWords, whyNot } from "./highlight";
 import { holdingsOf, ownerOf } from "./holdings";
+import { type PayStack, payGroups, setStackCount } from "./pay-groups";
 import { suggest, suggestPayment } from "./suggest";
 import { useSuggestions } from "./suggestions-setting";
 import type { Move, View } from "./types";
@@ -163,6 +164,62 @@ function SuggestionsToggle(props: { on: boolean; set: (on: boolean) => void }) {
   );
 }
 
+/** One stack of identical cards: a checkbox for a single card, a stepper for several. */
+function PayStackRow(props: {
+  stack: PayStack;
+  view: View;
+  selected: string[];
+  onSelect: (next: string[]) => void;
+}) {
+  const { stack, view, selected, onSelect } = props;
+  const n = stack.ids.filter((c) => selected.includes(c)).length;
+  const first = stack.ids[0] ?? "";
+  const label = instanceLabel(first, view);
+  const set = (count: number) => onSelect(setStackCount(selected, stack.ids, count));
+  return (
+    <li className="pay-stack">
+      <Face id={first} view={view} compact selected={n > 0} />
+      {stack.ids.length === 1 ? (
+        <label className="pay-pick">
+          <input
+            type="checkbox"
+            checked={n === 1}
+            onChange={() => set(n === 1 ? 0 : 1)}
+            aria-label={label}
+          />{" "}
+          Use ${stack.value}
+        </label>
+      ) : (
+        <fieldset className="pay-stepper">
+          <legend className="sr-only">{label}</legend>
+          <span className="pay-count">
+            ${stack.value} × {stack.ids.length}
+          </span>
+          <button
+            type="button"
+            aria-label={`Pay one fewer ${stack.name}`}
+            disabled={n === 0}
+            onClick={() => set(n - 1)}
+          >
+            −
+          </button>
+          <output aria-label={`${stack.name} to pay`}>
+            pay {n} of {stack.ids.length}
+          </output>
+          <button
+            type="button"
+            aria-label={`Pay one more ${stack.name}`}
+            disabled={n === stack.ids.length}
+            onClick={() => set(n + 1)}
+          >
+            +
+          </button>
+        </fieldset>
+      )}
+    </li>
+  );
+}
+
 /** §3.4: pick any mix of bank and tableau cards toward the debt, with a running total. */
 export function PaymentPanel(props: {
   payable: string[];
@@ -176,11 +233,10 @@ export function PaymentPanel(props: {
   const step = view.pending[0];
   const [showHints, setShowHints] = useSuggestions();
   const hint = showHints ? suggestPayment(view, props.payable, pay.debt) : null;
-  const toggle = (card: string) =>
-    setSelected((s) => (s.includes(card) ? s.filter((c) => c !== card) : [...s, card]));
+  const groups = payGroups(props.payable, view, step?.type === "debt" ? step.debtor : "");
   return (
     <Dialog label="Pay what you owe">
-      <section className="chooser">
+      <section className="chooser pay-panel">
         <p className="banner">
           You owe ${pay.debt}
           {step?.type === "debt" && ` to ${props.nameOf(step.creditor)}`}. Selected ${pay.total}
@@ -200,21 +256,35 @@ export function PaymentPanel(props: {
           </p>
         )}
         <SuggestionsToggle on={showHints} set={setShowHints} />
-        <ul className="pay-cards">
-          {props.payable.map((card) => (
-            <li key={card}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(card)}
-                  onChange={() => toggle(card)}
-                  aria-label={instanceLabel(card, view)}
-                />
-                <Face id={card} view={view} compact selected={selected.includes(card)} />
-              </label>
-            </li>
-          ))}
-        </ul>
+        <div className="pay-list">
+          {groups.map((g) => {
+            const picked = g.stacks.reduce(
+              (n, st) => n + st.ids.filter((c) => selected.includes(c)).length,
+              0,
+            );
+            return (
+              <details key={g.key} className="pay-group" open={g.open}>
+                <summary>
+                  {g.title}, ${g.subtotal}
+                  {g.key !== "bank" && `, ${g.count} ${g.count === 1 ? "card" : "cards"}`}
+                  {picked > 0 && ` · ${picked} selected`}
+                  {g.breaks && <span className="pay-tag"> breaks a complete set</span>}
+                </summary>
+                <ul className="pay-cards">
+                  {g.stacks.map((st) => (
+                    <PayStackRow
+                      key={st.key}
+                      stack={st}
+                      view={view}
+                      selected={selected}
+                      onSelect={setSelected}
+                    />
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
+        </div>
         <button
           type="button"
           className="primary"

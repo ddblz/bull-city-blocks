@@ -401,18 +401,67 @@ dialog.sheet .recap {
   border: 0;
   background: transparent;
 }
+dialog.sheet:has(.pay-panel) {
+  overflow: hidden;
+}
+.pay-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(85dvh - 2 * var(--space-md));
+}
+.pay-panel > * {
+  flex: none;
+}
+.pay-panel > .pay-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.pay-group {
+  margin: var(--space-xs) 0;
+}
+.pay-group > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  cursor: pointer;
+  font-weight: 600;
+}
+.pay-tag {
+  font-weight: 400;
+  color: var(--danger, inherit);
+}
 .pay-cards {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-sm);
   margin: var(--space-sm) 0;
   padding: 0;
   list-style: none;
 }
-.pay-cards label {
+.pay-stack {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.pay-pick,
+.pay-stepper {
+  display: flex;
+  align-items: center;
   gap: var(--space-xs);
+  min-height: 44px;
+}
+.pay-stepper button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.pay-pick input {
+  width: 24px;
+  height: 24px;
 }
 .suggested {
   margin: var(--space-xs) 0;
@@ -1067,10 +1116,6 @@ dialog.sheet:has(.map-panel) {
     min-height: 3.4rem;
     margin-right: 0;
   }
-  .play-area__label {
-    font-size: 0.75rem;
-    text-align: center;
-  }
   /* a card being played is shown small, so the play area stays one short row */
   .table > .piles .play-area {
     max-height: 4.2rem;
@@ -1369,4 +1414,9 @@ dialog.sheet.drawer {
 .pin.is-lit .pin-label {
   fill: var(--on-surface);
   font-weight: 700;
+}
+fieldset.pay-stepper {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }

@@ -204,6 +204,8 @@ Every variant pull request **must include a simulation report** that compares th
 |---|---|---|
 | `rodeo-cap-4` | Food Truck Rodeo and pair rent charge at most 4 players | `reports/rodeo-cap-4.md` |
 | `builds-win` | Win with 3 **builds** (`win.require: "builds"`, `win.buildsToWin: 3`) instead of 3 complete districts. A build is a Landmark or an Icon on one of your complete districts (a district with both counts 2; two sets of one district count once). It is checked like §3.2 step 4, even during another player's turn. A district that stops being complete loses its builds (§3.5). | `reports/builds-win.md` |
+| `combo-win` | Win when **complete districts + builds ≥ 5** (`win.require: "total"`, `win.total: 5`), checked like §3.2 step 4, even during another player's turn. Each complete district counts 1 and each build (Landmark or Icon) counts 1, so a district with both counts 3; any mix that reaches the total wins. Also `upgrades.onIncomplete: true`: a Landmark or Icon can go on any of your sets (an Icon still needs a Landmark on that set). When a set stops being complete its upgrades **stay**; they go to the bank only when the set is emptied. Builds count wherever they sit (one Landmark and one Icon per district). The rent bonus applies only to complete sets. Base keeps `"districts"` and `false`. | `reports/combo-win.md` |
+| `quick-dash` | Win with 2 complete districts (`districtsToWin: 2`) instead of 3. The room clock suggestion (45 s turn, 10 s response) is a room setting, not part of the ruleset. | `reports/quick-dash.md` |
 | `slow-burn` | Win with 4 complete districts (`districtsToWin: 4`) and more mid-value cash (`deck.counts.cash-3: 6`, `cash-5: 5`) | `reports/slow-burn.md` |
 
 ### Large-table questions to test first

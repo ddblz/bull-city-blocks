@@ -51,6 +51,7 @@ The server-side settings behind these are in §7. `.claude/settings.json` is onl
 | No surprise dependencies | CI fails when `package.json` dependencies change unless the issue has the `deps-approved` label |
 | No secrets in cloud sessions | The environment has no production credentials, and network access is limited to package registries and GitHub |
 | Simulation runs are bounded | CI runs 500 games, and the CLI refuses to run more than 50,000 games without `--i-mean-it` |
+| Findings stay current | A `variant` PR must add or update its row in `docs/FINDINGS.md`; `scripts/findings.test.ts` fails if a variant report has no row |
 
 ## 3. Cost controls
 
