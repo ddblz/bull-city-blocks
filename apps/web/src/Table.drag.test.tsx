@@ -132,7 +132,7 @@ describe("dragging a card (#119)", () => {
     const b = t.dragOver("swap-meet:1:1", t.drop("set:p2:erwin-rd:1:1"));
     t.release(b);
     expect(t.sent).toEqual([]);
-    const prompt = t.container.querySelector(".drop-prompt") as HTMLElement;
+    const prompt = t.container.querySelector(".action-prompt") as HTMLElement;
     expect(prompt.textContent).toContain("pick one of yours to give");
     fireEvent.click(prompt.querySelector("button.tile__button:not([disabled])") as HTMLElement);
     expect(t.sent).toHaveLength(1);
@@ -145,9 +145,9 @@ describe("dragging a card (#119)", () => {
     const t = setup(buyoutTable);
     const b = t.dragOver("swap-meet:1:1", t.drop("set:p2:erwin-rd:1:1"));
     t.release(b);
-    const prompt = t.container.querySelector(".drop-prompt") as HTMLElement;
+    const prompt = t.container.querySelector(".action-prompt") as HTMLElement;
     expect(prompt.textContent).toContain("Step 2 of 2: pick one of yours to give");
-    expect(prompt.querySelector(".drop-prompt__took")?.textContent).toContain("Erwin Rd");
+    expect(prompt.querySelector(".you-take")?.textContent).toContain("Erwin Rd");
     // A pickable card's accessible name is the outcome in words; a blocked one says why.
     expect(
       prompt.querySelector("button.tile__button:not([disabled])")?.getAttribute("aria-label"),
@@ -155,7 +155,7 @@ describe("dragging a card (#119)", () => {
     fireEvent.click(
       [...prompt.querySelectorAll("button")].find((x) => x.matches(".sheet__x")) as HTMLElement,
     );
-    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+    expect(t.container.querySelector(".action-prompt")).toBeNull();
     expect(t.sent).toEqual([]);
   });
 
@@ -163,7 +163,7 @@ describe("dragging a card (#119)", () => {
     const t = setup(buyoutTable);
     t.release(t.dragOver("swap-meet:1:1", t.drop("set:p2:erwin-rd:1:1")));
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+    expect(t.container.querySelector(".action-prompt")).toBeNull();
     expect(t.sent).toEqual([]);
   });
 
@@ -171,16 +171,16 @@ describe("dragging a card (#119)", () => {
     const t = setup(takeoverTable);
     t.release(t.dragOver("hostile-takeover:1:1", t.drop("area:play")));
     expect(t.sent).toEqual([]);
-    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
+    expect(t.container.querySelector(".action-prompt")).not.toBeNull();
     fireEvent.click(
-      [...t.container.querySelectorAll(".drop-prompt button")].find(
-        (b) => b.textContent === "Player 2",
+      [...t.container.querySelectorAll(".action-prompt button")].find(
+        (b) => b.textContent?.startsWith("Play on Player 2") ?? false,
       ) as HTMLElement,
     );
     // Picking the player only highlights them (#245); Confirm plays.
     expect(t.sent).toEqual([]);
     fireEvent.click(
-      [...t.container.querySelectorAll(".drop-prompt button")].find(
+      [...t.container.querySelectorAll(".action-prompt button")].find(
         (b) => b.textContent === "Confirm",
       ) as HTMLElement,
     );
@@ -205,15 +205,15 @@ describe("dragging a card (#119)", () => {
     });
     t.release(t.dragOver("walk-off-win:1:1", t.drop("area:play")));
     expect(t.sent).toHaveLength(1);
-    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+    expect(t.container.querySelector(".action-prompt")).toBeNull();
   });
 
   it("cancel and Esc after a middle drop return the card and light nothing (#197)", () => {
     const t = setup(buyoutTable);
     t.release(t.dragOver("buyout:1:1", t.drop("area:play")));
-    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
+    expect(t.container.querySelector(".action-prompt")).not.toBeNull();
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+    expect(t.container.querySelector(".action-prompt")).toBeNull();
     expect(t.sent).toEqual([]);
     expect(
       t.container.querySelector("[data-drop-state=valid], [data-drop-state=hover]"),
@@ -226,11 +226,11 @@ describe("dragging a card (#119)", () => {
       x.p2.tableau.push(setOf("walltown", x.take(["onslow-st:1:1"])));
     });
     t.release(t.dragOver("swap-meet:1:1", t.drop("area:play")));
-    const prompt = () => t.container.querySelector(".drop-prompt") as HTMLElement;
+    const prompt = () => t.container.querySelector(".action-prompt") as HTMLElement;
     expect(prompt().textContent).toContain("Which player?");
     fireEvent.click(
       [...prompt().querySelectorAll("button")].find(
-        (b) => b.textContent === "Player 2",
+        (b) => b.textContent?.startsWith("Play on Player 2") ?? false,
       ) as HTMLElement,
     );
     expect(prompt().textContent).toContain("Step 1 of 2");
@@ -252,7 +252,7 @@ describe("dragging a card (#119)", () => {
     });
     t.release(t.dragOver("rent-brightleaf-american-tobacco:1:1", t.drop("area:play")));
     expect(t.sent).toEqual([]);
-    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
+    expect(t.container.querySelector(".action-prompt")).not.toBeNull();
   });
 
   it("§4.6 a rent drop with one legal set plays at once (#235)", () => {
@@ -263,7 +263,7 @@ describe("dragging a card (#119)", () => {
     t.release(t.dragOver("rent-brightleaf-american-tobacco:1:1", t.drop("area:play")));
     expect(t.sent).toHaveLength(1);
     expect(t.sent[0]).toMatchObject({ move: { type: "playRent", district: "brightleaf" } });
-    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+    expect(t.container.querySelector(".action-prompt")).toBeNull();
   });
 
   it("a rent drop with no legal set says why and sends nothing (#235)", () => {
@@ -411,7 +411,7 @@ describe("touch dragging (#121)", () => {
     });
     fireEvent.pointerUp(b, touch(500, 700));
     expect(t.sent).toEqual([]);
-    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
+    expect(t.container.querySelector(".action-prompt")).not.toBeNull();
   });
 
   it("the hit test uses the card's centre, not the fingertip", () => {
@@ -606,8 +606,8 @@ describe("highlights never outlive what they point at (#194)", () => {
   it("a target prompt closes when the turn passes (#197)", () => {
     const t = setup(buyoutTable);
     t.release(t.dragOver("buyout:1:1", t.drop("area:play")));
-    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
+    expect(t.container.querySelector(".action-prompt")).not.toBeNull();
     t.update(notMine);
-    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+    expect(t.container.querySelector(".action-prompt")).toBeNull();
   });
 });

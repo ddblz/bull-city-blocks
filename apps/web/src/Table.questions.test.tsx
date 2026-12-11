@@ -139,7 +139,7 @@ function setup(card: string) {
   /** Answer the open dialog or drop prompt with its first choice, until it closes or a move is sent. */
   const answer = () => {
     for (let i = 0; i < 8 && sent.length === 0; i++) {
-      const open = q("dialog") ?? q(".drop-prompt");
+      const open = q("dialog") ?? q(".action-prompt");
       if (!open) break;
       const buttons = [...open.querySelectorAll<HTMLElement>("button:not([disabled])")];
       const next =
@@ -147,14 +147,14 @@ function setup(card: string) {
         buttons.find(
           (b) =>
             !/Cancel|Start over|Show|Hide|Back/.test(b.textContent ?? "") &&
-            !b.matches(".sheet__x"),
+            !b.matches(".sheet__x, .block__head"),
         );
       if (!next) break;
       fireEvent.click(next);
     }
   };
   const cancel = () => {
-    const open = q("dialog") ?? q(".drop-prompt");
+    const open = q("dialog") ?? q(".action-prompt");
     const b = [...(open?.querySelectorAll<HTMLElement>("button") ?? [])].find(
       (x) => /Cancel/.test(x.textContent ?? "") || x.matches(".sheet__x"),
     );
@@ -179,7 +179,9 @@ const leftOpen = (c: HTMLElement) => {
   );
   return {
     dialog: asks.length,
-    prompt: c.querySelectorAll(".drop-prompt").length,
+    prompt: [...c.querySelectorAll(".action-prompt")].filter(
+      (p) => !/You owe/.test(p.textContent ?? ""),
+    ).length,
     ghost: c.querySelectorAll(".drag-ghost").length,
     lit: c.querySelectorAll('[data-drop-state="valid"], [data-drop-state="hover"]').length,
     selected: c.querySelector(".table")?.getAttribute("data-selected"),
@@ -217,7 +219,7 @@ describe.each(CARDS)("$name asks, and leaves nothing open (#157)", ({ card, play
     const t = setup(card);
     t.press(play);
     // The strip asks (#223); a move already settled against a player keeps the popup's confirmation.
-    expect(t.q(".drop-prompt") ?? t.q("dialog"), "it asks").not.toBeNull();
+    expect(t.q(".action-prompt") ?? t.q("dialog"), "it asks").not.toBeNull();
     t.cancel();
     expect(t.sent).toEqual([]);
     expect(cancelled(t.container)).toEqual(NONE);
@@ -227,7 +229,7 @@ describe.each(CARDS)("$name asks, and leaves nothing open (#157)", ({ card, play
     const t = setup(card);
     t.press(play);
     // The strip asks (#223); a move already settled against a player keeps the popup's confirmation.
-    expect(t.q(".drop-prompt") ?? t.q("dialog"), "it asks").not.toBeNull();
+    expect(t.q(".action-prompt") ?? t.q("dialog"), "it asks").not.toBeNull();
     t.esc();
     expect(t.sent).toEqual([]);
     expect(cancelled(t.container)).toEqual(NONE);
@@ -239,11 +241,11 @@ describe.each(CARDS)("$name asks, and leaves nothing open (#157)", ({ card, play
       t.drag();
       if (!dropAsks) {
         // The drop is the whole answer: it plays at once, so there is no prompt to cancel.
-        expect(t.q(".drop-prompt")).toBeNull();
+        expect(t.q(".action-prompt")).toBeNull();
         expect(t.sent).toHaveLength(1);
         continue;
       }
-      expect(t.q(".drop-prompt"), "the drop asks").not.toBeNull();
+      expect(t.q(".action-prompt"), "the drop asks").not.toBeNull();
       t[how]();
       expect(t.sent).toEqual([]);
       expect(cancelled(t.container)).toEqual(NONE);
@@ -255,7 +257,7 @@ describe("the Play button opens the strip (#223)", () => {
   it("Swap Meet by Play button asks in the strip, not a popup", () => {
     const t = setup("swap-meet:1:1");
     t.press(/^Play$/);
-    expect(t.q(".drop-prompt")).not.toBeNull();
+    expect(t.q(".action-prompt")).not.toBeNull();
     expect(t.q("dialog")).toBeNull();
   });
 });
@@ -264,14 +266,12 @@ describe("player-targeting moves confirm in the strip (#245)", () => {
   it("target pick does not send move until Confirm", () => {
     const t = setup("assessment:1:1");
     t.press(/^Play$/);
-    const target = [...(t.q(".drop-prompt")?.querySelectorAll("button") ?? [])].find(
-      (b) => !/Cancel/.test(b.textContent ?? ""),
-    ) as HTMLElement;
+    const target = t.q(".action-prompt__options button") as HTMLElement;
     fireEvent.click(target);
     expect(t.sent).toEqual([]);
     expect(target.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(
-      [...t.qa(".drop-prompt button")].find((b) =>
+      [...t.qa(".action-prompt button")].find((b) =>
         /^Confirm$/.test(b.textContent ?? ""),
       ) as HTMLElement,
     );
@@ -281,24 +281,16 @@ describe("player-targeting moves confirm in the strip (#245)", () => {
   it("Cancel sends nothing", () => {
     const t = setup("assessment:1:1");
     t.press(/^Play$/);
-    fireEvent.click(
-      [...t.qa(".drop-prompt button")].find(
-        (b) => !/Cancel/.test(b.textContent ?? ""),
-      ) as HTMLElement,
-    );
+    fireEvent.click(t.q(".action-prompt__options button") as HTMLElement);
     t.cancel();
     expect(t.sent).toEqual([]);
-    expect(t.q(".drop-prompt")).toBeNull();
+    expect(t.q(".action-prompt")).toBeNull();
   });
 
   it("Escape sends nothing", () => {
     const t = setup("assessment:1:1");
     t.press(/^Play$/);
-    fireEvent.click(
-      [...t.qa(".drop-prompt button")].find(
-        (b) => !/Cancel/.test(b.textContent ?? ""),
-      ) as HTMLElement,
-    );
+    fireEvent.click(t.q(".action-prompt__options button") as HTMLElement);
     t.esc();
     expect(t.sent).toEqual([]);
   });

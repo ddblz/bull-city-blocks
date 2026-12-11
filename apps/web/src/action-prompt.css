@@ -1,0 +1,86 @@
+/* The one prompt for every pick (#255): a strip, the table's stickers, and a footer that stays put. */
+.action-prompt {
+  display: flex;
+  flex-direction: column;
+  scroll-margin: var(--space-sm);
+  max-height: min(70dvh, 34rem);
+  margin: var(--space-sm) 0;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  background: var(--table-wood);
+  color: var(--on-felt, #fff);
+}
+.action-prompt__strip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-sm);
+}
+.action-prompt__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.action-prompt__words {
+  font-weight: 400;
+}
+.action-prompt__x {
+  color: inherit;
+  border-color: currentColor;
+}
+.action-prompt__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--space-sm) var(--space-sm);
+}
+.action-prompt__foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  border-top: 1px solid currentColor;
+}
+.action-prompt__foot .confirm {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+.action-prompt__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.action-prompt .blocks-of h3 {
+  margin: var(--space-xs) 0;
+  font-size: 0.95rem;
+}
+.you-take {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+  padding: 0.25rem 0.6rem;
+  border: 3px solid var(--picked-ring);
+  border-radius: 0.6rem;
+  background: var(--picked-ring);
+  color: var(--card-ink);
+}
+.you-take p {
+  display: grid;
+  margin: 0;
+}
+/* A phone: a bottom strip over the table, never a separate dialog. */
+@media (max-width: 639px), (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
+  .action-prompt {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    max-height: 62dvh;
+    margin: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}

@@ -1,12 +1,12 @@
 import type { ClientMessage, LobbyView } from "@bull-city-blocks/room";
 import { useEffect, useRef, useState } from "react";
+import { ActionPrompt, PaymentPrompt, ResponsePrompt } from "./ActionPrompt";
 import { BuildsMap } from "./BuildsMap";
 import { MoveButton } from "./Cards";
-import { Chooser, PaymentPanel, ResponsePanel } from "./Choices";
 import { cardLabel, districtName } from "./card";
 import { nextStep, PROMPT, targetsPlayer } from "./choice-flows";
 import { Districts } from "./Districts";
-import { DragGhost, DropPrompt } from "./DropPrompt";
+import { DragGhost } from "./DropPrompt";
 import type { Context } from "./describe-event";
 import { DropContext } from "./drop-context";
 import { droppedOn, dropTargets, resolveDrop, suggestedTargets, targetName } from "./drop-targets";
@@ -46,7 +46,6 @@ interface Props {
 
 /** The game table (#37, #38, #41): the view, every move, the clock, the recap, the log and game over. */
 export function Table({ state, send, room, link, changes }: Props) {
-  const [open, setOpen] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [tab, setTab] = useState<Tab>("table");
   const [mapOpen, setMapOpen] = useState(false);
@@ -181,7 +180,7 @@ export function Table({ state, send, room, link, changes }: Props) {
     say(why);
   };
   const { drag, bind, cancel } = useCardDrag(
-    (live || drawFirst) && laptop && open === null && asking === null,
+    (live || drawFirst) && laptop && asking === null,
     (card) => dropTargets(dropMoves(card), view),
     dropOn,
     missed,
@@ -214,7 +213,7 @@ export function Table({ state, send, room, link, changes }: Props) {
   };
   /** Enter on the selected card: choose its target with the arrow keys. False if there is none. */
   const startAim = (card: string): boolean => {
-    const first = laptop && open === null && !asking ? aimable(card)[0] : undefined;
+    const first = laptop && !asking ? aimable(card)[0] : undefined;
     if (first === undefined) return false;
     setAim({ card, target: first, turn: view.turn });
     say(`${cardName(card)}: choose a target. Arrow keys move, Enter plays, Escape cancels.`);
@@ -255,23 +254,17 @@ export function Table({ state, send, room, link, changes }: Props) {
     e.stopPropagation();
     dropOn(armed, id);
   };
-  const chooser = open === null ? undefined : groups.flows[open];
-  // Close the chooser once its card has no legal moves left (the turn moved on).
-  useEffect(() => {
-    if (open !== null && !chooser) setOpen(null);
-  }, [open, chooser]);
   /** Starts a card's multi-step move; one with nothing to choose is sent straight away. */
   const startFlow = (id: string) => {
     const moves = groups.flows[id];
     if (!moves) return;
     const step = nextStep(moves, {});
     if (step.kind === "done" && !targetsPlayer(step.move)) play(step.move);
-    // One target-picking experience (#223): the strip over the table; the popup is the phone's sheet.
-    // A move that is already settled but targets a player keeps the popup's confirmation.
-    else if (laptop && open === null && step.kind === "choose") {
+    // One prompt for every pick (#255), over the table on a laptop and a bottom strip on a phone.
+    else {
       setAsking({ card: id, candidates: moves });
-      say(`${cardName(id)}: ${PROMPT[step.field]}`);
-    } else setOpen(id);
+      if (step.kind === "choose") say(`${cardName(id)}: ${PROMPT[step.field]}`);
+    }
   };
   const flowButton = (id: string) => {
     const first = groups.flows[id]?.[0];
@@ -422,24 +415,13 @@ export function Table({ state, send, room, link, changes }: Props) {
               extra={flowButton}
               changed={playback.changed}
               myTurn={myMove}
-              chooserOpen={open !== null}
+              chooserOpen={asking !== null}
             />
           ) : (
             <Districts player={me} view={view} extra={flowButton} />
           )}
-          {open && chooser && (
-            <Chooser
-              key={open}
-              card={open}
-              candidates={chooser}
-              view={view}
-              nameOf={nameOf}
-              onPlay={play}
-              onClose={() => setOpen(null)}
-            />
-          )}
           {groups.accept && tucked !== answerKey && (
-            <ResponsePanel
+            <ResponsePrompt
               view={view}
               accept={groups.accept}
               appeal={groups.appeal}
@@ -449,7 +431,7 @@ export function Table({ state, send, room, link, changes }: Props) {
             />
           )}
           {debt && groups.payable.length > 0 && tucked !== answerKey && (
-            <PaymentPanel
+            <PaymentPrompt
               key={`${debt.creditor}:${debt.amount}`}
               payable={groups.payable}
               view={view}
@@ -467,7 +449,7 @@ export function Table({ state, send, room, link, changes }: Props) {
             view={view}
             groups={groups}
             selected={asking ? null : selected}
-            open={open}
+            open={asking?.card ?? null}
             onSelect={(id) => setPicked(pick(selected, id, view.turn))}
             onPlay={play}
             flowButton={flowButton}
@@ -478,7 +460,7 @@ export function Table({ state, send, room, link, changes }: Props) {
             onAim={startAim}
           />
           {asking && (
-            <DropPrompt
+            <ActionPrompt
               card={asking.card}
               candidates={asking.candidates}
               view={view}

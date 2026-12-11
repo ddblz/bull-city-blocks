@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Chooser } from "./Choices";
+import { ActionPrompt } from "./ActionPrompt";
 import { setOf, stubBrowser, table } from "./test-dom";
 import type { Move } from "./types";
 
@@ -23,13 +23,13 @@ function open(
     (m) => "card" in m && m.card === card && (opts.keep ?? (() => true))(m),
   );
   return render(
-    <Chooser
+    <ActionPrompt
       card={card}
       candidates={candidates}
       view={view}
       nameOf={nameOf}
       onPlay={opts.onPlay ?? (() => {})}
-      onClose={opts.onClose ?? (() => {})}
+      onCancel={opts.onClose ?? (() => {})}
     />,
   );
 }
@@ -70,8 +70,12 @@ describe("the steal popup shows blocks (#100)", () => {
 
   it("the player step says how much each player has", () => {
     const { container } = openBuyout();
-    expect(buttons(container).some((b) => b?.startsWith("Player 2 · 2 sets · $4 bank"))).toBe(true);
-    expect(buttons(container).some((b) => b?.startsWith("Player 3 · 1 set · $0 bank"))).toBe(true);
+    expect(
+      buttons(container).some((b) => b?.startsWith("Play on Player 2 · 2 sets · $4 bank")),
+    ).toBe(true);
+    expect(
+      buttons(container).some((b) => b?.startsWith("Play on Player 3 · 1 set · $0 bank")),
+    ).toBe(true);
   });
 
   it("a wild is labelled in its block, with the district it stands in", () => {
@@ -90,7 +94,7 @@ describe("the steal popup shows blocks (#100)", () => {
 
   it("choosing a player narrows the popup to that player", () => {
     const { container, getByText } = openBuyout();
-    fireEvent.click(getByText("Player 3 · 1 set · $0 bank"));
+    fireEvent.click(getByText("Play on Player 3 · 1 set · $0 bank"));
     expect(container.querySelector('[aria-label="Player 3\'s blocks"]')).toBeTruthy();
     expect(container.querySelector('[aria-label="Player 2\'s blocks"]')).toBeNull();
     expect(block(container, "Transit, 2/4")).toBeTruthy();
@@ -101,7 +105,7 @@ describe("choosing by tapping a card (#100)", () => {
   it("tapping a card in a block chooses it", () => {
     const onPlay = vi.fn();
     const { container, getByText } = openBuyout({ onPlay });
-    fireEvent.click(getByText("Player 3 · 1 set · $0 bank"));
+    fireEvent.click(getByText("Play on Player 3 · 1 set · $0 bank"));
     // Choosing a player confirms first when it leaves exactly one move; with two cards it asks.
     expect(buttons(container)).not.toContain("Confirm");
     fireEvent.click(tile(container, "Durham Station"));
@@ -153,13 +157,12 @@ describe("a one-choice steal asks first (#100)", () => {
       target: "p2",
       take: "erwin-rd:1:1", // the Duke property, not anything from the complete Hayti
     });
-    expect(onClose).toHaveBeenCalled();
   });
 
   it("choosing the player that leaves one card confirms instead of playing at once", () => {
     const onPlay = vi.fn();
     const { getByText } = openBuyout({ onPlay });
-    fireEvent.click(getByText("Player 2 · 2 sets · $4 bank"));
+    fireEvent.click(getByText("Play on Player 2 · 2 sets · $4 bank"));
     expect(onPlay).not.toHaveBeenCalled();
     fireEvent.click(getByText("Confirm"));
     expect(onPlay).toHaveBeenCalledOnce();
@@ -168,8 +171,8 @@ describe("a one-choice steal asks first (#100)", () => {
   it("Cancel plays nothing", () => {
     const onPlay = vi.fn();
     const onClose = vi.fn();
-    const { getByText } = openBuyout({ keep: only("p2"), onPlay, onClose });
-    fireEvent.click(getByText("Cancel"));
+    const { getByLabelText } = openBuyout({ keep: only("p2"), onPlay, onClose });
+    fireEvent.click(getByLabelText("Close"));
     expect(onPlay).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
   });
@@ -184,7 +187,7 @@ describe("Wild Rent (#100)", () => {
       p3.tableau = [setOf("transit", take(["godurham:1:1", "durham-station:1:1"]))];
     });
     const text = container.textContent ?? "";
-    expect(buttons(container).some((b) => b?.startsWith("Player 2"))).toBe(true);
+    expect(buttons(container).some((b) => b?.startsWith("Play on Player 2"))).toBe(true);
     expect(text).toContain("Hayti 1/");
     expect(text).toContain("Transit 2/4");
     expect(container.querySelectorAll(".blocks-of")).toHaveLength(2);
@@ -208,7 +211,7 @@ describe("suggestions in the popup (#101)", () => {
     expect(badges[0]?.textContent).toContain("Suggested");
     expect(badges[0]?.textContent).toContain("They have the most cash ($5)");
     expect(badges[0]?.closest("button")?.textContent).toContain("Player 3");
-    expect(buttons(container).filter((b) => b?.startsWith("Player"))).toHaveLength(2);
+    expect(buttons(container).filter((b) => b?.startsWith("Play on Player"))).toHaveLength(2);
     for (const b of container.querySelectorAll<HTMLButtonElement>("button"))
       expect(b.disabled).toBe(false);
   });
@@ -225,31 +228,55 @@ describe("suggestions in the popup (#101)", () => {
   });
 });
 
-describe("the popup never traps you (#223)", () => {
-  it("the buttons sit outside the scrolling body, so they stay visible with many choices", () => {
-    const { container } = openBuyout();
-    const dialog = container.ownerDocument.querySelector("dialog.sheet");
-    const body = dialog?.querySelector(".chooser__body");
-    const actions = dialog?.querySelector(".chooser__actions");
+describe("the prompt never traps you (#223, #255)", () => {
+  it("the strip and the footer sit outside the scrolling body, so they stay visible", () => {
+    const { container } = openBuyout({ keep: only("p2") });
+    const body = container.querySelector(".action-prompt__body");
     expect(body?.querySelectorAll("button").length).toBeGreaterThan(0);
-    expect(actions?.textContent).toContain("Cancel");
-    expect(body?.contains(actions ?? null)).toBe(false);
+    for (const part of [".action-prompt__strip", ".action-prompt__foot"])
+      expect(body?.contains(container.querySelector(part)), part).toBe(false);
+    expect(container.querySelector(".action-prompt__strip [aria-label=Close]")).toBeTruthy();
+    expect(container.querySelector(".action-prompt__foot")?.textContent).toContain("Confirm");
   });
 
-  it("Cancel closes and plays nothing", () => {
+  it("X closes and plays nothing", () => {
     const onPlay = vi.fn();
     const onClose = vi.fn();
-    const { getByText } = openBuyout({ onPlay, onClose });
-    fireEvent.click(getByText("Cancel"));
+    const { getByLabelText } = openBuyout({ onPlay, onClose });
+    fireEvent.click(getByLabelText("Close"));
     expect(onClose).toHaveBeenCalled();
     expect(onPlay).not.toHaveBeenCalled();
   });
 
-  it("Esc closes", () => {
+  it("Esc cancels and restores focus to the opener", () => {
     const onClose = vi.fn();
-    const { container } = openBuyout({ onClose });
-    const dialog = container.ownerDocument.querySelector("dialog.sheet") as HTMLElement;
-    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    const opener = document.body.appendChild(document.createElement("button"));
+    opener.focus();
+    const view = openBuyout({ onClose });
+    fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).toHaveBeenCalled();
+    view.unmount();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
+  it("announces the step, and outcome text is on each eligible card", () => {
+    const { container, getByRole } = openBuyout();
+    expect(getByRole("status").textContent).toContain("Which player?");
+    fireEvent.click(
+      container.querySelectorAll<HTMLButtonElement>(
+        ".action-prompt__options button",
+      )[2] as HTMLElement,
+    );
+    expect(tile(container, "Durham Station").getAttribute("aria-label")).toMatch(/^Take /);
+  });
+
+  it("arrow keys move between the pickable cards", () => {
+    const { container } = openBuyout({ keep: only("p3") });
+    const first = container.querySelector<HTMLButtonElement>(".tile__button:enabled");
+    first?.focus();
+    fireEvent.keyDown(first as HTMLElement, { key: "ArrowRight" });
+    expect(document.activeElement).not.toBe(first);
+    expect(document.activeElement?.className).toContain("tile__button");
   });
 });
