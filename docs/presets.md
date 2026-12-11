@@ -4,13 +4,14 @@
 
 ## 0. Summary
 
-- A preset list should be a few games you would pick on purpose. Four of the five existing variants don't qualify: `upgrade-rent-up` and `wild-rent-5` change nothing measurable, `rodeo-cap-4` only matters at 6–10 players, and `builds-win` is a default-rule question (#162) that the current bots cannot answer.
+- A preset list should be a few games you would pick on purpose. Four of the five existing variants don't qualify: `upgrade-rent-up` and `wild-rent-5` change nothing measurable, `rodeo-cap-4` only matters at 6–10 players, and `builds-win` is a default-rule question (#162, #187, #189) rather than a style: even with the win-aware bot from #182 it stalls 16–48% of games at 3–5 players, so it is not ready to be offered as a plain preset.
 - Six new candidates were measured with 10,000 games per player count, 2–10 players, against `base` on the same seeds. Three are clearly distinct and healthy (**quick-dash**, **slow-burn**, **big-table**), one is distinct in feel (**cutthroat**), one needs tuning before it ships (**family-table** stalls 6.6% of 5-player games), and one is a dead lever (**landlords**).
 - Recommended list for the rules screen: **Classic** (`base`), then **quick-dash**, **slow-burn**, **big-table**, **cutthroat**, and **family-table** once its stalls are fixed. Follow-up drafts: #199, #200, #201, #202, #203.
 
 ### What this research can and cannot say
 
-- Everything is measured with the `greedy` and `random` bots rotating through seats. The bots do not know about builds (#182 is still open), so nothing here says how a build-based win plays with people.
+- Everything is measured with the `greedy` and `random` bots rotating through seats, on `main` at commit `4771957` (after #182 merged the win-aware greedy bot and #185 the rules screen). The six candidates all use the districts win, where the win-aware bot's scoring is "exactly as before" (its own doc comment), so the candidate numbers do not depend on #182. Nothing here says how any ruleset plays with people.
+- The rules screen (#185) today offers five cards: Classic, Builds win, Rodeo cap 4, Pricier upgrades and Wild Rent 5 (`apps/web/src/presets.ts`). This research recommends replacing the last three; changing the screen is out of scope here.
 - The simulator measures **rounds**, not minutes. The "about 15 minutes" idea in the issue cannot be checked; a round count is the honest unit.
 - Win-rate-by-seat numbers are noisy at odd player counts in `base` itself (3p: 15.6 points between best and worst seat), so a seat-spread change is only worth noting when it is large.
 - Tables below show means. The 95% intervals are in `reports/presets/<id>.md`.
@@ -21,8 +22,8 @@ Every setting in `RuleSetSchema` (`packages/engine/src/ruleset.ts`), with its ba
 
 | Knob (override path) | Base | What it does to play | Known so far |
 |---|---|---|---|
-| `districtsToWin` | 3 | How many different complete districts end the game (SPEC §3.2 step 4). The strongest length lever. | Untested on its own. Only "2 districts for 2 players" is mentioned in SPEC §5 as a later idea. |
-| `win.require` / `win.buildsToWin` | `districts` / 3 | `builds` ends the game on 3 Landmarks or Icons sitting on complete districts. | `reports/builds-win.md`: games run longer (2p 17.2 → 19.6 rounds, 6p 8.9 → 11.8) and stall a lot at 3–5 and 9–10 players (up to 49% at 5p). The report was made with bots that do not know about builds, so the stalls mostly measure the bots (#182, #162). |
+| `districtsToWin` | 3 | How many different complete districts end the game (SPEC §3.2 step 4). The strongest length lever. | Measured in this research (§3): 2 districts cuts roundsToWin by 24–29%, 4 districts (with extra cash) adds 23–30%, with no stalls either way. |
+| `win.require` / `win.buildsToWin` | `districts` / 3 | `builds` ends the game on 3 Landmarks or Icons sitting on complete districts. | `reports/builds-win.md` (regenerated with the win-aware greedy bot, #182): games run longer (2p 17.2 → 19.1 rounds, 6p 8.9 → 11.5) and still stall a lot at 3–5 and 9–10 players (3p 16%, 4p 29%, 5p 48%, 10p 19%). The earlier report, with a bot that did not know about builds, showed 17%, 31%, 49% and 20%, so teaching the bot about builds barely helped. The cause is not established here. |
 | `draw.perTurn` / `draw.emptyHand` | 2 / 5 | Cards per turn. Drawing more speeds every plan up; drawing less starves rent and upgrades. | Untested. |
 | `playsPerTurn` | 3 | Plays per turn. Rodeo-style stacking (rent plus Rent Hike) needs 2 plays. | Untested. |
 | `hand.starting` / `hand.limit` | 5 / 7 | Opening hand and the discard limit. A low limit forces plays or banking. | Untested. |
@@ -60,7 +61,7 @@ Each preset is a ruleset that `extends` `base` with the overrides shown. Names a
 Not simulated:
 
 - **Quick clock.** A clock is a room setting, not a rule (SPEC §3.7), and the sim ignores it. The rules screen can offer a clock toggle next to any preset; 45 s per turn and 10 s per response is a sensible suggestion beside `quick-dash`.
-- **Builds.** A "builds" preset belongs to the default-rule discussion (#162, #187, #189), and the bot that would measure it (#182) is not merged yet.
+- **Builds.** `builds-win` is measured by its own report (regenerated with the win-aware bot from #182). It stalls too often to be a preset, and it belongs to the default-rule discussion (#162, #187, #189). No new builds candidate was invented here.
 
 The exact ruleset files used (the `id` was `preset-<name>` in the scratch files; saved reports use that id inside):
 
@@ -176,11 +177,11 @@ Selected player counts (full tables are in `reports/<id>.md`):
 
 | Variant | Players | roundsToWin base → variant | stallRate base → variant | comebackRate base → variant |
 |---|---|---|---|---|
-| `builds-win` | 2 | 17.20 → 19.60 | 0.0 → 1.9 | 4.8 → 4.5 |
-| `builds-win` | 4 | 11.69 → 12.42 | 0.0 → 31.1 | 20.7 → 19.4 |
-| `builds-win` | 6 | 8.85 → 11.78 | 0.0 → 1.8 | 31.4 → 31.1 |
-| `builds-win` | 8 | 7.17 → 9.80 | 0.0 → 9.1 | 33.7 → 30.3 |
-| `builds-win` | 10 | 5.93 → 8.34 | 0.0 → 20.5 | 31.7 → 24.4 |
+| `builds-win` | 2 | 17.20 → 19.11 | 0.0 → 1.6 | 4.8 → 4.4 |
+| `builds-win` | 4 | 11.69 → 12.08 | 0.0 → 29.4 | 20.7 → 19.0 |
+| `builds-win` | 6 | 8.85 → 11.50 | 0.0 → 2.0 | 31.4 → 30.3 |
+| `builds-win` | 8 | 7.17 → 9.63 | 0.0 → 8.8 | 33.7 → 30.6 |
+| `builds-win` | 10 | 5.93 → 8.14 | 0.0 → 19.1 | 31.7 → 25.2 |
 | `rodeo-cap-4` | 2 | 15.16 → 15.16 | 0.0 → 0.0 | 6.2 → 6.2 |
 | `rodeo-cap-4` | 4 | 10.06 → 10.06 | 0.0 → 0.0 | 21.5 → 21.5 |
 | `rodeo-cap-4` | 6 | 7.45 → 8.08 | 0.0 → 0.0 | 27.9 → 29.2 |
@@ -202,7 +203,7 @@ Selected player counts (full tables are in `reports/<id>.md`):
 | `upgrade-rent-up` | **Retire** as a preset | roundsToWin moves by under 1% at every player count (2p 17.20 → 17.11, 10p 5.93 → 5.91), and stall and comeback rates stay level. Under the districts win it has no effect. If #162 makes builds the default rule, upgrades become the win path and the bonus may start to matter; test it there, not here. |
 | `wild-rent-5` | **Retire** | Rounds change by under 2% (2p 17.20 → 17.36, 10p 5.93 → 6.03), comeback is within the interval or moves a point or so. The report's hypothesis (more comebacks) was not supported. There is no game anyone would choose on purpose here. `landlords` confirms the same family of changes is flat. |
 | `rodeo-cap-4` | **Retire as a preset, absorbed by `big-table`** | It has no effect below 6 players because a cap of 4 cannot bind there. At 6–10 players its own report shows longer games and a *higher* comeback rate (10p 4.83 → 7.05 rounds, comeback 26.4% → 29.7%, against its older base), the opposite of its hypothesis. The cap is meaningful only at big tables, so it lives inside the big-table preset. |
-| `builds-win` | **Fold into the default (or not), a decision for #162 / #187 / #189, not a preset** | Games run longer (up to about 40% at 6–10 players) and stall heavily at 3–5 players (17%, 31%, 49%) and 20% at 10p. But the report's bots do not know about builds, so the stalls mostly measure the bots. The right test is the #182 bot re-run, and the combo-win variants (#187, #189) may replace it. It should not be a preset: a rule that is better or worse for everyone is a default, not a style. |
+| `builds-win` | **Not a preset: fold into the default question (#162 / #187 / #189), or retire if combo-win replaces it** | With the win-aware greedy bot (#182) it still runs up to about 40% longer at 6–10 players (6p 8.85 → 11.50 rounds, 10p 5.93 → 8.14) and stalls 16.2% of 3-player, 29.4% of 4-player and 47.8% of 5-player games, and 19.1% at 10p. Teaching the bot about builds changed those numbers by 1–2 points, so the stalls are a property of the rule with these bots, not of an unaware bot as the first report suspected. A rule that stalls half of 5-player games cannot be a pick-it-on-purpose style. |
 
 ## 5. Recommendation
 
