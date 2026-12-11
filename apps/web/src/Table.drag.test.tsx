@@ -51,6 +51,13 @@ function setup(stage: Stage) {
   const out = render(
     <Table state={state} send={(m) => sent.push(m)} room="R" link="" changes={[]} />,
   );
+  /** Re-render with the room's next state: `patch` edits a copy of the game message. */
+  const update = (patch: (game: Record<string, unknown>) => Record<string, unknown>) => {
+    const next = { ...(state as object), game: patch({ ...(state as { game: object }).game }) };
+    out.rerender(
+      <Table state={next as never} send={(m) => sent.push(m)} room="R" link="" changes={[]} />,
+    );
+  };
   const hand = (card: string) =>
     [...out.container.querySelectorAll<HTMLButtonElement>(".card-select")].find((b) =>
       b.querySelector(`[aria-label^="${view.cards[card]?.name}"]`),
@@ -66,7 +73,7 @@ function setup(stage: Stage) {
   };
   const release = (b: Element) =>
     fireEvent.pointerUp(b, { pointerType: "mouse", clientX: 80, clientY: 60 });
-  return { ...out, sent, hand, drop, dragOver, release };
+  return { ...out, sent, hand, drop, dragOver, release, update, moves };
 }
 
 const buyoutTable: Stage = ({ me, p2, p3, take }) => {
@@ -432,5 +439,104 @@ describe("keyboard play (#121)", () => {
       expect(z.getAttribute("aria-label")).toMatch(
         /: (PLAY · |BANK · |Play .*: then choose a target)/,
       );
+  });
+});
+
+describe("highlights never outlive what they point at (#194)", () => {
+  const lit = (t: ReturnType<typeof setup>) =>
+    t.container.querySelector("[data-drop-state=valid], [data-drop-state=hover]");
+  const notMine = (g: Record<string, unknown>) => ({
+    ...g,
+    legal: [],
+    awaiting: { seat: 1, kind: "play" },
+  });
+
+  it("a drag is dropped when the turn passes, and does not come back with the turn", () => {
+    const t = setup(buyoutTable);
+    t.dragOver("buyout:1:1", t.drop("set:p2:erwin-rd:1:1"));
+    t.update(notMine);
+    expect(t.container.querySelector(".drag-ghost")).toBeNull();
+    expect(lit(t)).toBeNull();
+    t.update((g) => ({ ...g, legal: t.moves, awaiting: { seat: 0, kind: "play" } }));
+    expect(t.container.querySelector(".drag-ghost")).toBeNull();
+    expect(lit(t)).toBeNull();
+    expect(t.container.querySelector("[data-dragging]")).toBeNull();
+  });
+
+  it("a drag ends when the window loses focus", () => {
+    const t = setup(buyoutTable);
+    t.dragOver("buyout:1:1", t.drop("set:p2:erwin-rd:1:1"));
+    expect(lit(t)).not.toBeNull();
+    fireEvent.blur(window);
+    expect(t.container.querySelector(".drag-ghost")).toBeNull();
+    expect(lit(t)).toBeNull();
+  });
+
+  it("a drag ends when the release never reaches the card", () => {
+    const t = setup(buyoutTable);
+    t.dragOver("buyout:1:1", t.drop("set:p2:erwin-rd:1:1"));
+    fireEvent.pointerUp(document.body, { pointerType: "mouse", clientX: 80, clientY: 60 });
+    expect(t.container.querySelector(".drag-ghost")).toBeNull();
+    expect(lit(t)).toBeNull();
+    // ...and the next press is not refused.
+    t.dragOver("buyout:1:1", t.drop("set:p2:erwin-rd:1:1"));
+    expect(lit(t)).not.toBeNull();
+  });
+
+  it("a drag ends when its card leaves the hand", () => {
+    const t = setup(buyoutTable);
+    t.dragOver("buyout:1:1", t.drop("set:p2:erwin-rd:1:1"));
+    t.update((g) => {
+      const view = g.view as { players: { id: string; hand?: string[] }[] };
+      return {
+        ...g,
+        view: {
+          ...view,
+          players: view.players.map((p) =>
+            p.id === "p1" ? { ...p, hand: (p.hand ?? []).filter((c) => c !== "buyout:1:1") } : p,
+          ),
+        },
+      };
+    });
+    expect(t.container.querySelector(".drag-ghost")).toBeNull();
+    expect(lit(t)).toBeNull();
+  });
+
+  it("a keyboard aim does not outlive the turn", () => {
+    const t = setup(buyoutTable);
+    fireEvent.click(t.hand("buyout:1:1"));
+    fireEvent.keyDown(t.hand("buyout:1:1"), { key: "Enter" });
+    fireEvent.click(t.container.querySelector("[role=menuitem]:last-child") as HTMLElement);
+    expect(lit(t)).not.toBeNull();
+    t.update(notMine);
+    expect(lit(t)).toBeNull();
+    t.update((g) => ({ ...g, legal: t.moves, awaiting: { seat: 0, kind: "play" } }));
+    expect(lit(t)).toBeNull();
+  });
+
+  it("no card is selected or lit when a prompt opens for you", () => {
+    const t = setup(buyoutTable);
+    fireEvent.click(t.hand("buyout:1:1"));
+    expect(lit(t)).not.toBeNull();
+    t.update((g) => ({ ...g, awaiting: { seat: 0, kind: "respond" } }));
+    expect(t.hand("buyout:1:1").getAttribute("aria-pressed")).toBe("false");
+    expect(lit(t)).toBeNull();
+  });
+
+  it("no card is selected or lit when it is not your turn", () => {
+    const t = setup(buyoutTable);
+    fireEvent.click(t.hand("buyout:1:1"));
+    t.update(notMine);
+    expect(t.hand("buyout:1:1").getAttribute("aria-pressed")).toBe("false");
+    expect(t.container.querySelector(".is-selected, .is-lifted")).toBeNull();
+    expect(lit(t)).toBeNull();
+  });
+
+  it("a target prompt closes when the turn passes (#197)", () => {
+    const t = setup(buyoutTable);
+    t.release(t.dragOver("buyout:1:1", t.drop("area:play")));
+    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
+    t.update(notMine);
+    expect(t.container.querySelector(".drop-prompt")).toBeNull();
   });
 });
