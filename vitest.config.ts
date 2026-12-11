@@ -8,6 +8,6 @@ export default defineConfig({
       "scripts/**/*.test.ts",
     ],
     // Vitest empties CSS by default, even with `?raw`. contrast.test.ts reads the colour tokens; card-face.test.ts reads the family font sizes.
-    css: { include: [/apps\/web\/src\/(tokens|drag|card-face|piles)\.css/] },
+    css: { include: [/apps\/web\/src\/(tokens|drag|card-face|piles|stacked-holdings)\.css/] },
   },
 });

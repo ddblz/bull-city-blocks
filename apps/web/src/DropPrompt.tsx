@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Blocks } from "./Blocks";
 import { Face } from "./Cards";
 import { districtName, instanceLabel } from "./card";
 import {
@@ -15,6 +14,7 @@ import {
 } from "./choice-flows";
 import { outcomeWords, stepOf, stepWords, whyNot } from "./highlight";
 import { ownerOf } from "./holdings";
+import { StackedHoldings } from "./StackedHoldings";
 import type { Move, View } from "./types";
 import type { Drag } from "./useCardDrag";
 import "./drag.css";
@@ -112,7 +112,7 @@ export function DropPrompt(props: {
         </p>
       )}
       {owners.map((id) => (
-        <Blocks
+        <StackedHoldings
           key={id}
           view={view}
           player={id}
