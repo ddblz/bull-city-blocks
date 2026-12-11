@@ -1,4 +1,4 @@
-import { type Content, DEFAULT_WIN_TOTAL, loadRuleset } from "@bull-city-blocks/engine";
+import { type Content, loadRuleset } from "@bull-city-blocks/engine";
 import type { ReactNode } from "react";
 import { artUrl } from "./card-art";
 import { resolveRules, valueAt } from "./config-form";
@@ -72,8 +72,10 @@ export function RulesScreen(props: {
   if (!presetRules.ok || !d.defaults)
     return <p className="error">{presetRules.ok ? "" : presetRules.error}</p>;
   const changes = changesFrom(d.defaults, overrides);
-  const current = (path: string) =>
-    path === "win.total" ? (d.current(path) ?? DEFAULT_WIN_TOTAL) : d.current(path);
+  const current = d.current;
+  const tiers = (rules.ok ? (rules.value.win.totalByPlayers ?? []) : []).map(
+    (t) => `At ${t.players[0]} to ${t.players[1]} players the target is ${t.total}.`,
+  );
   const row = (c: (typeof TUNE)[number]) => (
     <TuneRow
       key={c.label}
@@ -174,6 +176,11 @@ export function RulesScreen(props: {
             <Fold title="Tune it">
               <div className="tune">
                 {[winControl(d.current("win.require")), ...TUNE.slice(1, 4)].map(row)}
+                {rules.ok && rules.value.win.require === "total" && tiers.length > 0 && (
+                  <p className="status" role="note">
+                    {tiers.join(" ")} The stepper above sets the target at other sizes.
+                  </p>
+                )}
                 {turnClock}
                 {TUNE.slice(4).map(row)}
               </div>

@@ -178,3 +178,30 @@ it("Advanced uses the same steppers and switches as Tune it (#233)", () => {
   expect(onConfigure).toHaveBeenCalledWith({ overrides: { "hand.limit": 8 } });
   expect(screen.getAllByRole("switch", { name: /\(advanced\)$/ }).length).toBeGreaterThan(0);
 });
+
+it("stepper shows tier text at 8 players (#249)", () => {
+  setup({ ruleset: "combo-win" });
+  expect(screen.getByRole("note").textContent).toContain("At 7 to 10 players the target is 5.");
+});
+
+it("no tier text when the ruleset has no tiers (#249)", () => {
+  setup({ ruleset: "builds-win" });
+  expect(screen.queryByRole("note")).toBeNull();
+});
+
+it("win.total edit mirrors stepper, both ways (#249)", () => {
+  setup({ ruleset: "combo-win" });
+  const adv = () => screen.getByLabelText("Win · total (advanced)") as HTMLInputElement;
+  const step = () => screen.getByLabelText("Total to win") as HTMLInputElement;
+  expect(adv().value).toBe("7");
+  fireEvent.change(adv(), { target: { value: "9" } });
+  expect(step().value).toBe("9");
+  fireEvent.click(screen.getByRole("button", { name: "Fewer: Total to win" }));
+  expect(adv().value).toBe("8");
+});
+
+it("guests see the tier in words, with no controls (#249)", () => {
+  setup({ ruleset: "combo-win", host: false });
+  expect(screen.queryByLabelText("Total to win")).toBeNull();
+  expect(screen.getByText(/5 at 7 to 10 players/)).toBeTruthy();
+});

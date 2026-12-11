@@ -1,5 +1,5 @@
 import type { ClientMessage, LobbyView } from "@bull-city-blocks/room";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BuildsMap } from "./BuildsMap";
 import { MoveButton } from "./Cards";
 import { Chooser, PaymentPanel, ResponsePanel } from "./Choices";
@@ -24,6 +24,7 @@ import { Piles } from "./Piles";
 import { RecapPanel } from "./Recap";
 import { buildRecap } from "./recap";
 import { Seats } from "./Seats";
+import { latestSwap, SwapResult } from "./SwapResult";
 import { canPickCards, type Picked, pick, selectedCard } from "./selection";
 import { useSuggestions } from "./suggestions-setting";
 import { TableBar } from "./TableBar";
@@ -59,6 +60,9 @@ export function Table({ state, send, room, link, changes }: Props) {
   // Each (re)connect brings a fresh recap, shown until it's closed.
   useEffect(() => setRecapOpen(state.recap.length > 0), [state.recap]);
   const { lobby } = state;
+  // Swaps already in the log when this table opened are history, not news (#245).
+  const seenSwaps = useRef(state.log.at(-1)?.seq ?? -1);
+  const [swapShown, setSwapShown] = useState(-1);
   const nameOf = (player: string) => lobby.seats.find((s) => s.player === player)?.name ?? player;
   // #99: other players' plays are laid down before the board shows their effect.
   const playback = usePlayback(state.game, state.seat, (g) => ({
@@ -72,6 +76,7 @@ export function Table({ state, send, room, link, changes }: Props) {
   const over = playback.busy ? null : state.over;
   const log = state.log.filter((e) => e.seq <= playback.seq);
   const { view } = game;
+  const swap = latestSwap(log, Math.max(seenSwaps.current, swapShown));
   const seatName = (seat: number) => lobby.seats[seat]?.name ?? `Seat ${seat + 1}`;
   const play = (move: Move) => send({ type: "intent", move });
   const groups = groupMoves(game.legal);
@@ -350,6 +355,14 @@ export function Table({ state, send, room, link, changes }: Props) {
           <button type="button" className="recap-banner" onClick={() => setRecapOpen(true)}>
             Since last move{updates > 0 && ` · ${updates} for you`}
           </button>
+        )}
+        {swap && (
+          <SwapResult
+            swap={swap}
+            view={view}
+            nameOf={nameOf}
+            onDismiss={() => setSwapShown(swap.seq)}
+          />
         )}
         {recapOpen && state.recap.length > 0 && (
           <RecapPanel

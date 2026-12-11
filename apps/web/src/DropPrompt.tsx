@@ -3,6 +3,7 @@ import { Blocks } from "./Blocks";
 import { Face } from "./Cards";
 import { districtName, instanceLabel } from "./card";
 import {
+  confirmText,
   FIELDS,
   type Field,
   fieldOf,
@@ -10,6 +11,7 @@ import {
   nextStep,
   type Picked,
   PROMPT,
+  targetsPlayer,
 } from "./choice-flows";
 import { outcomeWords, stepOf, stepWords, whyNot } from "./highlight";
 import { ownerOf } from "./holdings";
@@ -40,6 +42,8 @@ export function DropPrompt(props: {
 }) {
   const { view, onCancel } = props;
   const [picked, setPicked] = useState<Picked>({});
+  // A target picked for a move against a player waits here until Confirm (#245).
+  const [confirming, setConfirming] = useState<{ move: Move; value: string | null } | null>(null);
   const box = useRef<HTMLElement>(null);
   // The prompt can open below the fold on a laptop: bring it, and its next step, into view (#155).
   const asked = Object.keys(picked).length;
@@ -57,7 +61,11 @@ export function DropPrompt(props: {
   const choose = (field: Field, value: string | null) => {
     const next = { ...picked, [field]: value };
     const after = nextStep(props.candidates, next);
-    if (after.kind === "done") props.onPlay(after.move);
+    // Tapping a card, or answering the last question, plays; picking a player to play against
+    // only highlights them until Confirm, so nothing is sent by a stray tap.
+    const decided = field === "take" || field === "give" || field === "hike";
+    if (after.kind === "done" && (decided || !targetsPlayer(after.move))) props.onPlay(after.move);
+    else if (after.kind === "done") setConfirming({ move: after.move, value });
     else setPicked(next);
   };
   const byCard = step.field === "take" || step.field === "give";
@@ -119,10 +127,24 @@ export function DropPrompt(props: {
       ))}
       {!byCard &&
         step.options.map((value) => (
-          <button key={value ?? "none"} type="button" onClick={() => choose(step.field, value)}>
+          <button
+            key={value ?? "none"}
+            type="button"
+            className={confirming && confirming.value === value ? "is-chosen" : undefined}
+            aria-pressed={confirming ? confirming.value === value : undefined}
+            onClick={() => choose(step.field, value)}
+          >
             {label(value)}
           </button>
         ))}
+      {confirming && (
+        <>
+          <p className="confirm">{confirmText(confirming.move, view, props.nameOf)}</p>
+          <button type="button" className="primary" onClick={() => props.onPlay(confirming.move)}>
+            Confirm
+          </button>
+        </>
+      )}
       <button type="button" onClick={onCancel}>
         Cancel <kbd>Esc</kbd>
       </button>

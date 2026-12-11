@@ -18,6 +18,7 @@ import "../src/styles.css";
 import { started } from "../src/__fixtures__/started";
 
 const opponents = Number(new URLSearchParams(location.search).get("opponents") ?? 2);
+const handSize = Number(new URLSearchParams(location.search).get("hand") ?? 5);
 const content = parseContent(durham);
 const rules = loadRuleset("base", [base]);
 if (!content.ok || !rules.ok) throw new Error("bad content");
@@ -48,7 +49,7 @@ districts.forEach((district, i) => {
   me.tableau.push({ district, cards, landmark: landmarks[i], icon: icons[i] } as never);
 });
 me.bank = pull((id) => ["cash", "wild", "rent", "action"].includes(card(id)?.kind ?? ""), 10);
-me.hand = pull((id) => card(id)?.kind === "cash", 5);
+me.hand = pull((id) => card(id)?.kind === "cash", handSize);
 // Opponents hold a few sets too, so their rows are as tall as they get.
 s.players.slice(1).forEach((p, i) => {
   const district = content.value.districts[6 + (i % 6)]?.id;
