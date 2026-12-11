@@ -6,6 +6,7 @@ import dukeRent from "../../../rulesets/__fixtures__/duke-rent.json" with { type
 import fewerWalkOffs from "../../../rulesets/__fixtures__/fewer-walk-offs.json" with {
   type: "json",
 };
+import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { buildDeck, createGame } from "./create-game";
 import { applyDeckConfig } from "./deck-config";
 import { loadRuleset } from "./ruleset";
@@ -117,3 +118,25 @@ function createFrom(id: string, n: number, file: unknown) {
   if (!rules.ok) return rules;
   return createGame(rules.value, content, players(n), "seed");
 }
+
+describe("wild-rent-5 variant", () => {
+  const variant = createFrom("wild-rent-5", 4, wildRent5);
+
+  it("§5 wild-rent-5 gives 5 Wild Rent cards per copy", () => {
+    const s = game(variant);
+    expect(instancesOf(s, "wild-rent")).toHaveLength(5);
+    expect(Object.keys(s.cards)).toHaveLength(157); // base 155 + 2
+  });
+
+  it("§5 wild-rent-5 at 8 players has 10 Wild Rent cards in 314", () => {
+    const s = game(createFrom("wild-rent-5", 8, wildRent5));
+    expect(instancesOf(s, "wild-rent")).toHaveLength(10);
+    expect(Object.keys(s.cards)).toHaveLength(314);
+  });
+
+  it("§5 wild-rent-5 leaves the Wild Rent value at 3", () => {
+    const ruleset = loadRuleset("wild-rent-5", [baseJson, wildRent5]);
+    if (!ruleset.ok) throw new Error(ruleset.error);
+    expect(ruleset.value.deck.values).toEqual({});
+  });
+});
