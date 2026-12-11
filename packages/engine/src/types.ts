@@ -41,6 +41,8 @@ export type Move =
   /** §3.2: move one of your wilds to another district. Free, during your own turn. */
   | { type: "moveWild"; player: PlayerId; card: CardInstanceId; district: District["id"] }
   | { type: "bank"; player: PlayerId; card: CardInstanceId }
+  /** §3.2 step 1: take your draw at the start of your turn. The only legal move in the Draw phase. */
+  | { type: "draw"; player: PlayerId }
   | { type: "endTurn"; player: PlayerId }
   | { type: "discard"; player: PlayerId; card: CardInstanceId }
   /** §4.6: `target` only for Wild Rent; `hike` is a Rent Hike played with it (§4.5). */
@@ -131,8 +133,8 @@ export type PendingStep =
       effect: Effect;
     };
 
-/** ARCHITECTURE §4.1. Draw is automatic at the start of each turn, so it is never a resting phase. */
-export type Phase = "play" | "respond" | "pay" | "discard" | "gameOver";
+/** ARCHITECTURE §4.1. A turn starts in `draw`, waiting for the player to take their cards. */
+export type Phase = "draw" | "play" | "respond" | "pay" | "discard" | "gameOver";
 
 /** Everything is plain JSON, so a game can be saved, replayed or diffed (ARCHITECTURE §3). */
 export interface GameState {

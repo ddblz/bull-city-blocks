@@ -55,7 +55,7 @@ export type ServerMessage =
       legal: Move[];
       /** New log entries since the last state message, filtered for this player. */
       entries: HistoryEntry[];
-      awaiting: { seat: number; kind: "play" | "discard" | "respond" | "pay" } | null;
+      awaiting: { seat: number; kind: "draw" | "play" | "discard" | "respond" | "pay" } | null;
       /** Seconds on the turn clock for the awaited player, or null when the clock is off. */
       clockSeconds: number | null;
     }

@@ -169,8 +169,8 @@ export function Landing() {
             <Sticker id={STEP_ART[0]} tilt={-3} />
             <h3>Draw and play</h3>
             <p>
-              Draw {g.draw} cards, then make up to {g.plays} plays: put a property down, bank a card
-              as cash, or play an action.
+              Tap the draw pile to draw {g.draw} cards, then make up to {g.plays} plays: put a
+              property down, bank a card as cash, or play an action.
             </p>
           </li>
           <li>

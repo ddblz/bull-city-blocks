@@ -15,13 +15,14 @@ import base from "../../../rulesets/base.json" with { type: "json" };
 import { Table } from "../src/Table";
 import "../src/tokens.css";
 import "../src/styles.css";
+import { started } from "../src/__fixtures__/started";
 
 const opponents = Number(new URLSearchParams(location.search).get("opponents") ?? 2);
 const content = parseContent(durham);
 const rules = loadRuleset("base", [base]);
 if (!content.ok || !rules.ok) throw new Error("bad content");
 const ids = Array.from({ length: opponents + 1 }, (_, i) => `p${i + 1}`);
-const made = createGame(rules.value, content.value, ids, "overlap-fixture");
+const made = started(createGame(rules.value, content.value, ids, "overlap-fixture"));
 if (!made.ok) throw new Error(made.error);
 const s: GameState = structuredClone(made.value);
 for (const p of s.players) {

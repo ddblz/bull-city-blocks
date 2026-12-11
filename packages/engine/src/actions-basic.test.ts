@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apply, current, game, next, place, rules } from "./test-content";
+import { apply, current, endTurnDraw, game, next, place, rules } from "./test-content";
 import { legalMoves } from "./turn";
 import type { GameEvent, GameState, Move } from "./types";
 
@@ -124,13 +124,10 @@ describe("basic actions", () => {
       card: "construction-delay:1:2",
       target,
     }).state;
-    const first = apply(t, { type: "endTurn", player: me.id });
+    const first = endTurnDraw(t, me.id);
     expect(first.events).toContainEqual({ type: "cardsDrawn", player: target, count: 1 });
     // Only the next draw: the turn after that is a normal 2.
-    const second = apply(apply(first.state, { type: "endTurn", player: target }).state, {
-      type: "endTurn",
-      player: me.id,
-    });
+    const second = endTurnDraw(endTurnDraw(first.state, target).state, me.id);
     expect(second.events).toContainEqual({ type: "cardsDrawn", player: target, count: 2 });
   });
 

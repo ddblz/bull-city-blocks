@@ -31,6 +31,8 @@ export function adjustable(skill: number): Policy {
   if (!isSkill(skill)) throw new RangeError(`skill must be an integer from 1 to 10, got ${skill}`);
   const temperature = skillTemperature(skill);
   return (view, legal, rng) => {
+    // Drawing is forced, so it takes no random draw: seeded games play as they did before #222.
+    if (legal[0]?.type === "draw") return legal[0];
     const scores = scoreMoves(view, legal);
     if (temperature === 0) return legal[argmax(scores)] as Move;
     const top = scores[argmax(scores)] as number;

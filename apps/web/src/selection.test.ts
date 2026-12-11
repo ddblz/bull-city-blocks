@@ -8,6 +8,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import { started } from "./__fixtures__/started";
 import { groupMoves } from "./move-groups";
 import { actionsFor, pick, selectedCard } from "./selection";
 
@@ -32,7 +33,7 @@ describe("selection (#59)", () => {
     const c = parseContent(durham);
     const r = loadRuleset("base", [base]);
     if (!c.ok || !r.ok) throw new Error("setup");
-    const g = createGame(r.value, c.value, ["p1", "p2"], "selection");
+    const g = started(createGame(r.value, c.value, ["p1", "p2"], "selection"));
     if (!g.ok) throw new Error(g.error);
     const state = g.value;
     const who = state.currentPlayer;

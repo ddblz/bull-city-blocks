@@ -11,6 +11,7 @@ import { buildDeck, createGame } from "./create-game";
 import { applyDeckConfig } from "./deck-config";
 import { loadRuleset } from "./ruleset";
 import { baseJson, baseRules, durhamContent } from "./test-content";
+import { applyMove } from "./turn";
 import type { GameState } from "./types";
 
 const content = durhamContent();
@@ -24,12 +25,18 @@ const game = (result: ReturnType<typeof setup>): GameState => {
   if (!result.ok) throw new Error(result.error);
   return result.value;
 };
+/** The starting player's first draw (§3.2 step 1), which the golden values below include. */
+const drawn = (s: GameState): GameState => {
+  const r = applyMove(s, { type: "draw", player: s.currentPlayer });
+  if (!r.ok) throw new Error(r.error);
+  return r.value.state;
+};
 const instancesOf = (s: GameState, cardId: string) =>
   Object.values(s.cards).filter((c) => c.id === cardId);
 
 describe("§5 deck overrides", () => {
   it("base produces exactly today's SPEC §4 deck: same instance ids and same shuffle", () => {
-    const four = game(createGame(baseRules(), content, players(4), "golden"));
+    const four = drawn(game(createGame(baseRules(), content, players(4), "golden")));
     expect(Object.keys(four.cards)).toEqual(Object.keys(buildDeck(content, 1)));
     // Re-recorded for #160 (155-card deck): adding 16 upgrades changes the shuffle for this seed.
     // The starting player is p1 and draws 2, so p1's hand has 7 cards.
@@ -48,7 +55,7 @@ describe("§5 deck overrides", () => {
       "cash-1:1:7",
     ]);
     expect(four.currentPlayer).toBe("p1");
-    const eight = game(createGame(baseRules(), content, players(8), "golden"));
+    const eight = drawn(game(createGame(baseRules(), content, players(8), "golden")));
     expect(Object.keys(eight.cards)).toHaveLength(310);
     expect(eight.deck[0]).toBe("rent-hike:1:1");
     expect(eight.players[5]?.hand.slice(-2)).toEqual(["cash-3:1:3", "erwin-mill:2:1"]);

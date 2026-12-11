@@ -30,16 +30,22 @@ function draft(s: GameState): GameState {
   };
 }
 
-/** §3.2 step 1: draw 2, or 5 from an empty hand, then start the Play phase. Mutates `s`. */
+/** §3.2 step 1: the turn starts resting in the Draw phase; the only legal move is `draw`. Mutates `s`. */
 export function startTurn(s: GameState, events: GameEvent[]): void {
+  events.push({ type: "turnStarted", player: s.currentPlayer, turn: s.turn, round: s.round });
+  s.phase = "draw";
+  s.playsRemaining = 0;
+  s.wildsMoved = [];
+}
+
+/** §3.2 step 1: draw 2, or 5 from an empty hand, then start the Play phase. Mutates `s`. */
+function drawCards(s: GameState, events: GameEvent[]): void {
   const p = playerOf(s, s.currentPlayer);
-  events.push({ type: "turnStarted", player: p.id, turn: s.turn, round: s.round });
   const n = p.hand.length === 0 ? s.rules.draw.emptyHand : s.rules.draw.perTurn;
   draw(s, p, p.delayed ? Math.min(n, DELAYED_DRAW) : n, events); // §4.5 Construction Delay
   p.delayed = false;
   s.phase = "play";
   s.playsRemaining = s.rules.playsPerTurn;
-  s.wildsMoved = [];
 }
 
 /** §3.5: districts where the player holds at least one complete set. */
@@ -130,6 +136,7 @@ export function awaitedPlayer(state: GameState): PlayerId | null {
 export function legalMoves(state: GameState, player: PlayerId): Move[] {
   if (player !== awaitedPlayer(state)) return [];
   const p = playerOf(state, player);
+  if (state.phase === "draw") return [{ type: "draw", player }];
   if (state.phase === "respond") {
     const appeal = appealIn(state, p);
     return [
@@ -201,6 +208,9 @@ export function applyMove(
       p.bank.push(move.card);
       s.playsRemaining -= 1;
       events.push({ type: "banked", player: p.id, card: move.card });
+      break;
+    case "draw":
+      drawCards(s, events);
       break;
     case "endTurn":
       endPlay(s, events);

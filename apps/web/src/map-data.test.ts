@@ -8,6 +8,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import { started } from "./__fixtures__/started";
 import { districtHolders, holderText, litCards, MAP_SIZE, PINS, TILES } from "./map-data";
 import type { Card, PropertySet, View } from "./types";
 
@@ -33,7 +34,7 @@ const set = (district: string, cards: string[]): PropertySet => ({ district, car
 const viewWith = (p1: PropertySet[], p2: PropertySet[]): View => {
   const rules = loadRuleset("base", [base]);
   if (!rules.ok) throw new Error(rules.error);
-  const g = createGame(rules.value, content, ["p1", "p2"], "map");
+  const g = started(createGame(rules.value, content, ["p1", "p2"], "map"));
   if (!g.ok) throw new Error(g.error);
   const s: GameState = structuredClone(g.value);
   for (const [id, card] of Object.entries(INSTANCES)) s.cards[id] = def(card);

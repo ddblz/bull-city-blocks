@@ -10,6 +10,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import { started } from "./__fixtures__/started";
 import { districtsDone, playPips, rentLine, rentNow, setStatus } from "./table-summary";
 import type { Card, PropertySet, View } from "./types";
 
@@ -26,7 +27,7 @@ const def = (id: string): Card => {
 const newGame = (): GameState => {
   const rules = loadRuleset("base", [base]);
   if (!rules.ok) throw new Error(rules.error);
-  const g = createGame(rules.value, content, ["p1", "p2"], "table-summary");
+  const g = started(createGame(rules.value, content, ["p1", "p2"], "table-summary"));
   if (!g.ok) throw new Error(g.error);
   return structuredClone(g.value);
 };
