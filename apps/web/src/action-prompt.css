@@ -5,7 +5,7 @@
   scroll-margin: var(--space-sm);
   max-height: min(70dvh, 34rem);
   margin: var(--space-sm) 0;
-  border: 2px solid var(--primary);
+  border: 2px solid var(--pick-ring);
   border-radius: var(--radius-lg);
   background: var(--table-wood);
   color: var(--on-felt, #fff);
@@ -57,6 +57,8 @@
   font-size: 0.95rem;
 }
 .you-take {
+  flex: none;
+  margin: 0 var(--space-sm) var(--space-xs);
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
@@ -83,4 +85,47 @@
     margin: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
+}
+.you-take .card-face {
+  width: 4.5rem;
+}
+.action-prompt .is-dimmed {
+  opacity: 0.55;
+}
+/* The stickers were drawn for a light box: give the scrolling body one, and shrink them to fit more. */
+.action-prompt__body {
+  margin: 0 var(--space-xs) var(--space-xs);
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--on-surface);
+}
+.action-prompt .block .card-face--compact {
+  width: 5.25rem;
+}
+.action-prompt .block__cards > li + li {
+  margin-left: -1.6rem;
+}
+.action-prompt .is-dimmed {
+  opacity: 0.7;
+}
+@media (max-width: 639px), (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
+  .action-prompt {
+    max-height: 58dvh;
+  }
+  .action-prompt .block .card-face--compact {
+    width: 4.5rem;
+  }
+  .action-prompt .block__cards > li + li {
+    margin-left: -1.4rem;
+  }
+}
+/* The player, district and Rent Hike choices come first: they are what the step asks. */
+.action-prompt__body {
+  display: flex;
+  flex-direction: column;
+}
+.action-prompt__options {
+  order: -1;
+  margin-bottom: var(--space-sm);
 }

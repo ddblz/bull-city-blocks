@@ -115,3 +115,24 @@ describe("turn pill and plate highlight (#237)", () => {
     ).toBeGreaterThanOrEqual(AA);
   });
 });
+
+describe.each([
+  ["light", light],
+  ["dark", dark],
+])("the action prompt strip and rings, %s mode (#255)", (_mode, theme) => {
+  it("strip text reads 4.5:1 on the wood and its rings 3:1 on the felt and the wood", () => {
+    expect(
+      contrast(theme["--on-felt"] as string, theme["--table-wood"] as string),
+    ).toBeGreaterThanOrEqual(AA);
+    for (const ring of ["--pick-ring", "--picked-ring"]) {
+      for (const ground of ["--table-felt", "--table-wood"])
+        expect(
+          contrast(theme[ring] as string, theme[ground] as string),
+          `${ring} on ${ground}`,
+        ).toBeGreaterThanOrEqual(3);
+    }
+    expect(
+      contrast(theme["--card-ink"] as string, theme["--picked-ring"] as string),
+    ).toBeGreaterThanOrEqual(AA);
+  });
+});

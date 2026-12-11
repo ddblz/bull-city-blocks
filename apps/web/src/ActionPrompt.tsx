@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Face } from "./Cards";
-import { cardLabel, districtName, instanceLabel } from "./card";
+import { cardLabel, instanceLabel } from "./card";
 import {
   appealChain,
   confirmText,
@@ -37,6 +37,8 @@ function PromptShell(props: {
   dots?: { n: number; of: number } | undefined;
   onClose?: (() => void) | undefined;
   onMinimize?: (() => void) | undefined;
+  /** Stays under the strip while the body scrolls (the "YOU TAKE" card). */
+  pinned?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
 }) {
@@ -59,6 +61,7 @@ function PromptShell(props: {
   // biome-ignore lint/correctness/useExhaustiveDependencies: run again for each new step
   useEffect(() => {
     ref.current?.scrollIntoView?.({ block: "nearest", behavior: "auto" });
+    ref.current?.querySelector(".action-prompt__body")?.scrollTo?.(0, 0);
   }, [props.live]);
   // Arrow keys walk the pickable cards (Tab does too); Enter picks, as a button does.
   const arrows = (e: KeyboardEvent) => {
@@ -95,6 +98,7 @@ function PromptShell(props: {
           </button>
         )}
       </header>
+      {props.pinned}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: arrow keys move between the buttons inside */}
       <div className="action-prompt__body" onKeyDown={arrows}>
         {props.children}
@@ -189,6 +193,24 @@ export function ActionPrompt(props: {
       live={`${name}: ${words}`}
       dots={count ?? undefined}
       onClose={onCancel}
+      pinned={
+        taken && choosing?.field === "give" ? (
+          <div className="you-take">
+            <Face id={taken} view={view} compact />
+            <p>
+              <small>YOU TAKE</small>
+              <strong>
+                {instanceLabel(taken, view)} (${view.cards[taken]?.value ?? 0})
+              </strong>
+              <span>
+                {ownerOf(view, taken)
+                  ? `from ${props.nameOf(ownerOf(view, taken)?.player ?? "")}`
+                  : ""}
+              </span>
+            </p>
+          </div>
+        ) : undefined
+      }
       footer={
         ready && (
           <>
@@ -200,22 +222,6 @@ export function ActionPrompt(props: {
         )
       }
     >
-      {taken && choosing?.field === "give" && (
-        <div className="you-take">
-          <Face id={taken} view={view} compact />
-          <p>
-            <small>YOU TAKE</small>
-            <strong>
-              {instanceLabel(taken, view)} (${view.cards[taken]?.value ?? 0})
-            </strong>
-            <span>
-              {ownerOf(view, taken)
-                ? `from ${props.nameOf(ownerOf(view, taken)?.player ?? "")}`
-                : ""}
-            </span>
-          </p>
-        </div>
-      )}
       {owners.map((id) => (
         <section key={id} className="blocks-of" aria-label={`${props.nameOf(id)}'s blocks`}>
           <h3>{id === view.viewer ? "Yours" : props.nameOf(id)}</h3>
@@ -357,7 +363,7 @@ export function ResponsePrompt(props: {
   return (
     <PromptShell
       label="Respond to an action"
-      title={<>{what}</>}
+      title={what}
       live={what}
       onMinimize={props.onMinimize}
       footer={

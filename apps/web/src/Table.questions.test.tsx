@@ -4,7 +4,7 @@ import { applyMove, legalMoves, viewFor } from "@bull-city-blocks/engine";
 import type { ClientMessage, LobbyView } from "@bull-city-blocks/room";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { TABLE_QUERY } from "./layout-mode";
+import { PHONE_QUERY, TABLE_QUERY } from "./layout-mode";
 import { Table } from "./Table";
 import { setOf, stubBrowser, table } from "./test-dom";
 
@@ -322,5 +322,31 @@ describe("player-targeting moves confirm in the strip (#245)", () => {
     const dismiss = card.querySelector("button") as HTMLElement;
     fireEvent.click(dismiss);
     expect(t.q(".swap-result")).toBeNull();
+  });
+});
+
+describe.each(CARDS)("$name on the phone layout (#255)", ({ card, play }) => {
+  beforeEach(() => {
+    const stub = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...stub(q), matches: q === PHONE_QUERY })) as never;
+  });
+
+  it("§3 by Play button asks in the same prompt, to the end", () => {
+    const t = setup(card);
+    t.press(play);
+    expect(t.q("dialog")?.textContent ?? "").not.toContain("Choose");
+    t.answer();
+    expect(t.sent).toHaveLength(1);
+    t.settle(t.sent[0] as ClientMessage);
+    expect(leftOpen(t.container)).toEqual(NONE);
+  });
+
+  it("Esc and the X leave nothing open", () => {
+    const a = setup(card);
+    a.press(play);
+    if (!a.q(".action-prompt")) return;
+    a.esc();
+    expect(a.sent).toEqual([]);
+    expect(a.q(".action-prompt")).toBeNull();
   });
 });

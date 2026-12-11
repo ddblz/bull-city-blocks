@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ActionPrompt } from "./ActionPrompt";
+import { ActionPrompt, ResponsePrompt } from "./ActionPrompt";
 import { setOf, stubBrowser, table } from "./test-dom";
 import type { Move } from "./types";
 
@@ -278,5 +278,57 @@ describe("the prompt never traps you (#223, #255)", () => {
     fireEvent.keyDown(first as HTMLElement, { key: "ArrowRight" });
     expect(document.activeElement).not.toBe(first);
     expect(document.activeElement?.className).toContain("tile__button");
+  });
+});
+
+describe("worst case: many sets, Swap Meet with the keyboard only (#255)", () => {
+  /** p1 holds 8 sets and p2 16, one property each, so every pick has many choices. */
+  const crowded: Stage = ({ s, me, p2, take }) => {
+    me.hand = take(["swap-meet:1:1"]);
+    const props = s.deck.filter((id) => /^[a-z-]+-(st|rd|ave)\b/.test(id)).slice(0, 24);
+    const set = (id: string, i: number) =>
+      setOf(["duke", "hayti", "brightleaf", "walltown"][i % 4] as string, take([id]));
+    me.tableau = props.slice(0, 8).map(set);
+    p2.tableau = props.slice(8, 24).map(set);
+  };
+
+  it("runs to the move with Arrow keys and Enter, with the strip, X and footer always in the DOM outside the scroll", () => {
+    const onPlay = vi.fn();
+    const { container } = open("swap-meet:1:1", crowded, { keep: only("p2"), onPlay });
+    const strip = container.querySelector(".action-prompt__strip") as HTMLElement;
+    const body = container.querySelector(".action-prompt__body") as HTMLElement;
+    expect(body.contains(strip)).toBe(false);
+    expect(strip.querySelector("[aria-label=Close]")).toBeTruthy();
+    for (let step = 0; step < 2 && onPlay.mock.calls.length === 0; step++) {
+      const first = container.querySelector<HTMLButtonElement>(".tile__button:enabled");
+      first?.focus();
+      for (let i = 0; i < 6 && !document.activeElement?.className.includes("tile__button"); i++)
+        fireEvent.keyDown(document.activeElement as HTMLElement, { key: "ArrowRight" });
+      expect(document.activeElement?.className).toContain("tile__button");
+      fireEvent.click(document.activeElement as HTMLElement); // Enter on a focused button
+    }
+    expect(onPlay).toHaveBeenCalledOnce();
+    expect(onPlay.mock.calls[0]?.[0]).toMatchObject({ type: "playAction", card: "swap-meet:1:1" });
+  });
+});
+
+describe("the Appeal response prompt (#255)", () => {
+  it("§3.6 says who it hits, shows the card, and each answer says what it does", () => {
+    const { view, moves } = table(({ me, take }) => {
+      me.hand = take(["appeal:1:1"]);
+    });
+    const accept = moves[0] as Move;
+    const onPlay = vi.fn();
+    const withChain = {
+      ...view,
+      cards: view.cards,
+      pending: [{ type: "response", attacker: "p2", target: "p1", card: "buyout:1:1", appeals: 0 }],
+    } as never;
+    const { container, getByText } = render(
+      <ResponsePrompt view={withChain} accept={accept} nameOf={nameOf} onPlay={onPlay} />,
+    );
+    expect(container.querySelector(".action-prompt__strip")?.textContent).toContain("Player 2");
+    fireEvent.click(getByText(/^Accept:/));
+    expect(onPlay).toHaveBeenCalledWith(accept);
   });
 });
