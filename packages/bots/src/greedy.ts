@@ -14,14 +14,19 @@ const squash = (x: number) => ((TIER - 1) * x) / (x + TIER);
  * property (joining its biggest set), else bank cash, else bank a Landmark or Icon, else end the
  * turn. It pays and discards its lowest-value cards (bank before tableau) and Appeals steals of
  * its best set. Each priority is a tier, `TIER` apart, so the best move wins by a clear margin.
- * Only when `win.require` is `"builds"` does it also steer toward builds: an upgrade on a complete
+ * Only when `win.require` is `"builds"` or `"total"` does it also steer toward builds: an upgrade on a complete
  * district first, then completing a district we hold an upgrade for, never banking an upgrade while
- * a complete district of ours has no build, and keeping upgrades when it pays or discards. Under
- * the base rules those rules are skipped, so the scores are exactly as before.
+ * a district of ours has no build, and keeping upgrades when it pays or discards. Under `"total"`
+ * (districts plus builds) any upgrade play is progress, so with `upgrades.onIncomplete` an upgrade
+ * on an incomplete set counts and such a set can also take a banked upgrade. Under the `"districts"`
+ * rules those rules are skipped, so the scores are exactly as before.
  * Scores are comparable only within one call.
  */
 export function scoreMoves(view: PlayerView, legal: readonly Move[]): number[] {
-  const buildsWin = view.rules.win.require === "builds";
+  const require = view.rules.win.require;
+  const totalWin = require === "total";
+  const buildsWin = require === "builds" || totalWin;
+  const onIncomplete = view.rules.upgrades.onIncomplete === true;
   const isUpgrade = (card: CardInstanceId) => {
     const kind = view.cards[card]?.kind;
     return kind === "landmark" || kind === "icon";
@@ -85,10 +90,10 @@ export function scoreMoves(view: PlayerView, legal: readonly Move[]): number[] {
     const set = d === undefined ? undefined : openSet(d);
     return set !== undefined && set.cards.length + 1 >= (view.districts[d as string]?.setSize ?? 0);
   };
-  /** A complete district of ours with no Landmark or Icon on it yet. */
+  /** A set of ours that can take a build (a complete one; under `"total"` any with `onIncomplete`) with none yet. */
   const openBuilds = tableau.filter(
     (set) =>
-      mineComplete.has(set.district) &&
+      (mineComplete.has(set.district) || (totalWin && onIncomplete)) &&
       !set.landmark &&
       !set.icon &&
       view.districts[set.district]?.upgradable !== false,
@@ -101,7 +106,7 @@ export function scoreMoves(view: PlayerView, legal: readonly Move[]): number[] {
 
   return legal.map((m) => {
     if (buildsWin) {
-      if (m.type === "playUpgrade" && mineComplete.has(m.district)) return 14 * TIER;
+      if (m.type === "playUpgrade" && (totalWin || mineComplete.has(m.district))) return 14 * TIER;
       if (completes(m) && holdsUpgrade) return 13 * TIER;
       if (bankTier(m, ["landmark", "icon"]) && openBuilds.length > 0) return -1;
     }

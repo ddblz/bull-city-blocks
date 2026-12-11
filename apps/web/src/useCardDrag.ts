@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { nearestTarget } from "./nearest-target";
 import {
   cardCentre,
   dwelled,
@@ -33,7 +34,22 @@ export interface Drag {
 const zonesOf = (ids: ReadonlySet<string>): Zone[] =>
   [...document.querySelectorAll<HTMLElement>("[data-drop-id]")].flatMap((el) => {
     const id = el.getAttribute("data-drop-id") ?? "";
-    return ids.has(id) ? [{ id, rect: el.getBoundingClientRect() }] : [];
+    if (!ids.has(id)) return [];
+    const rect = el.getBoundingClientRect();
+    // The enlarged lit zone of a target (#193) counts as part of it.
+    const reach = el.querySelector(".drop-reach")?.getBoundingClientRect();
+    if (!reach) return [{ id, rect }];
+    return [
+      {
+        id,
+        rect: {
+          left: Math.min(rect.left, reach.left),
+          top: Math.min(rect.top, reach.top),
+          right: Math.max(rect.right, reach.right),
+          bottom: Math.max(rect.bottom, reach.bottom),
+        },
+      },
+    ];
   });
 
 /** A pointer held down on a hand card. `moved` is true once it is a drag. */
@@ -139,7 +155,9 @@ export function useCardDrag(
       return zoneAt(p.zones, x, y);
     }
     const id = targetAt(x, y);
-    return id !== null && valid.has(id) ? id : null;
+    if (id !== null && valid.has(id)) return id;
+    // A near miss still lands on the nearest legal target (#193).
+    return nearestTarget(zonesOf(valid), x, y);
   };
   const show = (p: Press, x: number, y: number) => {
     const at = p.touch ? cardCentre(x, y) : { x, y };

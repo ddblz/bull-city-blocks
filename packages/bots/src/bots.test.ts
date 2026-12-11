@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
 import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
+import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import { adjustable, greedy, type Policy, playGame, Rng, random, scoreMoves } from "./index";
 
 declare const process: { env: Record<string, string | undefined> };
@@ -28,6 +29,9 @@ const rules: RuleSet = loaded.value;
 const builds = loadRuleset("builds-win", [base, buildsWin]);
 if (!builds.ok) throw new Error("bad builds-win fixture");
 const buildsRules: RuleSet = builds.value;
+const combo = loadRuleset("combo-win", [base, comboWin]);
+if (!combo.ok) throw new Error("bad combo-win fixture");
+const comboRules: RuleSet = combo.value;
 const content: Content = parsed.value;
 
 /** Greedy and random alternate seats, starting with a different bot each game. */
@@ -280,6 +284,68 @@ describe("bots", () => {
     expect(score(find((m) => m.type === "playUpgrade"))).toBeLessThan(90);
     expect(score(find((m) => m.type === "bank" && m.card === "dpac:1:1"))).toBe(20);
     expect(score(find((m) => m.type === "endTurn"))).toBe(10);
+  });
+
+  it("§3.2 combo-win: plays an upgrade on an incomplete set first", () => {
+    const hand = ["golden-belt:1:1", "hillsborough-rd:1:1"];
+    const sets = [
+      { district: "duke", cards: [DUKE[0] as string] },
+      { district: "old-west-durham", cards: [OWD[0] as string] },
+    ];
+    const { s, me, pick } = holding(hand, sets, comboRules);
+    expect(s.rules.win.require).toBe("total");
+    expect(s.rules.upgrades.onIncomplete).toBe(true);
+    const move = pick();
+    expect(move).toEqual({
+      type: "playUpgrade",
+      player: me.id,
+      card: "golden-belt:1:1",
+      district: "duke",
+    });
+    expect(applyMove(s, move).ok).toBe(true);
+  });
+
+  it("combo-win: does not bank a Landmark while a set can take it", () => {
+    // An Icon can't go on a set without a Landmark, so base rules bank it.
+    const sets = [{ district: "duke", cards: [DUKE[0] as string] }];
+    expect(holding(["dpac:1:1"], sets).pick()).toMatchObject({ type: "bank" });
+    expect(holding(["dpac:1:1"], sets, comboRules).pick()).toMatchObject({ type: "endTurn" });
+  });
+
+  it("combo-win: keeps Landmarks and Icons when it discards", () => {
+    const { s, me } = holding(["golden-belt:1:1", "cash-4:1:1"], [], comboRules);
+    s.phase = "discard";
+    expect(greedy(viewFor(s, me.id), legalMoves(s, me.id), new Rng("x"))).toMatchObject({
+      type: "discard",
+      card: "cash-4:1:1",
+    });
+  });
+
+  it("base and builds rules: scores are unchanged", () => {
+    const hand = ["golden-belt:1:1", "dpac:1:1", "hillsborough-rd:1:1"];
+    const sets = [
+      { district: "duke", cards: DUKE },
+      { district: "old-west-durham", cards: [OWD[0] as string] },
+    ];
+    const scores = (ruleset: RuleSet) => {
+      const { s, me } = holding(hand, sets, ruleset);
+      const legal = legalMoves(s, me.id);
+      return legal.map((m, i) => [JSON.stringify(m), scoreMoves(viewFor(s, me.id), legal)[i]]);
+    };
+    const bank = (list: ReturnType<typeof scores>) =>
+      list.find(([m]) => (m as string).includes('"bank"') && (m as string).includes("dpac"));
+    // base: bank is tier 2; builds-win: an Icon is held while Duke has no build (-1); same moves.
+    expect(bank(scores(rules))?.[1]).toBe(20);
+    expect(bank(scores(buildsRules))?.[1]).toBe(-1);
+    expect(scores(rules).length).toBe(scores(buildsRules).length);
+  });
+
+  it("combo-win: a seeded game replays identically", () => {
+    for (const n of [2, 4]) {
+      const seats = Array.from({ length: n }, () => greedy);
+      const a = playGame(comboRules, content, seats, `combo-${n}`);
+      expect(playGame(comboRules, content, seats, `combo-${n}`)).toEqual(a);
+    }
   });
 
   it("builds-win: a seeded game replays identically", () => {
