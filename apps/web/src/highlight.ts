@@ -1,7 +1,7 @@
-import { instanceLabel } from "./card";
-import type { Field } from "./choice-flows";
-import { ownerOf } from "./holdings";
-import type { View } from "./types";
+import { districtName, instanceLabel } from "./card";
+import { type Field, fieldOf } from "./choice-flows";
+import { holdingsOf, ownerOf } from "./holdings";
+import type { Move, View } from "./types";
 
 /**
  * One highlight language for picking a card off the table (#151): what it will do in words (also its
@@ -36,3 +36,25 @@ export function stepOf(field: Field, fields: readonly Field[]): { n: number; of:
 /** "Step 1 of 2: pick a property to take". */
 export const stepWords = (field: Field, n: number, of: number) =>
   `Step ${n} of ${of}: ${field === "give" ? "pick one of yours to give" : "pick a property to take"}`;
+
+/** What choosing a player, district or Rent Hike answer does, in words, for its button (#255). */
+export function choiceWords(
+  field: Field,
+  value: string | null,
+  view: View,
+  nameOf: (player: string) => string,
+  left: readonly Move[],
+): string {
+  if (field === "hike") return value === null ? "No Rent Hike" : "Yes, add a Rent Hike";
+  if (value === null) return "None";
+  if (field === "target") {
+    const h = holdingsOf(view, value);
+    return `Play on ${nameOf(value)} · ${h.sets.length} set${h.sets.length === 1 ? "" : "s"} · $${h.bankTotal} bank`;
+  }
+  if (field === "district") {
+    const m = left.find((x) => fieldOf(x, "district") === value);
+    const who = m?.type === "playAction" && m.target ? ` — ${nameOf(m.target)}'s` : "";
+    return `Choose ${districtName(value, view)}${who}`;
+  }
+  return outcomeWords(field, value, view);
+}

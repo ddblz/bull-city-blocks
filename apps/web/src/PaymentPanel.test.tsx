@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PaymentPanel } from "./Choices";
+import { PaymentPrompt as PaymentPanel } from "./ActionPrompt";
 import { setOf, stubBrowser, table } from "./test-dom";
 
 afterEach(cleanup);
@@ -28,108 +28,57 @@ const panel = (amount: number, bank: string[], duke: string[] = [], onPlay = vi.
   return render(<PaymentPanel payable={payable} view={view} nameOf={(p) => p} onPlay={onPlay} />);
 };
 
-describe("the payment panel (#101)", () => {
-  it("#254 the pay list is one stack summary per group, with a count badge", () => {
+const strip = (c: HTMLElement) => c.querySelector(".action-prompt__strip")?.textContent ?? "";
+const card = (c: HTMLElement, name: string) =>
+  [...c.querySelectorAll<HTMLButtonElement>(".tile__button")].find((b) =>
+    b.getAttribute("aria-label")?.includes(name),
+  ) as HTMLButtonElement;
+
+describe("the payment prompt (#101, #255)", () => {
+  it("§3.4 cards are stickers in set stacks and the bank, each saying what it does", () => {
     const { container } = panel(1, ["cash-1:1:1", "cash-3:1:1"], ["erwin-rd:1:1"]);
-    const groups = [...container.querySelectorAll(".pay-group")];
-    expect(groups).toHaveLength(2);
-    expect(groups.map((g) => g.querySelector("summary .badge")?.textContent)).toEqual(["2", "1"]);
+    expect(container.querySelectorAll(".block").length).toBe(2);
+    expect(card(container, "Erwin Rd").getAttribute("aria-label")).toMatch(/^Pay /);
+    expect(container.querySelectorAll(".tile__button .card-face").length).toBe(3);
   });
 
-  it("the payment panel suggests the exact card and Use suggestion selects it", () => {
+  it("§3.4 the strip keeps a running total, and Pay waits until a card is picked", () => {
     const onPlay = vi.fn();
-    const { getByText, container } = panel(1, ["cash-1:1:1", "cash-3:1:1"], [], onPlay);
-    expect(container.querySelector(".suggested")?.textContent).toContain(
-      "Exact: $1 from your cash",
-    );
-    fireEvent.click(getByText("Use suggestion"));
-    expect(container.querySelector(".banner")?.textContent).toContain(
-      "Selected $1 (covers it exactly)",
-    );
-    fireEvent.click(getByText("Pay $1"));
-    expect(onPlay).toHaveBeenCalledWith({ type: "pay", player: "p1", cards: ["cash-1:1:1"] });
-  });
-
-  it("shows the overpayment, and the player can still change the selection", () => {
-    const { getByText, getByRole, container } = panel(2, ["cash-3:1:1", "cash-5:1:1"]);
-    fireEvent.click(getByText("Use suggestion"));
-    expect(container.querySelector(".banner")?.textContent).toContain("overpaying by $1");
-    fireEvent.click(getByRole("checkbox", { name: /^\$3/ }));
-    fireEvent.click(getByRole("checkbox", { name: /^\$5/ }));
-    expect(container.querySelector(".banner")?.textContent).toContain("Selected $5");
-    expect(container.querySelector(".banner")?.textContent).toContain("overpaying by $3");
-  });
-
-  it("turning suggestions off removes the suggestion but not the cards", () => {
-    const { container, getByLabelText } = panel(1, ["cash-1:1:1"]);
-    fireEvent.click(getByLabelText("Show suggestions"));
-    expect(container.querySelector(".suggested")).toBeNull();
-    expect(container.querySelectorAll(".pay-cards li")).toHaveLength(1);
-  });
-});
-
-const ones = ["cash-1:1:1", "cash-1:1:2", "cash-1:1:3", "cash-1:1:4"];
-
-describe("stacks and groups in the payment panel (#195)", () => {
-  it("identical cards stack with a count", () => {
-    const { container } = panel(2, ones);
-    expect(container.querySelectorAll(".pay-stack")).toHaveLength(1);
-    expect(container.querySelector(".pay-stepper")?.textContent).toContain("× 4");
-  });
-
-  it("stepper selects n of m", () => {
-    const { container, getByLabelText } = panel(2, ones);
-    const more = getByLabelText(/Pay one more/);
-    fireEvent.click(more);
-    fireEvent.click(more);
-    expect(container.querySelector("output")?.textContent).toBe("pay 2 of 4");
-    expect(container.querySelector(".banner")?.textContent).toContain("Selected $2");
-    fireEvent.click(getByLabelText(/Pay one fewer/));
-    expect(container.querySelector("output")?.textContent).toBe("pay 1 of 4");
-  });
-
-  it("suggestion fills the stacks", () => {
-    const { container, getByText } = panel(2, ones);
-    fireEvent.click(getByText("Use suggestion"));
-    expect(container.querySelector("output")?.textContent).toBe("pay 2 of 4");
-  });
-
-  it("same move as individual picks", () => {
-    const viaStack = vi.fn();
-    const a = panel(2, ones, [], viaStack);
-    fireEvent.click(a.getByLabelText(/Pay one more/));
-    fireEvent.click(a.getByLabelText(/Pay one more/));
-    fireEvent.click(a.getByText("Pay $2"));
-    cleanup();
-    const single = vi.fn();
-    const { view } = owing(2, ones);
-    const b = render(<PaymentPanel payable={ones} view={view} nameOf={(p) => p} onPlay={single} />);
-    fireEvent.click(b.getByText("Use suggestion"));
-    fireEvent.click(b.getByText("Pay $2"));
-    expect(viaStack.mock.calls[0]?.[0]).toEqual(single.mock.calls[0]?.[0]);
-    expect(viaStack.mock.calls[0]?.[0]).toEqual({
+    const { getByText, container } = panel(2, ["cash-1:1:1", "cash-3:1:1"], [], onPlay);
+    expect((getByText("Pay $0") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(card(container, "$1"));
+    expect(strip(container)).toContain("short by $1");
+    fireEvent.click(card(container, "$3"));
+    expect(strip(container)).toContain("overpaying by $2");
+    expect(card(container, "$3").getAttribute("aria-label")).toMatch(/^Keep /);
+    fireEvent.click(getByText("Pay $4"));
+    expect(onPlay).toHaveBeenCalledWith({
       type: "pay",
       player: "p1",
-      cards: ones.slice(0, 2),
+      cards: ["cash-1:1:1", "cash-3:1:1"],
     });
   });
 
-  it("groups show subtotals", () => {
-    const { container } = panel(1, ["cash-1:1:1", "cash-3:1:1"], ["duke-1:1:1"]);
-    const groups = [...container.querySelectorAll(".pay-group")];
-    expect(groups[0]?.querySelector("summary")?.textContent).toContain("Bank, $4");
-    expect(groups[0]?.hasAttribute("open")).toBe(true);
-    expect(groups[1]?.hasAttribute("open")).toBe(false);
-    expect(groups[1]?.querySelector("summary")?.textContent).toMatch(/set, \$\d+, 1 card/);
+  it("the payment suggests the exact card and Use suggestion selects it", () => {
+    const { getByText, container } = panel(1, ["cash-1:1:1", "cash-3:1:1"]);
+    fireEvent.click(getByText(/^Use suggestion/));
+    expect(strip(container)).toContain("covers it exactly");
   });
 
-  it("Pay stays visible with many cards", () => {
+  it("turning suggestions off removes the suggestion but not the cards", () => {
+    const { container, getByLabelText, queryByText } = panel(1, ["cash-1:1:1"]);
+    fireEvent.click(getByLabelText("Show suggestions"));
+    expect(queryByText(/^Use suggestion/)).toBeNull();
+    expect(container.querySelectorAll(".tile__button")).toHaveLength(1);
+  });
+
+  it("Pay stays visible with many cards: the strip and footer sit outside the scrolling body", () => {
     const many = Array.from({ length: 24 }, (_, i) => `cash-${i + 1}:1:1`);
     const { container } = panel(1, many);
-    const panelEl = container.querySelector(".pay-panel");
-    expect(panelEl?.querySelector(":scope > .pay-list")).not.toBeNull();
-    expect(panelEl?.querySelector(":scope > .banner")).not.toBeNull();
-    expect(panelEl?.querySelector(":scope > button.primary")).not.toBeNull();
+    const body = container.querySelector(".action-prompt__body");
+    for (const part of [".action-prompt__strip", ".action-prompt__foot"])
+      expect(body?.contains(container.querySelector(part)), part).toBe(false);
+    expect(container.querySelector(".action-prompt__foot button.primary")).not.toBeNull();
   });
 });
 
@@ -157,6 +106,6 @@ describe("#238 minimizing the payment box", () => {
     const { container } = render(
       <PaymentPanel {...props} selection={[["cash-1:1:1"], () => {}]} />,
     );
-    expect(container.querySelector(".banner")?.textContent).toContain("Selected $1");
+    expect(strip(container)).toContain("$1 of $1");
   });
 });
