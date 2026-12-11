@@ -174,6 +174,10 @@ sequenceDiagram
   S-->>B: gameOver(winner, replay seed + move log)
 ```
 
+A new room starts on `DEFAULT_RULESET` (`combo-win`, exported by `packages/room`; one constant, passed to `new Room` by both servers). A room that already has a ruleset keeps it, including after restore.
+
+Joining needs no separate name step: the client sends `join` with its remembered name, or an empty name, and an empty name becomes `Guest N` (the lowest N no seat uses). `rename` (`{ type: "rename", name }`) changes the sender's own seat name: trimmed, 1 to 24 characters, allowed in the lobby and during the game, and answered with a `lobby` message to every human. An empty or too-long name is an `error` and the old name stays. Names are labels only; a returning token keeps its seat and name.
+
 ## 5. Simulation pipeline
 
 ```mermaid

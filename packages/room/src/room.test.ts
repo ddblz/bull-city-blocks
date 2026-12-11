@@ -398,3 +398,56 @@ describe("Room steal cards, end to end (#86)", () => {
     ]);
   });
 });
+
+describe("Room names (#218)", () => {
+  const names = (room: Room) => room.lobby().seats.map((s) => s.name);
+
+  it("a player with no name is Guest N, using the next free number", () => {
+    const room = newRoom();
+    join(room, "");
+    join(room, "Ben");
+    join(room, "  ");
+    expect(names(room)).toEqual(["Guest 1", "Ben", "Guest 2"]);
+  });
+
+  it("rename updates the lobby for everyone", () => {
+    const room = newRoom();
+    join(room, "Ana");
+    join(room, "Ben");
+    const out = room.handle(1, { type: "rename", name: "Benny" });
+    expect(last(out, 0, "lobby")?.lobby.seats[1]?.name).toBe("Benny");
+    expect(last(out, 1, "lobby")?.lobby.seats[1]?.name).toBe("Benny");
+  });
+
+  it("rename trims and caps the name", () => {
+    const room = newRoom();
+    join(room, "Ana");
+    room.handle(0, { type: "rename", name: "  Ana B  " });
+    expect(names(room)).toEqual(["Ana B"]);
+    const err = last(room.handle(0, { type: "rename", name: "x".repeat(25) }), 0, "error");
+    expect(err?.reason).toMatch(/at most 24/);
+    room.handle(0, { type: "rename", name: "y".repeat(24) });
+    expect(names(room)).toEqual(["y".repeat(24)]);
+  });
+
+  it("an empty rename is rejected and the old name stays", () => {
+    const room = newRoom();
+    join(room, "Ana");
+    expect(last(room.handle(0, { type: "rename", name: "   " }), 0, "error")?.reason).toMatch(
+      /empty/,
+    );
+    expect(names(room)).toEqual(["Ana"]);
+  });
+
+  it("rename works during the game, and reconnecting keeps the seat and name", () => {
+    const room = newRoom();
+    const ana = join(room, "Ana");
+    join(room, "Ben");
+    room.handle(0, { type: "start" });
+    const out = room.handle(1, { type: "rename", name: "Benny" });
+    expect(last(out, 0, "lobby")?.lobby.seats[1]?.name).toBe("Benny");
+    const again = join(room, "Other", "id-1");
+    expect(again.seat).toBe(ana.seat);
+    expect(names(room)).toEqual(["Ana", "Benny"]);
+  });
+});
