@@ -144,10 +144,10 @@ it("an existing room keeps its ruleset: its card stays selected (#218)", () => {
 it("combo-win shows a total stepper, not districts to win (#228)", () => {
   const { onConfigure } = setup({ ruleset: "combo-win" });
   expect(screen.queryByLabelText("Districts to win")).toBeNull();
-  expect((screen.getByLabelText("Total to win") as HTMLInputElement).value).toBe("5");
+  expect((screen.getByLabelText("Total to win") as HTMLInputElement).value).toBe("7");
   fireEvent.click(screen.getByRole("button", { name: "More: Total to win" }));
-  expect(onConfigure).toHaveBeenCalledWith({ overrides: { "win.total": 6 } });
-  expect((screen.getByLabelText("Total to win") as HTMLInputElement).value).toBe("6");
+  expect(onConfigure).toHaveBeenCalledWith({ overrides: { "win.total": 8 } });
+  expect((screen.getByLabelText("Total to win") as HTMLInputElement).value).toBe("8");
 });
 
 it("builds-win shows a builds stepper (#228)", () => {
