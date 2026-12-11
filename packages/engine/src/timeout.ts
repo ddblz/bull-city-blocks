@@ -6,7 +6,7 @@ import { playerOf } from "./util";
 /** ARCHITECTURE §3: who the game is waiting on, and for what. */
 export function awaiting(
   state: GameState,
-): { player: PlayerId; kind: "play" | "discard" | "respond" | "pay" } | null {
+): { player: PlayerId; kind: "draw" | "play" | "discard" | "respond" | "pay" } | null {
   const player = awaitedPlayer(state);
   if (player === null || state.phase === "gameOver") return null;
   return { player, kind: state.phase };
@@ -59,6 +59,8 @@ export function timeoutMove(state: GameState): Move | null {
   const { player } = wait;
   const step = state.pending[0];
   switch (wait.kind) {
+    case "draw":
+      return { type: "draw", player };
     case "play":
       return { type: "endTurn", player };
     case "discard":

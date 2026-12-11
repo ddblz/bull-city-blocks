@@ -182,8 +182,8 @@ describe("room Durable Object (#40)", () => {
 
   it("resumes after eviction: clients reconnect with their tokens and get the history since their move", async () => {
     const { obj, ana, step, rehost } = await setUp();
-    for (let i = 0; i < 62; i++) await step();
-    // (62, not 60: step 60 lands while a batch is held for the alarm, which depends on the deal)
+    for (let i = 0; i < 64; i++) await step();
+    // (64, not 60: steps 58-60 land while a batch is held for the alarm, which depends on the deal)
     const token = ana.last("joined")?.token as string;
     const before = ana.last("state");
     for (const ws of obj.sockets) ws.close(1006); // evicted: the sockets are gone too

@@ -48,7 +48,7 @@ it("the steps show the ruleset numbers (#131)", () => {
   const g = baseGuide();
   const { container } = render(<Landing />);
   const steps = text(container.querySelector(".steps") as HTMLElement);
-  expect(steps).toContain(`Draw ${g.draw} cards`);
+  expect(steps).toContain(`Tap the draw pile to draw ${g.draw} cards`);
   expect(steps).toContain(`up to ${g.plays} plays`);
   expect(steps).toContain(`Finish ${g.districtsToWin} districts`);
   expect(text(container.querySelector(".ways") as HTMLElement)).toContain(

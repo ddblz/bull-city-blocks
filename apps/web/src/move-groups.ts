@@ -9,6 +9,8 @@ export interface MoveGroups {
    * wild). Built step by step with `nextStep` (choice-flows.ts).
    */
   flows: Record<string, Move[]>;
+  /** The draw that starts your turn (§3.2 step 1). */
+  draw?: Move;
   endTurn?: Move;
   /** Per hand card, when over the hand limit. */
   discard: Record<string, Move>;
@@ -40,6 +42,9 @@ export function groupMoves(legal: readonly Move[]): MoveGroups {
         break;
       case "bank":
         groups.hand[move.card] = { ...groups.hand[move.card], bank: move };
+        break;
+      case "draw":
+        groups.draw = move;
         break;
       case "endTurn":
         groups.endTurn = move;

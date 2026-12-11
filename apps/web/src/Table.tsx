@@ -288,6 +288,7 @@ export function Table({ state, send, room, link, changes }: Props) {
       data-tab={tab}
       data-selected={selected !== null}
       data-armed={armed !== null ? "" : undefined}
+      data-drawing={groups.draw ? "" : undefined}
       data-dragging={drag !== null && !heldGone ? "" : undefined}
       onClickCapture={onTapTarget}
     >
@@ -330,7 +331,18 @@ export function Table({ state, send, room, link, changes }: Props) {
           />
         )}
       </div>
-      <Piles view={view} beat={playback.beatNow} beatView={playback.upcoming?.view ?? null} />
+      {game.awaiting?.kind === "draw" && (
+        <p className="draw-banner" role="status">
+          {waitingText(game, view, state.seat, nameOf, seatName)}
+        </p>
+      )}
+      <Piles
+        view={view}
+        beat={playback.beatNow}
+        beatView={playback.upcoming?.view ?? null}
+        draw={groups.draw}
+        onDraw={play}
+      />
       {felt ? (
         <Seats
           view={view}
@@ -465,6 +477,8 @@ function waitingText(
   const who = game.awaiting.seat === seat ? "You" : seatName(game.awaiting.seat);
   const step = view.pending[0];
   switch (game.awaiting.kind) {
+    case "draw":
+      return game.awaiting.seat === seat ? "Your turn: draw your cards" : `${who} is about to draw`;
     case "play":
       return `${who}: playing (${view.playsRemaining} plays left)`;
     case "discard":

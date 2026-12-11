@@ -20,6 +20,19 @@ describe("piles and play area (#117)", () => {
     expect(container.querySelector(".pile--draw")?.textContent).toContain(`${view.deckCount}`);
   });
 
+  it("draw pile is a button with the label while your draw is waiting (#222)", () => {
+    const view = staged();
+    const move = { type: "draw", player: view.viewer } as const;
+    const sent: unknown[] = [];
+    render(
+      <Piles view={view} beat={null} beatView={null} draw={move} onDraw={(m) => sent.push(m)} />,
+    );
+    const button = screen.getByRole("button", { name: /Tap to draw/ });
+    expect(button.textContent).toContain("Tap to draw");
+    fireEvent.click(button);
+    expect(sent).toEqual([move]);
+  });
+
   it("the discard pile shows the top card", () => {
     const view = staged(["cash-1:1:1", "cash-3:1:1"]);
     const { container } = render(<Piles view={view} beat={null} beatView={null} />);

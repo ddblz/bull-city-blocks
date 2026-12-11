@@ -13,6 +13,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import { started } from "./__fixtures__/started";
 import { nextStep } from "./choice-flows";
 import { dropTargets, resolveDrop, setId, targetsOf } from "./drop-targets";
 import { groupMoves } from "./move-groups";
@@ -185,7 +186,7 @@ describe("every move completed by a drop is legal (#119)", () => {
     if (!rules.ok) throw new Error(rules.error);
     let checked = 0;
     for (const seed of ["drag-1", "drag-2", "drag-3", "drag-4"]) {
-      const created = createGame(rules.value, content, ["p1", "p2", "p3"], seed);
+      const created = started(createGame(rules.value, content, ["p1", "p2", "p3"], seed));
       if (!created.ok) throw new Error(created.error);
       let state: GameState = created.value;
       let rng: RngState = seedRng(seed);
@@ -231,7 +232,7 @@ describe("every move completed by a drop is legal (#119)", () => {
     if (!rules.ok) throw new Error(rules.error);
     let checked = 0;
     for (const seed of ["path-1", "path-2", "path-3"]) {
-      const created = createGame(rules.value, content, ["p1", "p2", "p3"], seed);
+      const created = started(createGame(rules.value, content, ["p1", "p2", "p3"], seed));
       if (!created.ok) throw new Error(created.error);
       let state: GameState = created.value;
       let rng: RngState = seedRng(seed);

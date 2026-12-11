@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createGame } from "./create-game";
-import { baseRules, durhamContent } from "./test-content";
+import { baseRules, current, durhamContent } from "./test-content";
+import { awaiting } from "./timeout";
+import { applyMove, legalMoves } from "./turn";
 import type { GameState } from "./types";
 
 const content = durhamContent();
@@ -22,14 +24,12 @@ describe("createGame", () => {
     const s = game(n);
     const deckSize = n <= 5 ? 155 : 310;
     expect(Object.keys(s.cards)).toHaveLength(deckSize);
-    // Everyone is dealt 5; the starting player has also drawn 2 for their first turn (§3.2).
-    expect(s.players.map((p) => p.hand.length)).toEqual(
-      s.players.map((p) => (p.id === s.currentPlayer ? 7 : 5)),
-    );
-    expect(s.deck).toHaveLength(deckSize - 5 * n - 2);
+    // Everyone is dealt 5; the starting player's first turn waits for their draw (§3.2 step 1).
+    expect(s.players.map((p) => p.hand.length)).toEqual(s.players.map(() => 5));
+    expect(s.deck).toHaveLength(deckSize - 5 * n);
     expect(s).toMatchObject({
-      phase: "play",
-      playsRemaining: 3,
+      phase: "draw",
+      playsRemaining: 0,
       startingPlayer: s.currentPlayer,
       result: null,
     });
@@ -61,6 +61,17 @@ describe("createGame", () => {
   it("§3.1 the starting player is chosen by the seeded RNG", () => {
     const starters = new Set(Array.from({ length: 50 }, (_, i) => game(4, `s${i}`).currentPlayer));
     expect(starters.size).toBeGreaterThan(1);
+  });
+
+  it("§3.2 step 1: a turn starts in the draw phase, and draw is the only legal move", () => {
+    const s = game(3);
+    expect(legalMoves(s, s.currentPlayer)).toEqual([{ type: "draw", player: s.currentPlayer }]);
+    expect(awaiting(s)).toEqual({ player: s.currentPlayer, kind: "draw" });
+    const t = applyMove(s, { type: "draw", player: s.currentPlayer });
+    if (!t.ok) throw new Error(t.error);
+    expect(t.value.state).toMatchObject({ phase: "play", playsRemaining: 3 });
+    expect(current(t.value.state).hand).toHaveLength(7);
+    expect(applyMove(t.value.state, { type: "draw", player: s.currentPlayer }).ok).toBe(false);
   });
 
   it("starts with empty banks and tableaux, and auto-pass on (§3.6)", () => {

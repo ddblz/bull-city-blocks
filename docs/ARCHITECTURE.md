@@ -57,12 +57,12 @@ legalMoves(state: GameState, player: PlayerId): Move[]
 applyMove(state: GameState, move: Move): { state: GameState; events: GameEvent[] }
 viewFor(state: GameState, player: PlayerId): PlayerView   // hides other players' hands and the deck order
 winner(state: GameState): PlayerId | "stall" | null
-awaiting(state: GameState): { player: PlayerId; kind: "play" | "discard" | "respond" | "pay" } | null
+awaiting(state: GameState): { player: PlayerId; kind: "draw" | "play" | "discard" | "respond" | "pay" } | null
 timeoutMove(state: GameState): Move   // the fixed default move for whoever is awaited (SPEC §3.7)
 ```
 
-- `GameState` holds `phase` (`play`, `respond`, `pay`, `discard` or `gameOver`; the draw happens automatically when a turn starts, including the first turn inside `createGame`), `currentPlayer`, `startingPlayer`, `result`, `playsRemaining`, a `pending` stack (debts and Appeal chains waiting for a response), `players[]` (hand, bank, tableau, **prefs**), `deck`, `discard`, `rng` (seeded PRNG state), `turn` and `round`.
-- `Move` is a discriminated union, for example `{type:"playProperty"}`, `{type:"bank"}`, `{type:"playAction"}`, `{type:"respond"}`, `{type:"pay"}`, `{type:"endTurn"}`, `{type:"discard"}`, `{type:"moveWild"}`, `{type:"setPref"}`. `setPref` (it sets `autoPass`, `autoPay` or both) is allowed at any time and is never counted as a play.
+- `GameState` holds `phase` (`draw`, `play`, `respond`, `pay`, `discard` or `gameOver`; a turn starts resting in `draw`, including the first turn inside `createGame`, and the `draw` move takes the cards. A state saved before #222 is always in another phase, so it loads as already drawn), `currentPlayer`, `startingPlayer`, `result`, `playsRemaining`, a `pending` stack (debts and Appeal chains waiting for a response), `players[]` (hand, bank, tableau, **prefs**), `deck`, `discard`, `rng` (seeded PRNG state), `turn` and `round`.
+- `Move` is a discriminated union, for example `{type:"playProperty"}`, `{type:"bank"}`, `{type:"playAction"}`, `{type:"respond"}`, `{type:"pay"}`, `{type:"draw"}`, `{type:"endTurn"}`, `{type:"discard"}`, `{type:"moveWild"}`, `{type:"setPref"}`. `setPref` (it sets `autoPass`, `autoPay` or both) is allowed at any time and is never counted as a play.
 - **Auto-resolution happens inside `applyMove`.** After every move, the engine repeatedly resolves the next pending step while either of these holds:
   - The awaited player has auto-pass on and no Appeal in hand. The engine accepts for them.
   - The awaited player owes at least everything they own, or has autopay on (SPEC §3.4, `cheapestPayment` in `payment.ts`). The engine pays for them.
@@ -96,7 +96,7 @@ stateDiagram-v2
 
 | Edge | Condition |
 |---|---|
-| T1 | Draw 2 cards, or 5 if your hand is empty |
+| T1 | The `draw` move: draw 2 cards, or 5 if your hand is empty |
 | T2 | Play a card while plays remain |
 | T3 | An action or rent card targets other players |
 | T4 | The target plays Appeal, or the attacker re-Appeals. If the awaited player has auto-pass on and no Appeal, the engine accepts for them and goes straight to T5 or T6 |

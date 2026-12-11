@@ -8,6 +8,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import { started } from "./__fixtures__/started";
 import { matching } from "./choice-flows";
 import { holdingsOf, ownerOf, setCards } from "./holdings";
 import type { Move, View } from "./types";
@@ -22,7 +23,7 @@ const content = (() => {
 function table(): View {
   const rules = loadRuleset("base", [base]);
   if (!rules.ok) throw new Error(rules.error);
-  const g = createGame(rules.value, content, ["p1", "p2"], "holdings");
+  const g = started(createGame(rules.value, content, ["p1", "p2"], "holdings"));
   if (!g.ok) throw new Error(g.error);
   const s: GameState = structuredClone(g.value);
   for (const p of s.players) p.tableau = [];
