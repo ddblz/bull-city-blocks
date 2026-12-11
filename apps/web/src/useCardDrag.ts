@@ -222,5 +222,7 @@ export function useCardDrag(
       e.stopPropagation();
     },
   });
-  return { drag, bind: enabled ? bind : undefined };
+  // Always bound: a drop that opens a prompt turns `enabled` off, and the click that ends the press must
+  // still reach `onClickCapture`. A new press is refused in `onPointerDown` while disabled.
+  return { drag, bind };
 }

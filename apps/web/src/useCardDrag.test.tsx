@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LONG_PRESS_MS } from "./touch-drag";
 import { useCardDrag } from "./useCardDrag";
@@ -130,5 +131,48 @@ describe("smooth dragging (#150)", () => {
       fireEvent.pointerMove(card, touch(63, 200));
       expect(spy).toHaveBeenCalledTimes(6);
     });
+  });
+});
+
+/** Like Harness, but the drop turns the hook off, as `Table` does when a prompt opens. */
+function DropOffHarness({ onClick }: { onClick: () => void }) {
+  const [on, setOn] = useState(true);
+  const { bind } = useCardDrag(
+    on,
+    () => targets,
+    () => setOn(false),
+  );
+  return (
+    <div>
+      <button type="button" data-testid="card" onClick={onClick} {...bind?.("c1")} />
+      <div data-drop-id="a" />
+    </div>
+  );
+}
+
+describe("click after a drop (#156)", () => {
+  it("§drag the click after a drop is swallowed even when disabled", () => {
+    const onClick = vi.fn();
+    const { getByTestId, container } = render(<DropOffHarness onClick={onClick} />);
+    const card = getByTestId("card");
+    document.elementFromPoint = () => zone(container, "a");
+    fireEvent.pointerDown(card, mouse(0, 0));
+    fireEvent.pointerMove(card, mouse(40, 40));
+    fireEvent.pointerUp(card, mouse(40, 40));
+    fireEvent.click(card);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("§drag a new press cannot start while disabled", () => {
+    const onClick = vi.fn();
+    const { getByTestId, container } = render(<DropOffHarness onClick={onClick} />);
+    const card = getByTestId("card");
+    document.elementFromPoint = () => zone(container, "a");
+    fireEvent.pointerDown(card, mouse(0, 0));
+    fireEvent.pointerMove(card, mouse(40, 40));
+    fireEvent.pointerUp(card, mouse(40, 40));
+    fireEvent.pointerDown(card, mouse(0, 0));
+    fireEvent.pointerMove(card, mouse(40, 40));
+    expect(container.querySelector(".drag-ghost")).toBeNull();
   });
 });
