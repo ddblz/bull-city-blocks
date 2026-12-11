@@ -84,6 +84,8 @@ export function useCardDrag(
   enabled: boolean,
   targetsFor: (card: string) => ReadonlySet<string>,
   onDrop: (card: string, target: string) => void,
+  /** A real drag released on no legal target (#235): where it ended, for a reason to show. */
+  onMiss?: (card: string, over: string | null) => void,
 ) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const press = useRef<Press | null>(null);
@@ -246,6 +248,10 @@ export function useCardDrag(
         swallow.current = false;
       }, 0);
       if (target) onDrop(card, target);
+      else {
+        const at = p.touch ? cardCentre(e.clientX, e.clientY) : { x: e.clientX, y: e.clientY };
+        onMiss?.(card, targetAt(at.x, at.y));
+      }
     },
     onPointerCancel: end,
     onContextMenu: (e: React.MouseEvent) => {

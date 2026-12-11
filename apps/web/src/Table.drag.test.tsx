@@ -237,6 +237,53 @@ describe("dragging a card (#119)", () => {
     expect(t.sent[0]).toMatchObject({ move: { type: "playAction", card: "swap-meet:1:1" } });
   });
 
+  it("§4.6 dropping a rent card in the middle plays it, then asks which set (#235)", () => {
+    const t = setup(({ me, take }) => {
+      me.hand = take(["rent-brightleaf-american-tobacco:1:1"]);
+      me.tableau = [
+        setOf("brightleaf", take(["main-st:1:1"])),
+        setOf("american-tobacco", take(["blackwell-st:1:1"])),
+      ];
+    });
+    t.release(t.dragOver("rent-brightleaf-american-tobacco:1:1", t.drop("area:play")));
+    expect(t.sent).toEqual([]);
+    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
+  });
+
+  it("§4.6 a rent drop with one legal set plays at once (#235)", () => {
+    const t = setup(({ me, take }) => {
+      me.hand = take(["rent-brightleaf-american-tobacco:1:1"]);
+      me.tableau = [setOf("brightleaf", take(["main-st:1:1"]))];
+    });
+    t.release(t.dragOver("rent-brightleaf-american-tobacco:1:1", t.drop("area:play")));
+    expect(t.sent).toHaveLength(1);
+    expect(t.sent[0]).toMatchObject({ move: { type: "playRent", district: "brightleaf" } });
+    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+  });
+
+  it("a rent drop with no legal set says why and sends nothing (#235)", () => {
+    const t = setup(({ me, take }) => {
+      me.hand = take(["rent-brightleaf-american-tobacco:1:1"]);
+    });
+    t.release(t.dragOver("rent-brightleaf-american-tobacco:1:1", t.drop("area:play")));
+    expect(t.sent).toEqual([]);
+    expect(t.container.querySelector(".drop-notice")?.textContent).toMatch(/Brightleaf/);
+  });
+
+  it("a drop in the Draw phase says to draw first (#235)", () => {
+    const t = setup(({ me, take }) => {
+      me.hand = take(["rent-brightleaf-american-tobacco:1:1"]);
+    });
+    t.update((g) => ({
+      ...g,
+      awaiting: { seat: 0, kind: "draw" },
+      legal: [{ type: "draw", player: "p1" }],
+    }));
+    t.release(t.dragOver("rent-brightleaf-american-tobacco:1:1", t.drop("area:play")));
+    expect(t.sent).toEqual([]);
+    expect(t.container.querySelector(".drop-notice")?.textContent).toBe("Draw first");
+  });
+
   it("releasing on felt cancels and sends nothing", () => {
     const t = setup(buyoutTable);
     const b = t.dragOver("buyout:1:1", t.container.querySelector(".table"));
@@ -341,6 +388,25 @@ describe("touch dragging (#121)", () => {
     });
     fireEvent.pointerUp(b2, touch(500, 700));
     expect(t.sent).toHaveLength(1);
+  });
+
+  it("a long-press rent drag in the middle opens the prompt (#235)", () => {
+    const t = setup(({ me, take }) => {
+      me.hand = take(["rent-brightleaf-american-tobacco:1:1"]);
+      me.tableau = [
+        setOf("brightleaf", take(["main-st:1:1"])),
+        setOf("american-tobacco", take(["blackwell-st:1:1"])),
+      ];
+    });
+    at(t.drop("area:play"), 450, 600 - TOUCH_LIFT, 100, 100);
+    const b = hold(t, "rent-brightleaf-american-tobacco:1:1");
+    fireEvent.pointerMove(b, touch(500, 700));
+    act(() => {
+      vi.advanceTimersByTime(DWELL_MS);
+    });
+    fireEvent.pointerUp(b, touch(500, 700));
+    expect(t.sent).toEqual([]);
+    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
   });
 
   it("the hit test uses the card's centre, not the fingertip", () => {

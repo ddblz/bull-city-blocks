@@ -36,8 +36,8 @@ export function targetsOf(move: Move, view: View): string[] {
     case "playRent": {
       const own = setsIn(view, move.player, move.district);
       const here = own.length > 0 ? own : ["area:mine"];
-      // A Wild Rent aimed at one player can be dropped in the middle and asks for the player.
-      return move.target === undefined ? here : ["area:play", ...here];
+      // Every rent can be dropped in the middle (#235); it then asks for what is still open.
+      return ["area:play", ...here];
     }
     case "playUpgrade": {
       const own = setsIn(view, move.player, move.district);
