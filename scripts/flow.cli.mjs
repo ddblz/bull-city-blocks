@@ -9,6 +9,7 @@ import {
   countUnresolved,
   evaluateGuardPush,
   evaluateStatus,
+  parseGhJson,
   pickPullRequest,
   planOpen,
 } from "./flow.ts";
@@ -17,7 +18,19 @@ const run = (cmd, args) =>
   execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const git = (...args) => run("git", args).trim();
 // `{owner}`, `{repo}` and `{branch}` are filled in by gh from the checkout.
-const api = (path, ...flags) => JSON.parse(run("gh", ["api", path, ...flags]));
+const api = (path, ...flags) => {
+  const call = [path, ...flags.filter((f) => /^-X$|^(GET|POST|PUT|PATCH|DELETE)$/.test(f))].join(
+    " ",
+  );
+  let output;
+  try {
+    output = run("gh", ["api", path, ...flags]);
+  } catch (error) {
+    const detail = error?.stderr?.toString().trim() || error?.message || error;
+    throw new Error(`gh api ${call} failed: ${detail}`);
+  }
+  return parseGhJson(call, output);
+};
 
 const USAGE = `Usage: pnpm flow <command>
   issue <N>       check issue N is open and ready, print it, add in-progress
@@ -125,8 +138,18 @@ function main([command, ...args]) {
         return finish({ ok: true, message: `\nTitle: ${plan.title}\n\n${plan.body}` });
       const fields = { title: plan.title, head: branch, base: "main", body: plan.body };
       const flags = Object.entries(fields).flatMap(([k, v]) => ["-f", `${k}=${v}`]);
-      const pr = api("repos/{owner}/{repo}/pulls", "-X", "POST", ...flags);
-      console.log(`Opened PR #${pr.number}: ${pr.html_url}`);
+      let pr;
+      try {
+        pr = api("repos/{owner}/{repo}/pulls", "-X", "POST", ...flags);
+      } catch (error) {
+        // The PR may exist even though the response was lost: look before the user retries.
+        const found = branchPr(branch);
+        if (!found) throw error;
+        console.error(`flow: ${error.message}`);
+        pr = found;
+        console.log("The PR already exists, so do not retry.");
+      }
+      console.log(`PR #${pr.number}: ${pr.html_url}`);
       return 0;
     }
     default:

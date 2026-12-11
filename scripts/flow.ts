@@ -244,3 +244,13 @@ export function planOpen(input: OpenInput): OpenPlan {
     message: `Diff size: ${size.counted} counted lines (limit ${MAX_CHANGED_LINES}), ${size.excluded} excluded.`,
   };
 }
+
+/** Parse the stdout of `gh api <call>`; errors name the call so an empty or odd response is traceable. */
+export function parseGhJson(call: string, output: string): unknown {
+  if (output.trim() === "") throw new Error(`gh api ${call}: empty response`);
+  try {
+    return JSON.parse(output);
+  } catch {
+    throw new Error(`gh api ${call}: response was not JSON: ${output.trim().slice(0, 80)}`);
+  }
+}
