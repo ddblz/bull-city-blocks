@@ -8,6 +8,7 @@ import missingParent from "../../../rulesets/__fixtures__/missing-parent.json" w
 import rodeoCap4 from "../../../rulesets/__fixtures__/rodeo-cap-4.json" with { type: "json" };
 import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" with { type: "json" };
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
+import familyTable from "../../../rulesets/family-table.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
 import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { createGame } from "./create-game";
@@ -16,6 +17,7 @@ import { baseJson, baseRules, durhamContent } from "./test-content";
 
 const files = [
   baseJson,
+  familyTable,
   rodeoCap4,
   upgradeRentUp,
   wildRent5,
@@ -101,6 +103,17 @@ describe("loadRuleset", () => {
     expect({ ...result.value, ...baseRules(), deck: result.value.deck, id: "x" }).toMatchObject({
       hand: baseRules().hand,
     });
+  });
+
+  it("§5 family-table removes the steals and targeted attacks but keeps Swap Meet", () => {
+    const result = load("family-table");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.deck).toEqual({
+      counts: { "hostile-takeover": 0, buyout: 0, assessment: 0, "construction-delay": 0 },
+      values: {},
+      rent: {},
+    });
+    expect(result.value.predictions).toHaveLength(2);
   });
 
   it("§5 applies dotted-path overrides and keeps everything else from the parent", () => {

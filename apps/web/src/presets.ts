@@ -22,6 +22,12 @@ export const PRESETS: readonly Preset[] = [
     art: "old-bull-durham-factory",
   },
   {
+    id: "family-table",
+    name: "Family table",
+    blurb: "No steals or targeted attacks. Swap Meet trades stay.",
+    art: "swap-meet",
+  },
+  {
     id: "rodeo-cap-4",
     name: "Rodeo cap 4",
     blurb: "Food Truck Rodeo and pair rents hit at most 4 players.",
