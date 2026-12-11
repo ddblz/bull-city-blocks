@@ -44,6 +44,7 @@ describe("piles and play area (#117)", () => {
       targets: new Set(["area:play"]),
       suggested: [],
       hover: null,
+      dragging: false,
       labels: { "area:play": "Play Rent: charge everyone" },
       names: { "area:play": "Play area" },
     };
@@ -55,6 +56,27 @@ describe("piles and play area (#117)", () => {
     const area = container.querySelector(".play-area");
     expect(area?.getAttribute("data-drop-state")).toBe("valid");
     expect(area?.getAttribute("data-outcome")).toBe("Play Rent: charge everyone");
+  });
+
+  it("enlarged play area while dragging, normal when idle (#193)", () => {
+    const view = staged();
+    const info = (dragging: boolean) => ({
+      targets: new Set(["area:play"]),
+      suggested: [],
+      hover: null,
+      dragging,
+      labels: {},
+      names: {},
+    });
+    const show = (dragging: boolean) =>
+      render(
+        <DropContext.Provider value={info(dragging)}>
+          <Piles view={view} beat={null} beatView={null} />
+        </DropContext.Provider>,
+      ).container;
+    expect(show(false).querySelector(".drop-reach")).toBeNull();
+    cleanup();
+    expect(show(true).querySelector(".play-area > .drop-reach")).toBeTruthy();
   });
 
   it("a played card shows its caption", () => {
