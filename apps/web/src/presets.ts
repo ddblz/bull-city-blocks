@@ -16,6 +16,12 @@ export const PRESETS: readonly Preset[] = [
     art: "downtown",
   },
   {
+    id: "big-table",
+    name: "Big table",
+    blurb: "For 6 to 10 players: three decks at 8 or more, and Rodeo and pair rents hit at most 4.",
+    art: "food-truck-rodeo",
+  },
+  {
     id: "builds-win",
     name: "Builds win",
     blurb: "Three Landmarks or Icons on complete districts win.",
@@ -28,10 +34,29 @@ export const PRESETS: readonly Preset[] = [
     art: "swap-meet",
   },
   {
+    id: "combo-win",
+    name: "Combo win",
+    blurb:
+      "Districts and builds add up: five in total win, and upgrades can go on unfinished sets.",
+    art: "the-smokestack",
+  },
+  {
+    id: "quick-dash",
+    name: "Quick dash",
+    blurb: "Two complete districts win. A shorter game.",
+    art: "durham-station-clock",
+  },
+  {
     id: "rodeo-cap-4",
     name: "Rodeo cap 4",
     blurb: "Food Truck Rodeo and pair rents hit at most 4 players.",
     art: "food-truck-rodeo",
+  },
+  {
+    id: "slow-burn",
+    name: "Slow burn",
+    blurb: "Four complete districts win, and there is more cash in the deck.",
+    art: "cash-5",
   },
   {
     id: "upgrade-rent-up",

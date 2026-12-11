@@ -46,16 +46,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px dashed var(--on-felt-muted);
+  border: 2px dashed transparent;
   border-radius: var(--radius-lg);
-}
-.play-area__label {
-  margin: 0;
-  color: var(--on-felt-muted);
 }
 .play-area .laydown {
   margin: var(--space-xs);
   color: var(--on-surface, inherit);
+}
+.play-area[data-drop-state="valid"],
+.play-area[data-drop-state="hover"] {
+  border-color: var(--on-felt-muted);
 }
 .play-area[data-drop-state="valid"],
 .pile[data-drop-state="valid"] {

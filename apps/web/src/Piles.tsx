@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { Face } from "./Cards";
 import { Dialog } from "./Dialog";
-import { useDrop } from "./drop-context";
+import { DropContext, useDrop } from "./drop-context";
 import { LayDown } from "./LayDown";
 import type { Beat } from "./playback";
 import type { View } from "./types";
@@ -9,6 +9,17 @@ import "./piles.css";
 
 /** What a drop target looks like to the drag work (#119, #120): idle, a valid target, or hovered. */
 export type DropState = "idle" | "valid" | "hover";
+
+/** The play area's enlarged zone while a card is dragged (#193): at least 8rem high, 60% of the table wide. */
+function PlayReach() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const table = el?.closest(".table");
+    if (el && table) el.style.width = `${Math.round(table.getBoundingClientRect().width * 0.6)}px`;
+  }, []);
+  return <span ref={ref} className="drop-reach" aria-hidden="true" />;
+}
 
 /**
  * The middle of the table (#117): the draw pile, the discard pile and the play area, where a card
@@ -18,6 +29,7 @@ export function Piles(props: { view: View; beat: Beat | null; beatView: View | n
   const { view, beat } = props;
   const [open, setOpen] = useState(false);
   const drop = useDrop();
+  const info = useContext(DropContext);
   const top = view.discard.at(-1);
   return (
     <section className="piles" aria-label="Piles and play area">
@@ -41,11 +53,8 @@ export function Piles(props: { view: View; beat: Beat | null; beatView: View | n
         </span>
       </button>
       <div className="play-area" {...drop("area:play")}>
-        {beat ? (
-          <LayDown beat={beat} view={props.beatView ?? view} />
-        ) : (
-          <p className="play-area__label">Played cards go here</p>
-        )}
+        {info.dragging && info.targets.has("area:play") && <PlayReach />}
+        {beat && <LayDown beat={beat} view={props.beatView ?? view} />}
       </div>
       {open && (
         <Dialog label="Discard pile" onClose={() => setOpen(false)}>

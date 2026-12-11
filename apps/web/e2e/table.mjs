@@ -4,6 +4,7 @@
 // keyboard selection), then plays a full game against bots through the cards and buttons.
 // PHONE=1 runs the phone layout (#59) instead: 390 px, 6 and 10 seats, tapping only.
 // TOUCHDRAG=1 runs only the finger drag on a touch tablet (#167): 820 px, long press then drag.
+// MOUSEDRAG=1 runs only the laptop mouse drag (#193): 1280×800, a drop 30 px outside the play area plays the card.
 // LANDSCAPE=1 does the same on a phone on its side (#79): 844×390.
 import { createRequire } from "node:module";
 
@@ -157,7 +158,63 @@ async function touchDragChecks(browser) {
   await context.close();
 }
 
+/** Forgiving drop targets on a laptop (#193). */
+async function mouseDragChecks(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  await page.goto(web);
+  await page.getByRole("button", { name: "Create a room" }).click();
+  await page.getByLabel("Your name").fill("Ana");
+  await page.getByRole("button", { name: "Join" }).click();
+  await page.getByRole("button", { name: "Add greedy bot" }).waitFor();
+  await page.getByRole("button", { name: "Add greedy bot" }).click();
+  await page.getByRole("button", { name: "Start game" }).click();
+  await page.locator(".table").waitFor();
+  await page.waitForTimeout(500);
+  const cards = page.locator(".hand-fan .card-select");
+  const n = await cards.count();
+  for (let i = 0; i < n; i++) {
+    const b = await cards.nth(i).boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2 + 20, b.y - 40, { steps: 4 });
+    const lit = await page
+      .locator('.play-area[data-drop-state="valid"], .play-area[data-drop-state="hover"]')
+      .count();
+    if (!lit) {
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      continue;
+    }
+    const reach = await page.locator(".drop-reach").boundingBox();
+    const table = await page.locator(".table").boundingBox();
+    check(reach.height >= 127, "dragging: the play area's lit zone is at least 8rem high");
+    check(
+      Math.abs(reach.width / table.width - 0.6) < 0.05,
+      "dragging: the lit zone is about 60% of the table wide",
+    );
+    const area = await page.locator(".play-area").boundingBox();
+    const before = await cards.count();
+    await page.mouse.move(area.x + area.width / 2, area.y + area.height + 30, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    check((await cards.count()) < before, "a drop 30 px outside the play area plays the card");
+    await context.close();
+    return;
+  }
+  throw new Error("FAILED: no card in the opening hand can be played to the play area");
+}
+
 const browser = await chromium.launch();
+if (process.env.MOUSEDRAG === "1") {
+  try {
+    await mouseDragChecks(browser);
+  } finally {
+    await browser.close();
+  }
+  process.exit(0);
+}
 if (process.env.TOUCHDRAG === "1") {
   try {
     await touchDragChecks(browser);

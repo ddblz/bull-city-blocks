@@ -8,17 +8,24 @@ import missingParent from "../../../rulesets/__fixtures__/missing-parent.json" w
 import rodeoCap4 from "../../../rulesets/__fixtures__/rodeo-cap-4.json" with { type: "json" };
 import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" with { type: "json" };
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
+import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
+import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import familyTable from "../../../rulesets/family-table.json" with { type: "json" };
+import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
+import slowBurn from "../../../rulesets/slow-burn.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
 import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { createGame } from "./create-game";
-import { loadRuleset } from "./ruleset";
-import { baseJson, baseRules, durhamContent } from "./test-content";
+import { DEFAULT_WIN_TOTAL, loadRuleset } from "./ruleset";
+import { baseJson, baseRules, durhamContent, rules } from "./test-content";
 
 const files = [
   baseJson,
   familyTable,
   rodeoCap4,
+  bigTable,
+  quickDash,
+  slowBurn,
   upgradeRentUp,
   wildRent5,
   chained,
@@ -81,6 +88,17 @@ describe("rulesets/base.json", () => {
     expect(r.ok && r.value.win).toEqual({ require: "districts", buildsToWin: 3 });
   });
 
+  it("§3.2 win.total defaults to 5", () => {
+    const r = rules({ "win.require": "total" });
+    expect(r.win.total).toBeUndefined(); // omitted means DEFAULT_WIN_TOTAL
+    expect(DEFAULT_WIN_TOTAL).toBe(5);
+    expect(loadRuleset("combo-win", [baseJson, comboWin]).ok).toBe(true);
+  });
+
+  it("§4.3 upgrades.onIncomplete defaults to false", () => {
+    expect(baseRules().upgrades.onIncomplete ?? false).toBe(false);
+  });
+
   it("rejects unknown fields", () => {
     expect(loadRuleset("base", [{ ...baseJson, extra: 1 }]).ok).toBe(false);
   });
@@ -92,6 +110,14 @@ describe("loadRuleset", () => {
     if (!result.ok) throw new Error(result.error);
     expect(result.value.upgrades).toEqual({ landmarkBonus: 5, iconBonus: 7 });
     expect(result.value.hypothesis).toBeTruthy();
+    expect(result.value.predictions).toHaveLength(2);
+  });
+
+  it("§5 slow-burn needs 4 districts and adds cash-3 and cash-5", () => {
+    const result = load("slow-burn");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.districtsToWin).toBe(4);
+    expect(result.value.deck.counts).toEqual({ "cash-3": 6, "cash-5": 5 });
     expect(result.value.predictions).toHaveLength(2);
   });
 
@@ -114,6 +140,36 @@ describe("loadRuleset", () => {
       rent: {},
     });
     expect(result.value.predictions).toHaveLength(2);
+  });
+
+  it("§5 big-table adds a third deck copy at 8-10 players and caps Rodeo and pair rent at 4", () => {
+    const result = load("big-table");
+    if (!result.ok) throw new Error(result.error);
+    const { value } = result;
+    expect(value.deckCopies).toEqual([
+      { maxPlayers: 5, copies: 1 },
+      { maxPlayers: 7, copies: 2 },
+      { maxPlayers: 10, copies: 3 },
+    ]);
+    expect(value.actions.foodTruckRodeo.maxTargets).toBe(4);
+    expect(value.rent.pair.maxTargets).toBe(4);
+    expect(value.predictions).toHaveLength(2);
+  });
+
+  it("§5 quick-dash wins with 2 complete districts and changes nothing else", () => {
+    const result = load("quick-dash");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.districtsToWin).toBe(2);
+    expect(result.value.predictions).toHaveLength(3);
+    const base = baseRules();
+    expect({
+      ...result.value,
+      id: base.id,
+      description: base.description,
+      hypothesis: undefined,
+      predictions: undefined,
+      districtsToWin: base.districtsToWin,
+    }).toEqual({ ...base, hypothesis: undefined, predictions: undefined });
   });
 
   it("§5 applies dotted-path overrides and keeps everything else from the parent", () => {
