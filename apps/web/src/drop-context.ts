@@ -9,13 +9,22 @@ export interface DropInfo {
   suggested: readonly string[];
   /** The target under the pointer. */
   hover: string | null;
+  /** A card is being dragged (not just selected): legal targets show their enlarged zone (#193). */
+  dragging: boolean;
   /** What each target does, in words (#120), by target id. */
   labels: Readonly<Record<string, string>>;
   /** What each target is called (#121), so a lit zone reads as "Player 2's Hayti set: PLAY · …". */
   names: Readonly<Record<string, string>>;
 }
 
-const NONE: DropInfo = { targets: new Set(), suggested: [], hover: null, labels: {}, names: {} };
+const NONE: DropInfo = {
+  targets: new Set(),
+  suggested: [],
+  hover: null,
+  dragging: false,
+  labels: {},
+  names: {},
+};
 export const DropContext = createContext<DropInfo>(NONE);
 
 /** Attributes that make an element a drop target: `drop("player:p2")`, spread onto it. */
