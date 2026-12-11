@@ -1,4 +1,5 @@
 import base from "../../../rulesets/base.json" with { type: "json" };
+import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
 import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
@@ -12,6 +13,7 @@ import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" }
  */
 export const RULESETS: readonly unknown[] = [
   base,
+  bigTable,
   buildsWin,
   comboWin,
   quickDash,

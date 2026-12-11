@@ -8,6 +8,7 @@ import missingParent from "../../../rulesets/__fixtures__/missing-parent.json" w
 import rodeoCap4 from "../../../rulesets/__fixtures__/rodeo-cap-4.json" with { type: "json" };
 import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" with { type: "json" };
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
+import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
@@ -19,6 +20,7 @@ import { baseJson, baseRules, durhamContent, rules } from "./test-content";
 const files = [
   baseJson,
   rodeoCap4,
+  bigTable,
   quickDash,
   upgradeRentUp,
   wildRent5,
@@ -115,6 +117,20 @@ describe("loadRuleset", () => {
     expect({ ...result.value, ...baseRules(), deck: result.value.deck, id: "x" }).toMatchObject({
       hand: baseRules().hand,
     });
+  });
+
+  it("§5 big-table adds a third deck copy at 8-10 players and caps Rodeo and pair rent at 4", () => {
+    const result = load("big-table");
+    if (!result.ok) throw new Error(result.error);
+    const { value } = result;
+    expect(value.deckCopies).toEqual([
+      { maxPlayers: 5, copies: 1 },
+      { maxPlayers: 7, copies: 2 },
+      { maxPlayers: 10, copies: 3 },
+    ]);
+    expect(value.actions.foodTruckRodeo.maxTargets).toBe(4);
+    expect(value.rent.pair.maxTargets).toBe(4);
+    expect(value.predictions).toHaveLength(2);
   });
 
   it("§5 quick-dash wins with 2 complete districts and changes nothing else", () => {
