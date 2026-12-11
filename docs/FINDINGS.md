@@ -11,7 +11,8 @@ Key numbers are base → variant at 2–6 players. Verdicts are the ones printed
 | `wild-rent-5` | More single-target, any-district rent raises comeback rate at 2–6 players, with rounds to win the same or lower | not supported | stallRate 0.0% at every count. roundsToWin 17.20→17.36, 14.05→14.12, 11.69→11.71, 10.09→10.18, 8.85→9.00 | none | [report](../reports/wild-rent-5.md) |
 | `upgrade-rent-up` | Higher upgrade bonuses end games faster without stalling more | inconclusive | stallRate unchanged (0.0% at every count). roundsToWin 17.20→17.11, 14.05→13.93, 11.69→11.60, 10.09→10.02, 8.85→8.79 | none | [report](../reports/upgrade-rent-up.md) |
 | `bot-skill` | Bot win rate against random rises with the skill setting | n/a (curve, not a variant) | win rate at skill 1, 3, 5, 7, 10: 48.5%, 52.6%, 66.8%, 91.4%, 89.8% (2 players, base ruleset) | none | [report](../reports/bot-skill.md) |
-| `combo-win` | pending | pending | pending | #187, #188 | pending |
+| `quick-dash` | roundsToWin is lower than base by at least 20% at 2–10 players; stallRate stays under 1%; comebackRate the same or lower at 2–6 players | inconclusive | stallRate 0.0% at every count. roundsToWin 17.20→13.13, 14.05→10.39, 11.69→8.60, 10.09→7.44, 8.85→6.28 | none | [report](../reports/quick-dash.md) |
+| `combo-win` | Total of 5 (districts + builds) with upgrades on incomplete sets: stallRate stays under 10% and not above base, roundsToWin higher or the same, comebackRate the same | not supported | stallRate 0.0% at every count. roundsToWin 17.20→10.52, 14.05→9.40, 11.69→8.44, 10.09→7.95, 8.85→7.31. comebackRate same at 2–3p, higher at 4–6p (20.7%→22.4%, 28.0%→30.6%, 31.4%→34.5%) | #188, #189 | [report](../reports/combo-win.md) |
 | `combo-win-sweep` | pending | pending | pending | #189 | pending |
 
 ## What we've learned

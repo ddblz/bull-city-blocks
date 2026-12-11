@@ -28,6 +28,13 @@ export const PRESETS: readonly Preset[] = [
     art: "hostile-takeover",
   },
   {
+    id: "combo-win",
+    name: "Combo win",
+    blurb:
+      "Districts and builds add up: five in total win, and upgrades can go on unfinished sets.",
+    art: "the-smokestack",
+  },
+  {
     id: "quick-dash",
     name: "Quick dash",
     blurb: "Two complete districts win. A shorter game.",
