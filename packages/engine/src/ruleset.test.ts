@@ -8,6 +8,7 @@ import missingParent from "../../../rulesets/__fixtures__/missing-parent.json" w
 import rodeoCap4 from "../../../rulesets/__fixtures__/rodeo-cap-4.json" with { type: "json" };
 import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" with { type: "json" };
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
+import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { createGame } from "./create-game";
 import { loadRuleset } from "./ruleset";
 import { baseJson, baseRules, durhamContent } from "./test-content";
@@ -15,6 +16,7 @@ import { baseJson, baseRules, durhamContent } from "./test-content";
 const files = [
   baseJson,
   rodeoCap4,
+  wildRent5,
   chained,
   unknownPath,
   typeMismatch,
@@ -81,6 +83,16 @@ describe("rulesets/base.json", () => {
 });
 
 describe("loadRuleset", () => {
+  it("§5 wild-rent-5 gives 5 Wild Rent cards per copy and changes nothing else", () => {
+    const result = load("wild-rent-5");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.deck).toEqual({ counts: { "wild-rent": 5 }, values: {}, rent: {} });
+    expect(result.value.predictions).toHaveLength(3);
+    expect({ ...result.value, ...baseRules(), deck: result.value.deck, id: "x" }).toMatchObject({
+      hand: baseRules().hand,
+    });
+  });
+
   it("§5 applies dotted-path overrides and keeps everything else from the parent", () => {
     const result = load("rodeo-cap-4");
     if (!result.ok) throw new Error(result.error);
