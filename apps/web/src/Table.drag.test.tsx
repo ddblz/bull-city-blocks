@@ -179,6 +179,13 @@ describe("dragging a card (#119)", () => {
         (b) => b.textContent === "Player 2",
       ) as HTMLElement,
     );
+    // Picking the player only highlights them (#245); Confirm plays.
+    expect(t.sent).toEqual([]);
+    fireEvent.click(
+      [...t.container.querySelectorAll(".drop-prompt button")].find(
+        (b) => b.textContent === "Confirm",
+      ) as HTMLElement,
+    );
     // The same move the direct drop on that set makes.
     expect(t.sent).toEqual([
       {

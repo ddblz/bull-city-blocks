@@ -1502,3 +1502,25 @@ dialog.sheet .chooser {
   color: var(--on-felt);
   font-size: 0.75rem;
 }
+
+/* The Swap Meet result card (#245): in the recap slot's flow, so it overlaps nothing. */
+.swap-result {
+  margin: var(--space-sm) 0;
+  padding: var(--space-sm);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  background: var(--table-wood);
+  color: var(--on-felt, #fff);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.swap-result__title {
+  margin: 0;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+.swap-result__sides {
+  margin: var(--space-xs, 0.25rem) 0;
+  padding-left: 1.1rem;
+}
