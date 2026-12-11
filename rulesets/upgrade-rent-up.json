@@ -1,0 +1,11 @@
+{
+  "id": "upgrade-rent-up",
+  "extends": "base",
+  "description": "Landmark adds +5 rent and Icon adds +7 rent on a complete district",
+  "hypothesis": "Higher upgrade bonuses make rent on built districts larger, so games end faster without stalling more: fewer rounds to win at 2–6 players and no change in stall rate",
+  "predictions": [
+    { "metric": "roundsToWin", "players": [2, 6], "expect": "lower" },
+    { "metric": "stallRate", "players": [2, 6], "expect": "same" }
+  ],
+  "overrides": { "upgrades.landmarkBonus": 5, "upgrades.iconBonus": 7 }
+}
