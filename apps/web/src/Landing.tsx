@@ -1,42 +1,80 @@
-import { useMemo, useState } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
+import { CardFace } from "./CardFace";
 import { createRoom } from "./connection";
 import { districtColor, districtText } from "./district-colors";
 import { baseGuide } from "./how-to-play";
+import {
+  HERO_CARDS,
+  landingCard,
+  landingPicture,
+  landingView,
+  STEP_ART,
+  WAY_ART,
+} from "./landing-art";
 import { roomIdFrom } from "./route";
 import "./landing.css";
 
-/** The three blocks drawn on the sample table: a district id and how many of its blocks are held. */
-const SAMPLE: { id: string; have: number }[] = [
-  { id: "hayti", have: 2 },
-  { id: "trinity-park", have: 3 },
-  { id: "old-west-durham", have: 1 },
-];
-
-/** A small felt-and-wood table with three district blocks, from the content (CSS only). */
-function SampleTable({ districts }: { districts: ReturnType<typeof baseGuide>["districts"] }) {
+/** A fanned hand of real cards (#183), drawn by the card renderer from the art registry. */
+function HeroHand() {
+  const view = useMemo(landingView, []);
+  const cards = HERO_CARDS.flatMap((id) => {
+    const c = landingCard(id);
+    return c ? [c] : [];
+  });
   return (
-    <div className="sample-table" role="img" aria-label="A sample table with three district blocks">
-      {SAMPLE.flatMap(({ id, have }) => {
-        const d = districts.find((x) => x.id === id);
-        if (!d) return [];
-        const full = have >= d.setSize;
-        return [
-          <div key={id} className="sample-block" data-district={id} aria-hidden="true">
-            <div
-              className="sample-name"
-              style={{ background: districtColor(id), color: districtText(id) }}
-            >
-              {d.name}
-            </div>
-            <div className="sample-info">
-              {have} of {d.setSize}
-              {full ? " · FULL" : ""}
-              <b>Rent ${d.rent[Math.min(have, d.rent.length) - 1]}</b>
-            </div>
-          </div>,
-        ];
-      })}
+    <div className="hero-hand" aria-hidden="true">
+      {cards.map((card, i) => (
+        <div
+          key={card.id}
+          className="hero-card"
+          style={{ "--i": i - (cards.length - 1) / 2 } as CSSProperties}
+        >
+          <CardFace card={card} view={view} />
+        </div>
+      ))}
     </div>
+  );
+}
+
+/** A small sticker picture for a heading; nothing at all when the card has no art. */
+export function Sticker({ id, tilt }: { id: string; tilt: number }) {
+  const src = landingPicture(id);
+  if (!src) return null;
+  return (
+    <img
+      className="sticker"
+      src={src}
+      alt=""
+      width={96}
+      height={72}
+      loading="lazy"
+      style={{ "--tilt": `${tilt}deg` } as CSSProperties}
+    />
+  );
+}
+
+/** "Collect Durham": the 14 districts as picture tiles. Decorative; one line of text names them. */
+function DistrictStrip({ districts }: { districts: ReturnType<typeof baseGuide>["districts"] }) {
+  return (
+    <section aria-labelledby="collect-h">
+      <h2 id="collect-h">Collect Durham</h2>
+      <p className="strip-names">
+        {districts.length} districts to collect: {districts.map((d) => d.name).join(", ")}.
+      </p>
+      <ul className="district-strip" aria-hidden="true">
+        {districts.map((d) => {
+          const src = landingPicture(d.id);
+          return (
+            <li key={d.id} data-district={d.id}>
+              {src && <img src={src} alt="" width={160} height={120} loading="lazy" />}
+              <span style={{ background: districtColor(d.id), color: districtText(d.id) }}>
+                {d.name}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -108,12 +146,14 @@ export function Landing() {
             New to the game? How to play, in a minute
           </a>
         </div>
-        <SampleTable districts={g.districts} />
+        <HeroHand />
       </section>
+      <DistrictStrip districts={g.districts} />
       <section aria-labelledby="turn-h">
         <h2 id="turn-h">How a turn goes</h2>
         <ol className="cards steps">
           <li>
+            <Sticker id={STEP_ART[0]} tilt={-3} />
             <h3>Draw and play</h3>
             <p>
               Draw {g.draw} cards, then make up to {g.plays} plays: put a property down, bank a card
@@ -121,12 +161,14 @@ export function Landing() {
             </p>
           </li>
           <li>
+            <Sticker id={STEP_ART[1]} tilt={0} />
             <h3>Mind your bank</h3>
             <p>
               Rent and actions come at you from every seat. Keep some cash where you can reach it.
             </p>
           </li>
           <li>
+            <Sticker id={STEP_ART[2]} tilt={3} />
             <h3>Finish {g.districtsToWin} districts</h3>
             <p>
               The first player to hold {g.districtsToWin} different complete districts wins the
@@ -139,6 +181,7 @@ export function Landing() {
         <h2 id="ways-h">Ways to play</h2>
         <ul className="cards ways">
           <li>
+            <Sticker id={WAY_ART[0]} tilt={-3} />
             <h3>With friends, by link</h3>
             <p>
               Create a room and share the link. {g.players.min} to {g.players.max} players, no
@@ -146,16 +189,21 @@ export function Landing() {
             </p>
           </li>
           <li>
+            <Sticker id={WAY_ART[1]} tilt={0} />
             <h3>Fill seats with bots</h3>
             <p>Short a player or two? Add bots in the lobby and start anyway.</p>
           </li>
           <li>
+            <Sticker id={WAY_ART[2]} tilt={3} />
             <h3>Change the rules</h3>
             <p>Tweak the house rules in the lobby before you deal.</p>
           </li>
         </ul>
       </section>
-      <footer className="landing-foot">An original card game of Durham's districts.</footer>
+      <footer className="landing-foot">
+        <span>An original card game of Durham's districts.</span>
+        <Sticker id="durham-central-park" tilt={-3} />
+      </footer>
     </main>
   );
 }

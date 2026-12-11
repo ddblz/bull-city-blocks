@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { DISTRICT_COLORS } from "./district-colors";
+import { artUrl } from "./card-art";
 import { baseGuide } from "./how-to-play";
-import { Landing } from "./Landing";
+import { Landing, Sticker } from "./Landing";
+import { HERO_CARDS, landingCard, landingPicture } from "./landing-art";
 
 vi.mock("./connection", () => ({ createRoom: vi.fn(async () => "newroom1") }));
 
@@ -55,16 +56,40 @@ it("the steps show the ruleset numbers (#131)", () => {
   );
 });
 
-it("the sample table uses the content's districts, sizes and colours (#131)", () => {
+it("hero renders card art from the art registry (#183)", () => {
+  const { container } = render(<Landing />);
+  const srcs = [...container.querySelectorAll(".hero-hand img")].map((i) => i.getAttribute("src"));
+  expect(srcs.length).toBeGreaterThanOrEqual(5);
+  for (const id of HERO_CARDS.slice(0, 2)) expect(srcs).toContain(artUrl(id));
+});
+
+it("district strip lists all 14 districts (#183)", () => {
   const g = baseGuide();
   const { container } = render(<Landing />);
-  const hayti = container.querySelector('[data-district="hayti"]') as HTMLElement;
-  const size = g.districts.find((d) => d.id === "hayti")?.setSize;
-  expect(text(hayti)).toContain(`Hayti2 of ${size}`);
-  expect((hayti.firstElementChild as HTMLElement).style.background).not.toBe("");
-  const trinity = container.querySelector('[data-district="trinity-park"]') as HTMLElement;
-  expect(text(trinity)).toContain("FULL");
-  expect(Object.keys(DISTRICT_COLORS)).toContain("trinity-park");
+  const tiles = [...container.querySelectorAll(".district-strip li")];
+  expect(tiles).toHaveLength(14);
+  for (const d of g.districts) {
+    const li = container.querySelector(`.district-strip [data-district="${d.id}"]`);
+    expect(li?.textContent).toBe(d.name);
+    expect(li?.querySelector("img")?.getAttribute("src")).toBe(artUrl(d.id));
+  }
+  expect(text(container.querySelector(".strip-names") as HTMLElement)).toContain("Hayti");
+});
+
+it("decorative art is aria-hidden (#183)", () => {
+  const { container } = render(<Landing />);
+  expect(container.querySelector(".hero-hand")?.getAttribute("aria-hidden")).toBe("true");
+  expect(container.querySelector(".district-strip")?.getAttribute("aria-hidden")).toBe("true");
+  for (const img of container.querySelectorAll("img.sticker"))
+    expect(img.getAttribute("alt")).toBe("");
+  expect(container.querySelectorAll("img.sticker").length).toBe(7);
+});
+
+it("a card with no art file falls back without breaking the page (#183)", () => {
+  expect(landingCard("no-such-card")).toBeUndefined();
+  expect(landingPicture("no-such-card")).toBeUndefined();
+  const { container } = render(<Sticker id="no-such-card" tilt={0} />);
+  expect(container.querySelector("img")).toBeNull();
 });
 
 it("keeps the How to play link", () => {

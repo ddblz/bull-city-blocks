@@ -159,55 +159,105 @@
   color: var(--on-surface-muted);
   font-size: 0.9rem;
 }
-/* The sample table: felt inside a wood rim, three district blocks (#131) */
-.sample-table {
+/* The hero hand: real cards in a loose fan (#183) */
+.hero-hand {
   display: flex;
   flex: 1 1 18rem;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 0.6rem;
-  box-sizing: border-box;
   min-width: 0;
-  max-width: 26rem;
-  height: clamp(15rem, 40vw, 23.75rem);
-  margin: 0 auto;
-  border: 10px solid var(--wood);
-  border-radius: 1.75rem;
-  background: var(--felt);
+  padding: var(--space-lg) 0 var(--space-xl);
+  overflow-x: clip;
 }
-.sample-block {
+.hero-card {
+  flex: none;
+  margin: 0 -1.6rem;
+  transform: translateY(calc(var(--i) * var(--i) * 0.55rem)) rotate(calc(var(--i) * 7deg));
+  transform-origin: 50% 120%;
+  filter: drop-shadow(0 6px 8px rgba(30, 27, 24, 0.25));
+  animation: fan-in 0.6s ease-out both;
+}
+.hero-card .card-face {
+  width: clamp(7.4rem, 20vw, 9.5rem);
+}
+@keyframes fan-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) rotate(0deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-card {
+    animation: none;
+  }
+}
+@media (max-width: 40rem) {
+  .hero-hand {
+    order: -1;
+    padding-bottom: var(--space-xl);
+  }
+  .hero-card {
+    margin: 0 -2.9rem;
+  }
+  .hero-card .card-face {
+    width: 7.4rem;
+  }
+}
+/* Stickers: warm brown outline, a small tilt and a shadow, as on the end-of-game map */
+.sticker,
+.district-strip img {
+  border: 3px solid #6b4226;
+  border-radius: 0.6rem;
+  box-shadow: 0 3px 6px rgba(30, 27, 24, 0.25);
+}
+.sticker {
+  width: 6rem;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transform: rotate(var(--tilt, 0deg));
+}
+.strip-names {
+  margin: 0 0 var(--space-md);
+  color: var(--on-surface-muted);
+}
+.district-strip {
   display: flex;
-  flex-direction: column;
-  width: clamp(5.2rem, 24%, 6.5rem);
-  height: clamp(8.5rem, 45%, 10.6rem);
-  overflow: hidden;
+  gap: var(--space-md);
+  margin: 0;
+  padding: var(--space-sm) var(--space-xs) var(--space-md);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+}
+.district-strip li {
+  display: grid;
+  flex: none;
+  gap: var(--space-xs);
+  width: 8.5rem;
+  scroll-snap-align: start;
+}
+.district-strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  box-sizing: border-box;
+  object-fit: cover;
+}
+.district-strip span {
+  padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-md);
-  background: var(--card-paper);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-.sample-block:nth-child(1) {
-  transform: rotate(-8deg);
-}
-.sample-block:nth-child(2) {
-  margin-top: -1.8rem;
-}
-.sample-block:nth-child(3) {
-  transform: rotate(8deg);
-}
-.sample-name {
-  padding: var(--space-sm);
   font-size: 0.85rem;
   font-weight: 700;
+  text-align: center;
 }
-.sample-info {
-  margin-top: auto;
-  padding: var(--space-sm);
-  color: var(--on-card-paper-muted);
-  font-size: 0.8rem;
-}
-.sample-info b {
-  display: block;
-  color: var(--on-card-paper);
+.landing .landing-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
 }
 .button-link,
 .help-link {
