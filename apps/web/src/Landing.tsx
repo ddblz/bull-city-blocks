@@ -80,8 +80,8 @@ function DistrictStrip({ districts }: { districts: ReturnType<typeof defaultGuid
 }
 
 /** The front door (#77, #131): what the game is, a way to start or join a room, and the way to learn it. */
-export function Landing() {
-  const g = useMemo(defaultGuide, []);
+export function Landing({ guide }: { guide?: ReturnType<typeof defaultGuide> } = {}) {
+  const g = useMemo(() => guide ?? defaultGuide(), [guide]);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [name, setName] = useState(rememberedName);
