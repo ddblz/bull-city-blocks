@@ -11,6 +11,16 @@ const count = z.number().int().min(0);
 /** `win.total` when a ruleset leaves it out. */
 export const DEFAULT_WIN_TOTAL = 5;
 
+type WinRule = RuleSet["win"];
+
+/** §3.2 the `"total"` target in force for `players` players (totalByPlayers, else total, else 5). */
+export function winTotal(win: WinRule, players: number): number {
+  const tier = win.totalByPlayers?.find(
+    ({ players: [min, max] }) => players >= min && players <= max,
+  );
+  return tier?.total ?? win.total ?? DEFAULT_WIN_TOTAL;
+}
+
 /** Simulation metrics a variant's predictions can name (they match the sim's scalar metrics). */
 export const PREDICTION_METRICS = [
   "stallRate",
@@ -57,6 +67,10 @@ export const RuleSetSchema = z.strictObject({
       buildsToWin: positive,
       /** `"total"` target; 5 when omitted (DEFAULT_WIN_TOTAL). */
       total: positive.optional(),
+      /** `"total"` target by player count: the first entry whose range holds the count, else `total`. */
+      totalByPlayers: z
+        .array(z.strictObject({ players: z.tuple([positive, positive]), total: positive }))
+        .optional(),
     })
     .default({ require: "districts", buildsToWin: 3 }),
   roundLimit: positive,
@@ -107,7 +121,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 const MAP_PATHS = new Set(["deck.counts", "deck.values", "deck.rent"]);
 
 /** Optional settings (absent in base, with a default at the point of use): an override may add them. */
-const OPTIONAL_PATHS = new Set(["win.total", "upgrades.onIncomplete"]);
+const OPTIONAL_PATHS = new Set(["win.total", "win.totalByPlayers", "upgrades.onIncomplete"]);
 
 /** Sets `path` (e.g. "actions.foodTruckRodeo.maxTargets") in a copy of `target`. The path must exist. */
 function applyOverride(target: unknown, path: string, value: unknown): Result<unknown> {

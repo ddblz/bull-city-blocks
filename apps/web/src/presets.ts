@@ -15,37 +15,7 @@ export const PRESETS: readonly Preset[] = [
     id: "combo-win",
     name: "Combo win",
     blurb:
-      "Districts and builds add up: five in total win, and upgrades can go on unfinished sets.",
-    art: "the-smokestack",
-  },
-  {
-    id: "combo-win-3",
-    name: "Total of 3 wins",
-    blurb: "Districts and builds add up: 3 in total win, and upgrades can go on unfinished sets.",
-    art: "the-smokestack",
-  },
-  {
-    id: "combo-win-4",
-    name: "Total of 4 wins",
-    blurb: "Districts and builds add up: 4 in total win, and upgrades can go on unfinished sets.",
-    art: "the-smokestack",
-  },
-  {
-    id: "combo-win-5",
-    name: "Total of 5 wins",
-    blurb: "Districts and builds add up: 5 in total win, and upgrades can go on unfinished sets.",
-    art: "the-smokestack",
-  },
-  {
-    id: "combo-win-6",
-    name: "Total of 6 wins",
-    blurb: "Districts and builds add up: 6 in total win, and upgrades can go on unfinished sets.",
-    art: "the-smokestack",
-  },
-  {
-    id: "combo-win-7",
-    name: "Total of 7 wins",
-    blurb: "Districts and builds add up: 7 in total win, and upgrades can go on unfinished sets.",
+      "Districts and builds add up: seven in total win (five at 7 to 10 players), and upgrades can go on unfinished sets.",
     art: "the-smokestack",
   },
   {

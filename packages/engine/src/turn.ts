@@ -3,7 +3,7 @@ import { checkPay, pay, payableCards } from "./payment";
 import { playRent, rentMoves } from "./rent";
 import { appealIn, resolvePending, respond } from "./respond";
 import type { Result } from "./result";
-import { DEFAULT_WIN_TOTAL } from "./ruleset";
+import { winTotal } from "./ruleset";
 import { moveWild, playUpgrade, tableauMoves } from "./tableau";
 import type { CardInstanceId, GameEvent, GameState, Move, PlayerId, PlayerState } from "./types";
 import { addToTableau, draw, isComplete, playerOf } from "./util";
@@ -81,14 +81,24 @@ export function builds(s: GameState, player: PlayerId, anywhere = false): number
   return n;
 }
 
+/** §3.2 `"total"` progress: complete districts plus builds. */
+function progress(s: GameState, player: PlayerId): number {
+  return completeDistricts(s, player).size + builds(s, player, true);
+}
+
+/** How far `player` is toward the ruleset's win condition (the number `hasWon` compares). */
+export function winProgress(s: GameState, player: PlayerId): number {
+  const { require } = s.rules.win;
+  if (require === "builds") return builds(s, player);
+  return require === "total" ? progress(s, player) : completeDistricts(s, player).size;
+}
+
 /** §3.2 step 4: has this player met the ruleset's win condition? */
 function hasWon(s: GameState, player: PlayerId): boolean {
-  const { require, buildsToWin, total } = s.rules.win;
+  const { require, buildsToWin } = s.rules.win;
   if (require === "builds") return builds(s, player) >= buildsToWin;
   if (require === "total") {
-    return (
-      completeDistricts(s, player).size + builds(s, player, true) >= (total ?? DEFAULT_WIN_TOTAL)
-    );
+    return progress(s, player) >= winTotal(s.rules.win, s.players.length);
   }
   return completeDistricts(s, player).size >= s.rules.districtsToWin;
 }

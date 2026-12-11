@@ -1,3 +1,4 @@
+import { winTotal } from "@bull-city-blocks/engine";
 import { isComplete } from "./card";
 import type { PropertySet, View } from "./types";
 
@@ -20,6 +21,45 @@ export function setStatus(set: PropertySet, view: View) {
 /** Different districts a player has completed: what counts toward winning (§3.2). */
 export const districtsDone = (player: Player, view: View) =>
   new Set(player.tableau.filter((s) => isComplete(s, view)).map((s) => s.district)).size;
+
+/** Progress toward the room's win condition (§3.2), counted as the engine counts it. */
+export function winProgress(player: Player, view: View) {
+  // Saved rooms from before `win` existed have no such field: they play the classic rule.
+  const win = view.rules.win ?? { require: "districts" as const, buildsToWin: 3 };
+  const done = new Set(player.tableau.filter((s) => isComplete(s, view)).map((s) => s.district));
+  const built = new Set<string>();
+  for (const set of player.tableau) {
+    if (win.require === "builds" && !done.has(set.district)) continue;
+    if (set.landmark) built.add(`${set.district}:landmark`);
+    if (set.icon) built.add(`${set.district}:icon`);
+  }
+  const [districts, builds] = [done.size, built.size];
+  const [have, target, word] = {
+    districts: [districts, view.rules.districtsToWin, "sets"],
+    builds: [builds, win.buildsToWin, "builds"],
+    total: [districts + builds, winTotal(win, view.players.length), ""],
+  }[win.require] as [number, number, string];
+  const parts = `(${plural(districts, "district")}, ${plural(builds, "build")})`;
+  return {
+    districts,
+    builds,
+    have,
+    target,
+    toWin:
+      word === "sets" ? `${have} of ${target} complete districts` : `${have} of ${target} ${parts}`,
+    detail: `${have}/${target} ${word || parts}`,
+  };
+}
+
+/** What actually won, for the game-over line: "Won with 3 builds and 4 complete districts". */
+export function wonWith(player: Player, view: View): string {
+  const w = winProgress(player, view);
+  const [d, b] = [plural(w.districts, "complete district"), plural(w.builds, "build")];
+  const win = view.rules.win?.require;
+  return `Won with ${win === "builds" ? b : win === "total" ? `${b} and ${d}` : d}`;
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Plays used and left this turn, or null outside the play phase. */
 export function playPips(view: View) {

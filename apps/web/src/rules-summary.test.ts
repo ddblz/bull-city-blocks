@@ -2,9 +2,10 @@ import { loadRuleset } from "@bull-city-blocks/engine";
 import { describe, expect, it } from "vitest";
 import base from "../../../rulesets/base.json" with { type: "json" };
 import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
+import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import { formFields } from "./config-form";
 import { PRESETS, presetFor } from "./presets";
-import { changesFrom, gameSentence } from "./rules-summary";
+import { changesFrom, gameSentence, victoryRow } from "./rules-summary";
 import { TUNE } from "./tune";
 
 const load = (id: string) => {
@@ -54,5 +55,21 @@ describe("gameSentence (#185)", () => {
   it("builds win with the clock on", () => {
     expect(gameSentence(load("builds-win"), true)).toContain("The first to 3 builds on complete");
     expect(gameSentence(load("builds-win"), true)).toContain("90 s a turn.");
+  });
+});
+
+describe("victory row (§3.2)", () => {
+  const combo = () => {
+    const r = loadRuleset("combo-win", [base, comboWin]);
+    if (!r.ok) throw new Error(r.error);
+    return r.value;
+  };
+  it("victory row shows the in-force total", () => {
+    expect(victoryRow(combo(), 4).value).toBe(
+      "The first to 7 in total complete districts and builds wins.",
+    );
+    expect(victoryRow(combo(), 8).value).toContain("5 in total");
+    expect(victoryRow(combo()).value).toContain("7 in total (5 at 7 to 10 players)");
+    expect(victoryRow(load("base")).value).toBe("The first to complete 3 districts wins.");
   });
 });

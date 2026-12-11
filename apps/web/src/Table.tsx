@@ -27,6 +27,7 @@ import { Seats } from "./Seats";
 import { canPickCards, type Picked, pick, selectedCard } from "./selection";
 import { useSuggestions } from "./suggestions-setting";
 import { TableBar } from "./TableBar";
+import { wonWith } from "./table-summary";
 import type { Move, StateMessage, View } from "./types";
 import { useCardDrag } from "./useCardDrag";
 import { usePlayback } from "./usePlayback";
@@ -245,12 +246,15 @@ export function Table({ state, send, room, link, changes }: Props) {
 
   if (over) {
     const winner = over.winner === "stall" ? null : seatName(over.winner);
+    const winnerId = over.winner === "stall" ? null : (lobby.seats[over.winner]?.player ?? null);
+    const winnerPlayer = view.players.find((p) => p.id === winnerId);
     return (
       <section className="table game-over">
         <h2>Game over</h2>
         <p className="banner winner-banner">
           {winner ? `${winner} wins!` : "Stalled: nobody won before the round limit."}
         </p>
+        {winnerPlayer && <p className="won-with">{wonWith(winnerPlayer, view)}</p>}
         <BuildsMap
           view={view}
           winner={over.winner === "stall" ? null : (lobby.seats[over.winner]?.player ?? null)}

@@ -2,7 +2,7 @@
   "base": "base",
   "variant": {
     "id": "quick-dash",
-    "description": "First to 2 complete districts",
+    "description": "First to 2 complete districts (Classic-based: districts, not the combo total)",
     "hypothesis": "roundsToWin is lower than base by at least 20% at 2–10 players; stallRate stays under 1%; comebackRate is the same or lower at 2–6 players.",
     "predictions": [
       {

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { districtColor } from "./district-colors";
-import { baseGuide } from "./how-to-play";
+import { defaultGuide } from "./how-to-play";
 import "./landing.css";
 
 const SECTIONS = [
@@ -18,7 +18,7 @@ const SECTIONS = [
 
 /** The instructions (#77). Every number comes from the ruleset and the content (how-to-play.ts). */
 export function HowToPlay() {
-  const g = useMemo(baseGuide, []);
+  const g = useMemo(defaultGuide, []);
   const noUpgrades = g.districts.filter((d) => !d.upgradable).map((d) => d.name);
   const section = (id: string, title: string, ...body: React.ReactNode[]) => (
     <section id={id} aria-labelledby={`${id}-h`}>
@@ -52,10 +52,12 @@ export function HowToPlay() {
         "The goal",
         <p key="a">
           Collect the districts of Durham. A district is <strong>complete</strong> when you hold a
-          full set of its property cards; each district has its own set size. Be the first to hold{" "}
-          <strong>{g.districtsToWin} different complete districts</strong> and you win on the spot,
-          even in the middle of someone else's turn. Two complete sets of the same district count
-          once.
+          full set of its property cards; each district has its own set size.{" "}
+          {g.comboWin
+            ? "Each complete district and each Landmark or Icon you hold counts one toward the total. "
+            : ""}
+          <strong>{g.victory}</strong> You win on the spot, even in the middle of someone else's
+          turn. Two complete sets of the same district count once.
         </p>,
       )}
       {section(
@@ -142,12 +144,13 @@ export function HowToPlay() {
         "upgrades",
         "Landmarks and Icons",
         <p key="a">
-          Put a <strong>Landmark</strong> on one of your complete districts to add ${g.landmark} to
-          its rent. A district that has a Landmark can take an <strong>Icon</strong>, adding $
-          {g.icon} more.{" "}
+          Put a <strong>Landmark</strong> on one of your {g.upgradesOnIncomplete ? "" : "complete "}
+          districts to add ${g.landmark} to its rent. A district that has a Landmark can take an{" "}
+          <strong>Icon</strong>, adding ${g.icon} more.{" "}
           {noUpgrades.length > 0 && `${noUpgrades.join(" and ")} can't take upgrades. `}
-          If a district stops being complete, for example because you paid with one of its
-          properties, its upgrades go to your bank.
+          {g.upgradesOnIncomplete
+            ? "If a district is emptied or taken, for example by Hostile Takeover, its upgrades go to your bank."
+            : "If a district stops being complete, for example because you paid with one of its properties, its upgrades go to your bank."}
         </p>,
       )}
       {section(

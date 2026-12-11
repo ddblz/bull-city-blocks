@@ -15,7 +15,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 |---|---|---|
 | `stallRate` same at 2–6 players | 2p: contradicted, 3p: contradicted, 4p: contradicted, 5p: contradicted, 6p: contradicted | not supported |
 | `roundsToWin` higher at 2–6 players | 2p: holds, 3p: holds, 4p: holds, 5p: contradicted, 6p: holds | not supported |
-| `comebackRate` lower at 2–6 players | 2p: unclear, 3p: unclear, 4p: unclear, 5p: holds, 6p: unclear | inconclusive |
+| `comebackRate` lower at 2–6 players | 2p: holds, 3p: holds, 4p: holds, 5p: holds, 6p: holds | supported |
 
 ## 2 players
 
@@ -24,7 +24,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | win rate, seat 1 | 49.9% [49.0–50.9] | 49.3% [48.4–50.3] |  |
 | win rate, seat 2 | 50.1% [49.1–51.0] | 49.1% [48.1–50.1] |  |
 | stallRate | 0.0% [0.0–0.0] | 1.6% [1.3–1.8] | **changed** |
-| comebackRate | 4.8% [4.4–5.2] | 4.4% [4.0–4.9] |  |
+| comebackRate | 4.8% [4.4–5.2] | 1.1% [0.9–1.3] | **changed** |
 | turnsToWin | 33.89 [33.74–34.04] | 37.70 [37.48–37.92] | **changed** |
 | roundsToWin | 17.20 [17.12–17.28] | 19.11 [19.00–19.22] | **changed** |
 | reshuffles | 0.00 [0.00–0.00] | 0.17 [0.14–0.20] | **changed** |
@@ -39,7 +39,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | win rate, seat 2 | 43.1% [42.1–44.1] | 36.7% [35.8–37.6] | **changed** |
 | win rate, seat 3 | 29.4% [28.5–30.3] | 25.8% [24.9–26.6] | **changed** |
 | stallRate | 0.0% [0.0–0.0] | 16.2% [15.5–16.9] | **changed** |
-| comebackRate | 12.8% [12.2–13.5] | 12.1% [11.4–12.9] |  |
+| comebackRate | 12.8% [12.2–13.5] | 5.5% [5.0–6.0] | **changed** |
 | turnsToWin | 41.15 [40.94–41.35] | 44.07 [43.80–44.34] | **changed** |
 | roundsToWin | 14.05 [13.98–14.12] | 15.02 [14.93–15.11] | **changed** |
 | reshuffles | 0.03 [0.02–0.03] | 5.78 [5.50–6.07] | **changed** |
@@ -55,7 +55,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | win rate, seat 3 | 24.8% [24.0–25.7] | 17.6% [16.9–18.4] | **changed** |
 | win rate, seat 4 | 25.1% [24.2–25.9] | 17.4% [16.6–18.1] | **changed** |
 | stallRate | 0.0% [0.0–0.0] | 29.4% [28.5–30.3] | **changed** |
-| comebackRate | 20.7% [19.9–21.5] | 19.0% [18.1–19.9] |  |
+| comebackRate | 20.7% [19.9–21.5] | 10.1% [9.4–10.8] | **changed** |
 | turnsToWin | 45.25 [45.03–45.46] | 46.83 [46.50–47.16] | **changed** |
 | roundsToWin | 11.69 [11.64–11.74] | 12.08 [12.00–12.16] | **changed** |
 | reshuffles | 0.11 [0.10–0.11] | 12.86 [12.37–13.35] | **changed** |
@@ -72,7 +72,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | win rate, seat 4 | 23.6% [22.8–24.5] | 11.2% [10.6–11.8] | **changed** |
 | win rate, seat 5 | 18.3% [17.6–19.1] | 10.7% [10.1–11.3] | **changed** |
 | stallRate | 0.0% [0.0–0.0] | 47.8% [46.9–48.8] | **changed** |
-| comebackRate | 28.0% [27.1–28.9] | 22.2% [21.1–23.4] | **changed** |
+| comebackRate | 28.0% [27.1–28.9] | 15.1% [14.1–16.1] | **changed** |
 | turnsToWin | 48.43 [48.19–48.66] | 47.10 [46.69–47.51] | **changed** |
 | roundsToWin | 10.09 [10.04–10.14] | 9.82 [9.74–9.90] | **changed** |
 | reshuffles | 0.29 [0.28–0.30] | 27.76 [26.92–28.61] | **changed** |
@@ -90,7 +90,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | win rate, seat 5 | 16.7% [16.0–17.4] | 16.6% [15.9–17.4] |  |
 | win rate, seat 6 | 16.4% [15.7–17.1] | 16.2% [15.5–17.0] |  |
 | stallRate | 0.0% [0.0–0.0] | 2.0% [1.7–2.3] | **changed** |
-| comebackRate | 31.4% [30.5–32.4] | 30.3% [29.4–31.2] |  |
+| comebackRate | 31.4% [30.5–32.4] | 20.4% [19.6–21.2] | **changed** |
 | turnsToWin | 50.52 [50.22–50.82] | 66.44 [65.95–66.94] | **changed** |
 | roundsToWin | 8.85 [8.80–8.90] | 11.50 [11.41–11.58] | **changed** |
 | reshuffles | 0.00 [0.00–0.00] | 1.36 [1.16–1.56] | **changed** |
@@ -109,7 +109,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | win rate, seat 6 | 16.3% [15.6–17.0] | 15.4% [14.7–16.1] |  |
 | win rate, seat 7 | 13.9% [13.2–14.6] | 13.1% [12.5–13.8] |  |
 | stallRate | 0.0% [0.0–0.0] | 5.5% [5.1–6.0] | **changed** |
-| comebackRate | 34.6% [33.6–35.6] | 31.1% [30.1–32.1] | **changed** |
+| comebackRate | 34.6% [33.6–35.6] | 23.1% [22.2–24.0] | **changed** |
 | turnsToWin | 52.81 [52.48–53.14] | 70.83 [70.28–71.37] | **changed** |
 | roundsToWin | 7.97 [7.93–8.02] | 10.54 [10.47–10.62] | **changed** |
 | reshuffles | 0.00 [0.00–0.00] | 4.70 [4.28–5.13] | **changed** |
@@ -129,7 +129,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | win rate, seat 7 | 12.7% [12.0–13.3] | 10.9% [10.3–11.5] | **changed** |
 | win rate, seat 8 | 12.7% [12.1–13.4] | 11.7% [11.0–12.3] |  |
 | stallRate | 0.0% [0.0–0.0] | 8.8% [8.3–9.4] | **changed** |
-| comebackRate | 33.7% [32.7–34.8] | 30.6% [29.6–31.6] | **changed** |
+| comebackRate | 33.7% [32.7–34.8] | 24.9% [24.0–25.8] | **changed** |
 | turnsToWin | 53.89 [53.54–54.23] | 73.59 [73.02–74.16] | **changed** |
 | roundsToWin | 7.17 [7.13–7.22] | 9.63 [9.56–9.70] | **changed** |
 | reshuffles | 0.00 [-0.00–0.00] | 8.34 [7.75–8.93] | **changed** |
@@ -150,7 +150,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | win rate, seat 8 | 12.4% [11.7–13.0] | 10.4% [9.8–11.0] | **changed** |
 | win rate, seat 9 | 10.5% [10.0–11.2] | 9.2% [8.6–9.7] | **changed** |
 | stallRate | 0.0% [0.0–0.0] | 14.6% [13.9–15.3] | **changed** |
-| comebackRate | 34.1% [33.0–35.2] | 27.3% [26.3–28.4] | **changed** |
+| comebackRate | 34.1% [33.0–35.2] | 26.3% [25.3–27.3] | **changed** |
 | turnsToWin | 54.78 [54.42–55.15] | 76.30 [75.69–76.91] | **changed** |
 | roundsToWin | 6.54 [6.50–6.58] | 8.92 [8.85–8.99] | **changed** |
 | reshuffles | 0.00 [0.00–0.00] | 15.31 [14.48–16.13] | **changed** |
@@ -172,7 +172,7 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | win rate, seat 9 | 9.7% [9.2–10.3] | 7.9% [7.4–8.4] | **changed** |
 | win rate, seat 10 | 9.4% [8.8–9.9] | 7.8% [7.3–8.3] | **changed** |
 | stallRate | 0.0% [0.0–0.0] | 19.1% [18.3–19.9] | **changed** |
-| comebackRate | 31.7% [30.5–33.0] | 25.2% [24.1–26.2] | **changed** |
+| comebackRate | 31.7% [30.5–33.0] | 27.0% [25.9–28.1] | **changed** |
 | turnsToWin | 54.80 [54.43–55.17] | 76.92 [76.30–77.54] | **changed** |
 | roundsToWin | 5.93 [5.89–5.97] | 8.14 [8.08–8.20] | **changed** |
 | reshuffles | 0.00 [0.00–0.00] | 21.77 [20.79–22.75] | **changed** |

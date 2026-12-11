@@ -54,6 +54,10 @@
     },
     "playsPerTurn": 3,
     "districtsToWin": 3,
+    "win": {
+      "require": "districts",
+      "buildsToWin": 3
+    },
     "roundLimit": 60,
     "payments": {
       "giveChange": false,

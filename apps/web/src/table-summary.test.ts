@@ -11,7 +11,15 @@ import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
 import { started } from "./__fixtures__/started";
-import { districtsDone, playPips, rentLine, rentNow, setStatus } from "./table-summary";
+import {
+  districtsDone,
+  playPips,
+  rentLine,
+  rentNow,
+  setStatus,
+  winProgress,
+  wonWith,
+} from "./table-summary";
 import type { Card, PropertySet, View } from "./types";
 
 const content = (() => {
@@ -170,5 +178,44 @@ describe("rent line (§3.5)", () => {
         rentNow(s, viewFor(state, "p1")),
       );
     }
+  });
+});
+
+describe("win progress (§3.2)", () => {
+  const comboView = () =>
+    viewWith(
+      [
+        set("hayti", ["h1", "h2", "h3"], { landmark: "lm", icon: "ic" }),
+        set("east-durham", ["d1", "d2", "d3"]),
+        set("walltown", ["h1"], { landmark: "lm" }),
+      ],
+      (s) => {
+        s.rules.win = { require: "total", buildsToWin: 3, total: 7 };
+      },
+    );
+
+  it("progress shows districts and builds", () => {
+    const v = comboView();
+    const w = winProgress(v.players[0] as View["players"][number], v);
+    expect(w).toMatchObject({ districts: 2, builds: 3, have: 5, target: 7 });
+    expect(w.detail).toBe("5/7 (2 districts, 3 builds)");
+  });
+
+  it("progress shows the total for the room's player count", () => {
+    const v = comboView();
+    v.rules.win.totalByPlayers = [{ players: [2, 2], total: 4 }];
+    expect(winProgress(v.players[0] as View["players"][number], v).target).toBe(4);
+  });
+
+  it("classic progress is districts out of districtsToWin", () => {
+    const v = viewWith([set("hayti", ["h1", "h2", "h3"])]);
+    expect(winProgress(v.players[0] as View["players"][number], v).detail).toBe("1/3 sets");
+  });
+
+  it("game over names what won", () => {
+    const v = comboView();
+    expect(wonWith(v.players[0] as View["players"][number], v)).toBe(
+      "Won with 3 builds and 2 complete districts",
+    );
   });
 });

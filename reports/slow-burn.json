@@ -2,7 +2,7 @@
   "base": "base",
   "variant": {
     "id": "slow-burn",
-    "description": "4 complete districts to win, more cash in the deck",
+    "description": "4 complete districts to win, more cash in the deck (Classic-based: districts, not the combo total)",
     "hypothesis": "4 districts to win plus more mid-value cash makes games longer at 2–10 players without stalling: roundsToWin is higher than base by at least 20% and stallRate stays under 1%",
     "predictions": [
       {

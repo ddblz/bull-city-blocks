@@ -135,3 +135,59 @@ describe("combo-win variant (§5)", () => {
     expect(rentFor(s, me.id, "duke")).toBe(5); // two cards, upgrades kept but no bonus
   });
 });
+
+describe("combo-win builds and Hostile Takeover (§4.5)", () => {
+  it("§4.5 combo-win: a taken district's builds count for the taker, not the victim", () => {
+    const { s, me, them } = arena(3, ["hostile-takeover:1:1"], [], gameWith());
+    giveSet(s, them, "duke", DUKE);
+    upgrade(s, them, "duke", L1, I1);
+    expect(builds(s, them.id, true)).toBe(2);
+    const { state } = apply(s, {
+      type: "playAction",
+      player: me.id,
+      card: "hostile-takeover:1:1",
+      target: them.id,
+      district: "duke",
+    });
+    expect(builds(state, me.id, true)).toBe(2);
+    expect(builds(state, them.id, true)).toBe(0);
+  });
+});
+
+describe("combo-win totals by player count (§3.2)", () => {
+  const byCount = () =>
+    rules({
+      "win.require": "total",
+      "win.total": 7,
+      "win.totalByPlayers": [{ players: [7, 10], total: 5 }],
+      "upgrades.onIncomplete": true,
+    });
+  const give = (s: GameState, me: PlayerState, districts: number) => {
+    const sets = [DUKE, WALLTOWN, OWD, RTP, EAST];
+    ["duke", "walltown", "old-west-durham", "rtp", "east-durham"]
+      .slice(0, districts)
+      .forEach((d, i) => {
+        giveSet(s, me, d, sets[i] ?? []);
+      });
+  };
+
+  it("§3.2 combo-win: 7 total wins at 4 players", () => {
+    const { s, me } = arena(4, [BANK_CARD], [], game(4, byCount()));
+    give(s, me, 5);
+    upgrade(s, me, "duke", L1, I1); // 5 districts + 2 builds = 7
+    expect(winner(s, me.id)).toBe(me.id);
+  });
+
+  it("§3.2 combo-win: 6 total do not win at 4 players", () => {
+    const { s, me } = arena(4, [BANK_CARD], [], game(4, byCount()));
+    give(s, me, 5);
+    upgrade(s, me, "duke", L1); // 6
+    expect(winner(s, me.id)).toBeNull();
+  });
+
+  it("§3.2 combo-win: the 7–10 player total", () => {
+    const { s, me } = arena(8, [BANK_CARD], [], game(8, byCount()));
+    give(s, me, 5); // 5 districts = 5 total
+    expect(winner(s, me.id)).toBe(me.id);
+  });
+});

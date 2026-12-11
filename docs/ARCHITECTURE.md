@@ -105,7 +105,7 @@ stateDiagram-v2
 | T7 | All targets have paid. Payment is automatic when a target owes at least everything they own, or has autopay on |
 | T8 | `endTurn` is played, or no plays remain |
 | T9 | Hand is at or under the limit, so the turn passes to the next player |
-| W | A player has 3 complete districts: they win, checked after every move |
+| W | A player meets the ruleset's win condition (Classic: 3 complete districts; `combo-win`: complete districts + builds reach the total for the player count, `winTotal`): they win, checked after every move |
 | S | The round limit is reached: the game is a stall |
 
 If the turn clock is on and the awaited player's timer expires in any state, the server applies `timeoutMove` (SPEC §3.7).
