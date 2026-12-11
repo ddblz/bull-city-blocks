@@ -142,4 +142,18 @@ describe("CardFace (#57)", () => {
   it("shows bank cards face-up: there's no face-down card face (banks are public, SPEC §3.4)", () => {
     for (const c of content.cards) expect(html(c)).not.toMatch(/face-down|card-back/);
   });
+  it("card face shows art when present, with the card name as alt text", () => {
+    const m = html(card("carolina-theatre"));
+    expect(m).toMatch(/<img[^>]*class="card-face__art"/);
+    expect(m).toContain('alt="Carolina Theatre"');
+    expect(m).not.toContain("card-face__icon");
+  });
+
+  it("card face without art is unchanged: the icon, no image", () => {
+    for (const id of ["cash-5", "ninth-st", "walk-off-win"]) {
+      const m = html(card(id));
+      expect(m, id).toContain("card-face__icon");
+      expect(m, id).not.toContain("<img");
+    }
+  });
 });
