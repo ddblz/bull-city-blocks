@@ -206,7 +206,12 @@ export function Table({ state, send, room, link, changes }: Props) {
     if (!moves) return;
     const step = nextStep(moves, {});
     if (step.kind === "done" && !targetsPlayer(step.move)) play(step.move);
-    else setOpen(id);
+    // One target-picking experience (#223): the strip over the table; the popup is the phone's sheet.
+    // A move that is already settled but targets a player keeps the popup's confirmation.
+    else if (laptop && open === null && step.kind === "choose") {
+      setAsking({ card: id, candidates: moves });
+      say(`${cardName(id)}: ${PROMPT[step.field]}`);
+    } else setOpen(id);
   };
   const flowButton = (id: string) => {
     const first = groups.flows[id]?.[0];

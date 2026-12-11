@@ -26,10 +26,21 @@ export function Dialog(props: {
     };
   }, []);
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Esc already closes it (onCancel); the click is only the backdrop
     <dialog
       ref={ref}
       className={props.drawer ? "sheet drawer" : "sheet"}
       aria-label={props.label}
+      onClick={(e) => {
+        // A click on the backdrop (the dialog's own box, outside its padding box) dismisses it.
+        const box = e.currentTarget.getBoundingClientRect();
+        const outside =
+          e.clientX < box.left ||
+          e.clientX > box.right ||
+          e.clientY < box.top ||
+          e.clientY > box.bottom;
+        if (e.target === e.currentTarget && outside) props.onClose?.();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         props.onClose?.();
