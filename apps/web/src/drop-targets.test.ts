@@ -113,6 +113,38 @@ describe("resolveDrop (#119)", () => {
     });
   });
 
+  it("§4.6 a colour rent can be dropped in the middle (#235)", () => {
+    const { view, moves } = table((x) => {
+      x.me.hand = x.take(["rent-brightleaf-american-tobacco:1:1"]);
+      x.me.tableau = [setOf("brightleaf", x.take(["main-st:1:1"]))];
+      opponents(x);
+    });
+    const rents = movesFor(moves, "rent-brightleaf-american-tobacco:1:1");
+    expect(rents.length).toBeGreaterThan(0);
+    for (const m of rents) expect(targetsOf(m, view)).toContain("area:play");
+    expect(resolveDrop(rents, view, "area:play")).toMatchObject({ kind: "done" });
+  });
+
+  it("§4.6 a rent with no legal set has no drop target (#235)", () => {
+    const { view, moves } = table((x) => {
+      x.me.hand = x.take(["rent-brightleaf-american-tobacco:1:1"]);
+      opponents(x);
+    });
+    const rents = movesFor(moves, "rent-brightleaf-american-tobacco:1:1");
+    expect(dropTargets(rents, view).has("area:play")).toBe(false);
+  });
+
+  it("§4.6 Wild Rent still asks for the player (#235)", () => {
+    const { view, moves } = table((x) => {
+      x.me.hand = x.take(["wild-rent:1:1"]);
+      x.me.tableau = [setOf("brightleaf", x.take(["main-st:1:1"]))];
+      opponents(x);
+    });
+    expect(resolveDrop(movesFor(moves, "wild-rent:1:1"), view, "area:play")).toMatchObject({
+      kind: "choose",
+    });
+  });
+
   it("every action move has area:play as a target (#197)", () => {
     const { view, moves } = table((x) => {
       x.me.hand = x.take([
