@@ -11,6 +11,7 @@ import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with 
 import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
+import familyTable from "../../../rulesets/family-table.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
 import slowBurn from "../../../rulesets/slow-burn.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
@@ -21,6 +22,7 @@ import { baseJson, baseRules, durhamContent, rules } from "./test-content";
 
 const files = [
   baseJson,
+  familyTable,
   rodeoCap4,
   cutthroat,
   bigTable,
@@ -141,6 +143,17 @@ describe("loadRuleset", () => {
     expect(value.actions.assessment.cap).toBe(8);
     expect(value.predictions).toHaveLength(3);
     expect(value).toMatchObject({ roundLimit: 60, districtsToWin: 3, playsPerTurn: 3 });
+  });
+
+  it("§5 family-table removes the steals and targeted attacks but keeps Swap Meet", () => {
+    const result = load("family-table");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.deck).toEqual({
+      counts: { "hostile-takeover": 0, buyout: 0, assessment: 0, "construction-delay": 0 },
+      values: {},
+      rent: {},
+    });
+    expect(result.value.predictions).toHaveLength(2);
   });
 
   it("§5 big-table adds a third deck copy at 8-10 players and caps Rodeo and pair rent at 4", () => {

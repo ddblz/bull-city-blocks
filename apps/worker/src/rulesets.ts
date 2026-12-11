@@ -3,6 +3,7 @@ import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
 import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
+import familyTable from "../../../rulesets/family-table.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
 import rodeoCap4 from "../../../rulesets/rodeo-cap-4.json" with { type: "json" };
 import slowBurn from "../../../rulesets/slow-burn.json" with { type: "json" };
@@ -19,6 +20,7 @@ export const RULESETS: readonly unknown[] = [
   buildsWin,
   cutthroat,
   comboWin,
+  familyTable,
   quickDash,
   rodeoCap4,
   slowBurn,

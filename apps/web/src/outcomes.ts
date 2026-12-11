@@ -1,5 +1,5 @@
 import { type ActionId, actionText } from "./action-text";
-import { BANK_ID, targetsOf } from "./drop-targets";
+import { BANK_ID, droppedOn, resolveDrop, targetsOf } from "./drop-targets";
 import type { Move, View } from "./types";
 
 /** "PLAY · Draw 2 cards": what playing a card does, in words. */
@@ -29,6 +29,11 @@ export function outcomeLabels(card: string, moves: readonly Move[], view: View) 
   for (const m of moves) {
     const text = m.type === "bank" ? bankLabel(card, view) : playLabel(card, view);
     for (const id of targetsOf(m, view)) labels[id] ??= text;
+  }
+  // An action dropped in the middle that still needs a target is not a finished outcome (#197).
+  if (labels["area:play"] && droppedOn(moves, view, "area:play").length > 0) {
+    if (resolveDrop(moves, view, "area:play").kind === "choose")
+      labels["area:play"] = `Play ${view.cards[card]?.name ?? "card"}: then choose a target`;
   }
   return labels;
 }

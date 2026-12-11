@@ -28,6 +28,8 @@ export function whyNot(field: Field, card: string, view: View): string {
 /** A Swap Meet is two picks: theirs to take, then yours to give. Other moves have no step count. */
 export function stepOf(field: Field, fields: readonly Field[]): { n: number; of: number } | null {
   if (!fields.includes("take") || !fields.includes("give")) return null;
+  // Choosing the player (a drop in the middle, #197) comes before the two picks and is not one.
+  if (field !== "take" && field !== "give") return null;
   return { n: field === "take" ? 1 : 2, of: 2 };
 }
 
