@@ -1,4 +1,4 @@
-// Geometry check for #221 (manual, not run in CI): the draw pile, discard pile and play area must
+// Geometry check for #221 (run in CI by the e2e job; see also worstcase.mjs): the draw pile, discard pile and play area must
 // never intersect your row or an opponent's seat, whatever the tableau holds.
 //   node apps/web/e2e/overlap.mjs [screenshot-dir]
 // Starts its own Vite server on the fixture page (e2e/overlap.tsx): 6 sets with upgrades and a
