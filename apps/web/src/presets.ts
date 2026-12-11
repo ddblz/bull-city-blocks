@@ -16,6 +16,12 @@ export const PRESETS: readonly Preset[] = [
     art: "downtown",
   },
   {
+    id: "big-table",
+    name: "Big table",
+    blurb: "For 6 to 10 players: three decks at 8 or more, and Rodeo and pair rents hit at most 4.",
+    art: "food-truck-rodeo",
+  },
+  {
     id: "builds-win",
     name: "Builds win",
     blurb: "Three Landmarks or Icons on complete districts win.",

@@ -203,6 +203,7 @@ Every variant pull request **must include a simulation report** that compares th
 | Variant | Change | Report |
 |---|---|---|
 | `rodeo-cap-4` | Food Truck Rodeo and pair rent charge at most 4 players | `reports/rodeo-cap-4.md` |
+| `big-table` | Preset for 6–10 players: 3 deck copies at 8–10 players (`deckCopies`), and Food Truck Rodeo and pair rent charge at most 4 players. No change at 2–5 players. | `reports/big-table.md` |
 | `builds-win` | Win with 3 **builds** (`win.require: "builds"`, `win.buildsToWin: 3`) instead of 3 complete districts. A build is a Landmark or an Icon on one of your complete districts (a district with both counts 2; two sets of one district count once). It is checked like §3.2 step 4, even during another player's turn. A district that stops being complete loses its builds (§3.5). | `reports/builds-win.md` |
 
 ### Large-table questions to test first

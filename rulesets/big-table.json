@@ -1,0 +1,19 @@
+{
+  "id": "big-table",
+  "extends": "base",
+  "description": "Three deck copies at 8-10 players, Rodeo and pair rent capped at 4 targets",
+  "hypothesis": "At 8-10 players, roundsToWin is higher than base by at least 1.5 rounds, and stallRate stays under 1% at 6-10 players",
+  "predictions": [
+    { "metric": "roundsToWin", "players": [8, 10], "expect": "higher" },
+    { "metric": "stallRate", "players": [6, 10], "expect": "same" }
+  ],
+  "overrides": {
+    "deckCopies": [
+      { "maxPlayers": 5, "copies": 1 },
+      { "maxPlayers": 7, "copies": 2 },
+      { "maxPlayers": 10, "copies": 3 }
+    ],
+    "actions.foodTruckRodeo.maxTargets": 4,
+    "rent.pair.maxTargets": 4
+  }
+}
