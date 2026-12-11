@@ -2,7 +2,9 @@ import { useState } from "react";
 import { districtName } from "./card";
 import { artUrl } from "./card-art";
 import { districtColor, districtText } from "./district-colors";
+import { MapBackground, MapLegend } from "./MapBackground";
 import { GLYPHS } from "./MapPanel";
+import { SCENE_BACKGROUND } from "./map-background";
 import { type Build, builtCards, highlight } from "./map-builds";
 import { PINS } from "./map-data";
 import { AREAS, HOUSES, LAKE, ROADS, SCENE, spots, TILTS, TREES } from "./map-scene";
@@ -72,15 +74,8 @@ export function BuildsMap(props: {
         <svg viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}>
           <title>Durham, with every built Landmark and Icon</title>
           <g className="scene">
-            <path className="water" d={ROADS.river} />
-            <path className="water thin" d={ROADS.creek} />
+            <MapBackground features={SCENE_BACKGROUND} />
             <ellipse className="lake" cx={LAKE.cx} cy={LAKE.cy} rx={LAKE.rx} ry={LAKE.ry} />
-            {[ROADS.freeway, ROADS.mainStreet].map((d) => (
-              <g key={d} className="road">
-                <path className="edge" d={d} />
-                <path className="fill" d={d} />
-              </g>
-            ))}
             <path className="rail" d={ROADS.rail} />
             {TREES.map(([x, y]) => (
               <g key={`t${x},${y}`} transform={`translate(${x} ${y})`}>
@@ -177,6 +172,7 @@ export function BuildsMap(props: {
           })}
         </svg>
       </section>
+      <MapLegend />
       <p className="picked" aria-live="polite">
         {picked
           ? `${picked.name}: ${label(picked, nameOf(picked.player), view)}`

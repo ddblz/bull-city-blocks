@@ -20,29 +20,10 @@
   min-width: 0;
   height: auto;
 }
-.builds-map .scene .water {
-  fill: none;
-  stroke: #8ec9e8;
-  stroke-width: 14;
-  stroke-linecap: round;
-}
-.builds-map .scene .water.thin {
-  stroke-width: 6;
-}
 .builds-map .lake {
   fill: #8ec9e8;
   stroke: var(--ink);
   stroke-width: 3;
-}
-.builds-map .road .edge {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 15;
-}
-.builds-map .road .fill {
-  fill: none;
-  stroke: #f6ecd0;
-  stroke-width: 9;
 }
 .builds-map .rail {
   fill: none;

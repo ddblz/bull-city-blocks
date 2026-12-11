@@ -66,4 +66,28 @@ describe("BuildsMap (#179)", () => {
     expect(caption("builds")).toMatch(/^P1’s complete districts: /);
     expect(caption("total")).toMatch(/^P1’s complete districts and builds: /);
   });
+
+  it("#244 draws the eight background features behind the districts, with a legend", () => {
+    const { container, getByTestId, getByRole } = show();
+    for (const id of [
+      "nc-147",
+      "i-85",
+      "us-15-501",
+      "downtown-loop",
+      "eno-river",
+      "ellerbe-creek",
+      "ellerbe-creek-trail",
+      "american-tobacco-trail",
+    ])
+      expect(getByTestId(`map-bg-${id}`)).toBeTruthy();
+    const svg = container.querySelector("svg") as Element;
+    const layer = svg.querySelector(".map-bg") as Element;
+    expect(layer.getAttribute("aria-hidden")).toBe("true");
+    expect(
+      svg.firstElementChild === layer ||
+        svg.querySelector("title + g") === layer ||
+        svg.querySelector(".scene")?.firstElementChild === layer,
+    ).toBe(true);
+    expect(getByRole("list", { name: /Map key/ }).textContent).toContain("American Tobacco Trail");
+  });
 });

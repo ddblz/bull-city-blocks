@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Blocks, type CardPick } from "./Blocks";
+import type { CardPick } from "./Blocks";
 import { Face } from "./Cards";
 import { cardLabel, districtName, instanceLabel } from "./card";
 import {
@@ -18,6 +18,8 @@ import { Dialog } from "./Dialog";
 import { outcomeWords, whyNot } from "./highlight";
 import { holdingsOf, ownerOf } from "./holdings";
 import { type PayStack, payGroups, setStackCount } from "./pay-groups";
+import { StackedHoldings } from "./StackedHoldings";
+import { Fan } from "./Stacks";
 import { suggest, suggestPayment } from "./suggest";
 import { useSuggestions } from "./suggestions-setting";
 import type { Move, View } from "./types";
@@ -96,7 +98,7 @@ export function Chooser(props: {
             shown.map((id) => (
               <section key={id} className="blocks-of" aria-label={`${props.nameOf(id)}'s blocks`}>
                 <h3>{id === view.viewer ? "Yours" : props.nameOf(id)}</h3>
-                <Blocks view={view} player={id} pick={pick} />
+                <StackedHoldings view={view} player={id} pick={pick} />
               </section>
             ))}
           {choosing && (
@@ -273,7 +275,8 @@ export function PaymentPanel(props: {
             return (
               <details key={g.key} className="pay-group" open={g.open}>
                 <summary>
-                  {g.title}, ${g.subtotal}
+                  <Fan tiles={Math.min(g.count, 5)} color="var(--tertiary)" />{" "}
+                  <span className="badge">{g.count}</span> {g.title}, ${g.subtotal}
                   {g.key !== "bank" && `, ${g.count} ${g.count === 1 ? "card" : "cards"}`}
                   {picked > 0 && ` · ${picked} selected`}
                   {g.breaks && <span className="pay-tag"> breaks a complete set</span>}
