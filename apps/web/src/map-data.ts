@@ -2,12 +2,14 @@ import { isComplete } from "./card";
 import type { View } from "./types";
 
 /**
- * The Durham map (#62, #163): an illustration, not geographic data. x runs west to east and y north
- * to south, roughly like the city: the Eno and North Durham at the top, Duke and Trinity Park in
- * the west, Downtown and Brightleaf in the middle, Hayti and East Durham south and east, RTP in
- * the south-east. Landmark and Icon pins sit near the places they are named for.
+ * The Durham map (#62, #163, #242): an illustration, not geographic data. x runs west to east and
+ * y north to south, roughly like the city. West column: the Eno at the top, then Duke and Old West
+ * Durham, with Brightleaf level with Downtown, Durham Station below it and Forest Hills at the
+ * south-west. Middle column: North Durham, Walltown and Trinity Park above Downtown, with
+ * American Tobacco directly south of it. East column: East Durham beside Downtown, Hayti to the
+ * south-east and RTP at the bottom. Landmark and Icon pins sit near the places they are named for.
  */
-export const MAP_SIZE = { width: 520, height: 800 };
+export const MAP_SIZE = { width: 520, height: 870 };
 
 export interface Tile {
   id: string;
@@ -146,11 +148,22 @@ const PLACES: readonly {
   },
 ];
 
-/** Three columns, west to east, each stacked north to south from its own start. */
-const COLUMNS: readonly { x: number; y: number; ids: readonly string[] }[] = [
-  { x: 20, y: 20, ids: ["the-eno", "duke", "walltown", "old-west-durham", "forest-hills"] },
-  { x: 210, y: 30, ids: ["north-durham", "trinity-park", "downtown", "transit", "hayti"] },
-  { x: 370, y: 130, ids: ["east-durham", "brightleaf", "american-tobacco", "rtp"] },
+/**
+ * Three columns, west to east, each stacked north to south from its own start. A number in `ids`
+ * leaves that much extra space before the next tile.
+ */
+const COLUMNS: readonly { x: number; y: number; ids: readonly (string | number)[] }[] = [
+  {
+    x: 20,
+    y: 20,
+    ids: ["the-eno", "duke", "old-west-durham", "brightleaf", "transit", "forest-hills"],
+  },
+  {
+    x: 210,
+    y: 30,
+    ids: ["north-durham", "walltown", "trinity-park", "downtown", "american-tobacco"],
+  },
+  { x: 370, y: 380, ids: ["east-durham", 52, "hayti", "rtp"] },
 ];
 const ROW = 54;
 const GAP = 22;
@@ -159,11 +172,15 @@ const heightOf = (p: (typeof PLACES)[number]) =>
 
 export const TILES: readonly Tile[] = COLUMNS.flatMap((col) => {
   let y = col.y;
-  return col.ids.map((id) => {
+  return col.ids.flatMap((id) => {
+    if (typeof id === "number") {
+      y += id;
+      return [];
+    }
     const place = PLACES.find((p) => p.id === id) as (typeof PLACES)[number];
     const tile = { id, x: col.x, y, w: TILE_W, h: heightOf(place) };
     y += tile.h + GAP;
-    return tile;
+    return [tile];
   });
 });
 

@@ -11,14 +11,14 @@ export const AREAS: readonly Area[] = [
   { id: "duke", x: 20, y: 190, w: 170, h: 160 },
   { id: "trinity-park", x: 210, y: 190, w: 150, h: 120 },
   { id: "walltown", x: 380, y: 190, w: 110, h: 120 },
-  { id: "brightleaf", x: 500, y: 180, w: 120, h: 120 },
-  { id: "american-tobacco", x: 640, y: 260, w: 140, h: 160 },
+  { id: "brightleaf", x: 210, y: 330, w: 150, h: 100 },
+  { id: "american-tobacco", x: 380, y: 475, w: 240, h: 115 },
   { id: "downtown", x: 380, y: 320, w: 240, h: 140 },
-  { id: "transit", x: 210, y: 330, w: 150, h: 100 },
+  { id: "transit", x: 210, y: 450, w: 150, h: 110 },
   { id: "old-west-durham", x: 20, y: 370, w: 170, h: 120 },
-  { id: "forest-hills", x: 210, y: 450, w: 150, h: 110 },
-  { id: "hayti", x: 380, y: 475, w: 240, h: 115 },
-  { id: "rtp", x: 640, y: 440, w: 140, h: 130 },
+  { id: "forest-hills", x: 20, y: 500, w: 170, h: 90 },
+  { id: "hayti", x: 640, y: 330, w: 140, h: 130 },
+  { id: "rtp", x: 640, y: 470, w: 140, h: 110 },
 ];
 
 export const ROADS = {
