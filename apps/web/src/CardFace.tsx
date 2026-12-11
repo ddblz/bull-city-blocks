@@ -1,4 +1,5 @@
 import "./card-face.css";
+import { artUrl } from "./card-art";
 import { faceModel } from "./card-face";
 import { ICON_PATHS } from "./card-icons";
 import type { Card, View } from "./types";
@@ -27,13 +28,14 @@ export function CardFace({
 }: Props) {
   const m = faceModel(card, view);
   const small = compact || tab;
+  const art = artUrl(card.id);
   const bandStyle =
     m.band.length > 1
       ? undefined
       : m.band[0] && { background: m.band[0].background, color: m.band[0].color };
   return (
     <div
-      className={`card-face card-face--${m.kind}${small ? " card-face--compact" : ""}${tab ? " card-face--tab" : ""}${selected ? " is-selected" : ""}${complete ? " is-complete" : ""}`}
+      className={`card-face card-face--${m.kind}${small ? " card-face--compact" : ""}${tab ? " card-face--tab" : ""}${art ? " card-face--has-art" : ""}${selected ? " is-selected" : ""}${complete ? " is-complete" : ""}`}
       role="img"
       aria-label={m.description}
     >
@@ -54,18 +56,22 @@ export function CardFace({
         {m.value}
       </span>
       <div className="card-face__body" aria-hidden="true">
-        <svg
-          className="card-face__icon"
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d={ICON_PATHS[m.icon]} />
-        </svg>
+        {art ? (
+          <img className="card-face__art" src={art} alt={m.name} draggable={false} />
+        ) : (
+          <svg
+            className="card-face__icon"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d={ICON_PATHS[m.icon]} />
+          </svg>
+        )}
         <span className="card-face__name">{m.kind === "cash" ? m.value : m.name}</span>
         {!small &&
           m.lines.map((line) => (
