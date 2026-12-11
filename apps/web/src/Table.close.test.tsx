@@ -89,7 +89,7 @@ function setup(opts: { phone?: boolean } = {}) {
 /** Everything a half-finished move leaves on screen. */
 const leftOpen = (c: HTMLElement) => ({
   dialog: c.querySelectorAll("dialog").length,
-  prompt: c.querySelectorAll(".drop-prompt").length,
+  prompt: c.querySelectorAll(".action-prompt").length,
   ghost: c.querySelectorAll(".drag-ghost").length,
   lit: c.querySelectorAll('[data-drop-state="valid"], [data-drop-state="hover"]').length,
 });
@@ -105,8 +105,8 @@ describe("a played move leaves nothing open (#149)", () => {
     fireEvent.pointerDown(card, { pointerType: "mouse", button: 0, clientX: 10, clientY: 10 });
     fireEvent.pointerMove(card, { pointerType: "mouse", clientX: 80, clientY: 60 });
     fireEvent.pointerUp(card, { pointerType: "mouse", clientX: 80, clientY: 60 });
-    expect(t.q(".drop-prompt")).not.toBeNull();
-    fireEvent.click(t.q(".drop-prompt button.tile__button:not([disabled])") as HTMLElement);
+    expect(t.q(".action-prompt")).not.toBeNull();
+    fireEvent.click(t.q(".action-prompt button.tile__button:not([disabled])") as HTMLElement);
     expect(t.sent).toHaveLength(1);
     t.settle(t.sent[0] as ClientMessage);
     expect(leftOpen(t.container)).toEqual(NONE);
@@ -118,14 +118,17 @@ describe("a played move leaves nothing open (#149)", () => {
     fireEvent.click(
       buttons().find((b) => b.textContent === "Play") ?? (t.q(".card-select") as HTMLElement),
     );
-    if (!t.q("dialog") && !t.q(".drop-prompt"))
+    if (!t.q("dialog") && !t.q(".action-prompt"))
       fireEvent.click(buttons().find((b) => b.textContent === "Play") as HTMLElement);
-    for (let i = 0; i < 6 && (t.q("dialog") || t.q(".drop-prompt")); i++) {
+    for (let i = 0; i < 6 && (t.q("dialog") || t.q(".action-prompt")); i++) {
       const next = [
         ...t.container.querySelectorAll<HTMLElement>(
-          "dialog button:not([disabled]), .drop-prompt button:not([disabled])",
+          "dialog button:not([disabled]), .action-prompt button:not([disabled])",
         ),
-      ].find((b) => !/Cancel|Start over|Show/.test(b.textContent ?? "") && !b.matches(".sheet__x"));
+      ].find(
+        (b) =>
+          !/Start over|Show/.test(b.textContent ?? "") && !b.matches(".sheet__x, .block__head"),
+      );
       fireEvent.click(next as HTMLElement);
     }
     expect(t.sent).toHaveLength(1);
@@ -146,7 +149,7 @@ describe("a played move leaves nothing open (#149)", () => {
   it("the click that ends a drag does not select the card under the open prompt", () => {
     const t = setup();
     dropAndClick(t);
-    expect(t.q(".drop-prompt")).not.toBeNull();
+    expect(t.q(".action-prompt")).not.toBeNull();
     expect(t.q(".table")?.getAttribute("data-selected")).toBe("false");
     expect(leftOpen(t.container).lit).toBe(0);
   });
@@ -157,7 +160,7 @@ describe("a played move leaves nothing open (#149)", () => {
     fireEvent.click(card);
     expect(t.q(".hand-held")).not.toBeNull();
     dropAndClick(t);
-    expect(t.q(".drop-prompt")).not.toBeNull();
+    expect(t.q(".action-prompt")).not.toBeNull();
     expect(t.q(".hand-held")).toBeNull();
     expect(t.q(".drag-ghost")).toBeNull();
     expect(t.q(".is-lifted")).toBeNull();
@@ -170,14 +173,14 @@ describe("a played move leaves nothing open (#149)", () => {
     };
     const t = setup();
     dropAndClick(t);
-    expect(calls.some((c) => c.includes("drop-prompt"))).toBe(true);
+    expect(calls.some((c) => c.includes("action-prompt"))).toBe(true);
   });
 
   it("cancel clears the prompt", () => {
     const t = setup();
     dropAndClick(t);
     fireEvent.click(
-      [...t.container.querySelectorAll(".drop-prompt button")].find((b) =>
+      [...t.container.querySelectorAll(".action-prompt button")].find((b) =>
         b.matches(".sheet__x"),
       ) as HTMLElement,
     );
