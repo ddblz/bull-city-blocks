@@ -41,7 +41,10 @@ describe("rules editor form (#39)", () => {
     const params = leaves(base).filter(
       ([p]) => !/^(id|description|deck)(\.|$)/.test(p) && p !== "win.require",
     );
-    expect(fields.map((f) => f.path).sort()).toEqual(params.map(([p]) => p).sort());
+    // win.total is optional (absent in base) but has a stepper, so it is mirrored in Advanced (#249).
+    expect(fields.map((f) => f.path).sort()).toEqual(
+      [...params.map(([p]) => p), "win.total"].sort(),
+    );
     for (const [path, value] of params) {
       const field = fields.find((f) => f.path === path);
       expect(field?.kind, path).toBe(value === null ? "number" : typeof value);
@@ -69,7 +72,7 @@ describe("rules editor form (#39)", () => {
 
   it("turns every edit into an override the loader applies", () => {
     for (const f of fields) {
-      const now = valueAt(rules(), f.path);
+      const now = f.path === "win.total" ? 5 : valueAt(rules(), f.path);
       const edit = f.kind === "boolean" ? !now : now === null ? 3 : (now as number) + 1;
       const overrides = setOverride({}, rules(), f.path, edit);
       expect(overrides).toEqual({ [f.path]: edit });
