@@ -15,11 +15,14 @@ export function Dialog(props: {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const opener = document.activeElement;
+    // A ring comes back only if the opener had one: not after a mouse or touch click (#220).
+    const ring = opener instanceof HTMLElement && opener.matches(":focus-visible");
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
     return () => {
       dialog?.close();
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ focusVisible: ring } as FocusOptions);
     };
   }, []);
   return (
