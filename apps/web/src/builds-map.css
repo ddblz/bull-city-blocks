@@ -16,9 +16,13 @@
 }
 .builds-scroll svg {
   display: block;
-  width: 100%;
-  min-width: 0;
+  /* The whole 800x600 scene fits the viewport on arrival (#278): the height is capped, the 4:3 ratio kept. */
+  width: auto;
+  max-width: 100%;
   height: auto;
+  max-height: calc(100dvh - 14rem);
+  aspect-ratio: 4 / 3;
+  margin-inline: auto;
 }
 .builds-map .lake {
   fill: #8ec9e8;

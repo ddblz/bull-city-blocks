@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildsView } from "./__fixtures__/builds-view";
 import { BuildsMap } from "./BuildsMap";
+import { AREAS } from "./map-scene";
 import { stubBrowser } from "./test-dom";
 
 vi.mock("./card-art", () => ({
@@ -29,6 +30,20 @@ describe("BuildsMap (#179)", () => {
     const { getAllByLabelText } = show();
     expect(getAllByLabelText("Built by P1 on Hayti")).toHaveLength(2);
     expect(getAllByLabelText("Built by P2 on East Durham")).toHaveLength(1);
+  });
+
+  it("Duke Gardens sticker sits in the Duke area, not East Durham (#278)", () => {
+    const { getByLabelText } = show();
+    const at = /translate\(([\d.]+) ([\d.]+)\)/.exec(
+      getByLabelText("Built by P1 on Duke").parentElement?.getAttribute("transform") ?? "",
+    );
+    const [x, y] = [Number(at?.[1]), Number(at?.[2])];
+    const inside = (id: string) => {
+      const a = AREAS.find((r) => r.id === id) as (typeof AREAS)[number];
+      return x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h;
+    };
+    expect(inside("duke")).toBe(true);
+    expect(inside("east-durham")).toBe(false);
   });
 
   it("a tap names the card and its builder", () => {

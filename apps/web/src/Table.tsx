@@ -282,7 +282,7 @@ export function Table({ state, send, room, link, changes }: Props) {
     const winnerId = over.winner === "stall" ? null : (lobby.seats[over.winner]?.player ?? null);
     const winnerPlayer = view.players.find((p) => p.id === winnerId);
     return (
-      <section className="table game-over">
+      <section className="game-over">
         <h2>Game over</h2>
         <p className="banner winner-banner">
           {winner ? `${winner} wins!` : "Stalled: nobody won before the round limit."}
