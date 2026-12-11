@@ -267,3 +267,27 @@
   border-top-width: 0.8rem;
   border-left-width: 0.8rem;
 }
+
+/* Card art (#164): a 4:3 sticker where the icon would be. A card with no art keeps its icon. */
+.card-face--has-art:not(.card-face--tab) .card-face__band {
+  flex-basis: 18%;
+}
+.card-face--has-art:not(.card-face--tab) .card-face__body {
+  padding-top: 0.25rem;
+  gap: 0.1rem;
+}
+.card-face__art {
+  flex: none;
+  width: 6.6rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.5rem;
+  object-fit: cover;
+  pointer-events: none;
+}
+.card-face--compact .card-face__art {
+  width: 4.6rem;
+}
+.card-face.card-face--tab .card-face__art {
+  width: 2.3rem;
+  border-radius: 0.25rem;
+}
