@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
 import { groupMoves } from "./move-groups";
-import { actionsFor, pick, selectedCard } from "./selection";
+import { actionsFor, canPickCards, pick, selectedCard } from "./selection";
 
 describe("selection (#59)", () => {
   it("tapping a card selects it, tapping it again deselects, tapping another switches", () => {
@@ -50,5 +50,18 @@ describe("selection (#59)", () => {
 
   it("a card with no legal moves offers nothing", () => {
     expect(actionsFor(groupMoves([]), "x")).toEqual({ flow: [] });
+  });
+});
+
+describe("nothing is lit unless you can act (#194)", () => {
+  it("cards can be picked only while the room waits on you to play or discard", () => {
+    expect(canPickCards({ seat: 0, kind: "play" }, 0, false)).toBe(true);
+    expect(canPickCards({ seat: 0, kind: "discard" }, 0, false)).toBe(true);
+    expect(canPickCards({ seat: 1, kind: "play" }, 0, false)).toBe(false);
+    expect(canPickCards({ seat: 0, kind: "respond" }, 0, false)).toBe(false);
+    expect(canPickCards({ seat: 0, kind: "pay" }, 0, false)).toBe(false);
+    expect(canPickCards({ seat: 0, kind: "play" }, 0, true)).toBe(false); // another move is playing back
+    expect(canPickCards(null, 0, false)).toBe(false);
+    expect(canPickCards({ seat: 0, kind: "play" }, null, false)).toBe(false); // a spectator
   });
 });
