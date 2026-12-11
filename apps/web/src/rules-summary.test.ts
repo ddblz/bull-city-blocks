@@ -1,48 +1,58 @@
 import { loadRuleset } from "@bull-city-blocks/engine";
 import { describe, expect, it } from "vitest";
 import base from "../../../rulesets/base.json" with { type: "json" };
-import rodeo from "../../../rulesets/rodeo-cap-4.json" with { type: "json" };
-import { resolveRules } from "./config-form";
-import { rulesRows } from "./rules-summary";
+import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
+import { formFields } from "./config-form";
+import { PRESETS, presetFor } from "./presets";
+import { changesFrom, gameSentence } from "./rules-summary";
+import { TUNE } from "./tune";
 
-const files = [base, rodeo];
 const load = (id: string) => {
-  const r = loadRuleset(id, files);
+  const r = loadRuleset(id, [base, buildsWin]);
   if (!r.ok) throw new Error(r.error);
   return r.value;
 };
 
-describe("rulesRows (#60)", () => {
-  it("base: the headline rules from the ruleset, none differing", () => {
-    const rows = rulesRows(load("base"), load("base"));
-    expect(rows.map((r) => [r.label, r.value])).toEqual([
-      ["Victory", "3 complete districts"],
-      ["Turns", "Draw 2 · up to 3 plays"],
-      ["Hand limit", "7 cards"],
-      ["Turn clock", "90 s a turn · 20 s to respond"],
-      ["Payments", "No change · auto-pay"],
-      ["Targets", "Food Truck Rodeo: everyone · pair rent: everyone"],
+describe("presets (#185)", () => {
+  it("every registry ruleset has a preset", () => {
+    // apps/worker/src/rulesets.ts bundles every file in rulesets/ (its own test checks that).
+    const files = import.meta.glob("../../../rulesets/*.json", { eager: true, import: "default" });
+    const ids = Object.values(files).map((r) => (r as { id: string }).id);
+    expect(PRESETS.map((p) => p.id).sort()).toEqual(ids.sort());
+  });
+
+  it("a ruleset with no card still has a name", () => {
+    expect(presetFor("mine").name).toBe("mine");
+  });
+});
+
+describe("changesFrom (#185)", () => {
+  it("differences from preset list each changed setting with its old value", () => {
+    const rules = load("base");
+    expect(changesFrom(rules, { "hand.limit": 9, "payments.giveChange": true })).toEqual([
+      { path: "hand.limit", label: "Hand limit", was: "7", now: "9" },
+      { path: "payments.giveChange", label: "Change is given", was: "no", now: "yes" },
     ]);
-    expect(rows.some((r) => r.differs)).toBe(false);
+    expect(changesFrom(rules, { "rent.pair.maxTargets": 4 })[0]?.was).toBe("everyone");
+    expect(changesFrom(rules, {})).toEqual([]);
   });
+});
 
-  it("rodeo-cap-4: only the targets row differs", () => {
-    const rows = rulesRows(load("rodeo-cap-4"), load("base"));
-    expect(rows.filter((r) => r.differs).map((r) => r.label)).toEqual(["Targets"]);
-    expect(rows.at(-1)?.value).toBe("Food Truck Rodeo: 4 players · pair rent: 4 players");
+describe("tune controls (#185)", () => {
+  it("tune control paths match the form fields", () => {
+    const form = new Set(formFields(load("base")).map((f) => f.path));
+    for (const c of TUNE) for (const p of c.paths) expect(form.has(p), p).toBe(true);
   });
+});
 
-  it("flags a row when the host edits one of its rules", () => {
-    const edited = resolveRules(files, "base", { districtsToWin: 4, "hand.limit": 8 });
-    if (!edited.ok) throw new Error(edited.error);
-    const rows = rulesRows(edited.value, load("base"));
-    expect(rows.filter((r) => r.differs).map((r) => r.label)).toEqual(["Victory", "Hand limit"]);
-    expect(rows[0]?.value).toBe("4 complete districts");
+describe("gameSentence (#185)", () => {
+  it("base", () => {
+    expect(gameSentence(load("base"), false)).toBe(
+      "2 to 10 players. Draw 2, play up to 3, hand limit 7. The first to complete 3 districts wins. No clock.",
+    );
   });
-
-  it("uses singular words for one", () => {
-    const edited = resolveRules(files, "base", { playsPerTurn: 1 });
-    if (!edited.ok) throw new Error(edited.error);
-    expect(rulesRows(edited.value, load("base"))[1]?.value).toBe("Draw 2 · up to 1 play");
+  it("builds win with the clock on", () => {
+    expect(gameSentence(load("builds-win"), true)).toContain("The first to 3 builds on complete");
+    expect(gameSentence(load("builds-win"), true)).toContain("90 s a turn.");
   });
 });

@@ -1,52 +1,50 @@
 import type { RuleSet } from "@bull-city-blocks/engine";
-import { valueAt } from "./config-form";
+import { fieldLabel, valueAt } from "./config-form";
 
-export interface RuleRow {
+/** A setting that differs from the chosen preset, with what the preset has (#185). */
+export interface Change {
+  /** The override path, so an undo can drop it. */
+  path: string;
   label: string;
-  value: string;
-  /** Some setting on this row is not what `base` has. */
-  differs: boolean;
+  was: string;
+  now: string;
 }
+
+/** Plain names for the settings the rules screen tunes; anything else uses the form's label. */
+export const LABELS: Record<string, string> = {
+  districtsToWin: "Districts to win",
+  "draw.perTurn": "Cards drawn each turn",
+  playsPerTurn: "Plays per turn",
+  "hand.limit": "Hand limit",
+  "payments.giveChange": "Change is given",
+  "actions.foodTruckRodeo.maxTargets": "Food Truck Rodeo hits",
+  "rent.pair.maxTargets": "Pair rent hits",
+};
+
+export const show = (v: unknown): string =>
+  v === null ? "everyone" : typeof v === "boolean" ? (v ? "yes" : "no") : String(v);
+
+/** Every override, with the value the preset (`defaults`) has for it. Overrides equal to the preset are never kept. */
+export const changesFrom = (defaults: RuleSet, overrides: Record<string, unknown>): Change[] =>
+  Object.entries(overrides).map(([path, now]) => ({
+    path,
+    label: LABELS[path] ?? fieldLabel(path),
+    was: show(valueAt(defaults, path)),
+    now: show(now),
+  }));
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-/** The lobby's "Active match rules" panel (#60): one row per headline rule, from the resolved ruleset. */
-export function rulesRows(rules: RuleSet, base: RuleSet): RuleRow[] {
-  const row = (label: string, value: string, ...paths: string[]): RuleRow => ({
-    label,
-    value,
-    differs: paths.some(
-      (p) => JSON.stringify(valueAt(rules, p)) !== JSON.stringify(valueAt(base, p)),
-    ),
-  });
-  const { draw, hand, clock, payments } = rules;
-  const cap = (n: number | null) => (n === null ? "everyone" : plural(n, "player"));
+/** "Your game": the room's rules in one short paragraph. */
+export function gameSentence(rules: RuleSet, clock: boolean): string {
+  const win =
+    rules.win.require === "builds"
+      ? `The first to ${plural(rules.win.buildsToWin, "build")} on complete districts wins.`
+      : `The first to complete ${plural(rules.districtsToWin, "district")} wins.`;
   return [
-    row("Victory", `${plural(rules.districtsToWin, "complete district")}`, "districtsToWin"),
-    row(
-      "Turns",
-      `Draw ${draw.perTurn} · up to ${plural(rules.playsPerTurn, "play")}`,
-      "draw.perTurn",
-      "playsPerTurn",
-    ),
-    row("Hand limit", plural(hand.limit, "card"), "hand.limit"),
-    row(
-      "Turn clock",
-      `${clock.turnSeconds} s a turn · ${clock.responseSeconds} s to respond`,
-      "clock.turnSeconds",
-      "clock.responseSeconds",
-    ),
-    row(
-      "Payments",
-      `${payments.giveChange ? "Change given" : "No change"} · ${payments.autoPay ? "auto-pay" : "choose cards"}`,
-      "payments.giveChange",
-      "payments.autoPay",
-    ),
-    row(
-      "Targets",
-      `Food Truck Rodeo: ${cap(rules.actions.foodTruckRodeo.maxTargets)} · pair rent: ${cap(rules.rent.pair.maxTargets)}`,
-      "actions.foodTruckRodeo.maxTargets",
-      "rent.pair.maxTargets",
-    ),
-  ];
+    `${rules.players.min} to ${rules.players.max} players.`,
+    `Draw ${rules.draw.perTurn}, play up to ${rules.playsPerTurn}, hand limit ${rules.hand.limit}.`,
+    win,
+    clock ? `${rules.clock.turnSeconds} s a turn.` : "No clock.",
+  ].join(" ");
 }

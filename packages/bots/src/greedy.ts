@@ -14,10 +14,21 @@ const squash = (x: number) => ((TIER - 1) * x) / (x + TIER);
  * property (joining its biggest set), else bank cash, else bank a Landmark or Icon, else end the
  * turn. It pays and discards its lowest-value cards (bank before tableau) and Appeals steals of
  * its best set. Each priority is a tier, `TIER` apart, so the best move wins by a clear margin.
+ * Only when `win.require` is `"builds"` does it also steer toward builds: an upgrade on a complete
+ * district first, then completing a district we hold an upgrade for, never banking an upgrade while
+ * a complete district of ours has no build, and keeping upgrades when it pays or discards. Under
+ * the base rules those rules are skipped, so the scores are exactly as before.
  * Scores are comparable only within one call.
  */
 export function scoreMoves(view: PlayerView, legal: readonly Move[]): number[] {
-  const value = (card: CardInstanceId) => view.cards[card]?.value ?? 0;
+  const buildsWin = view.rules.win.require === "builds";
+  const isUpgrade = (card: CardInstanceId) => {
+    const kind = view.cards[card]?.kind;
+    return kind === "landmark" || kind === "icon";
+  };
+  // Under builds-win an upgrade is worth keeping: it counts as one more than its face value.
+  const value = (card: CardInstanceId) =>
+    (view.cards[card]?.value ?? 0) + (buildsWin && isUpgrade(card) ? TIER : 0);
   const me = view.players.find((p) => p.id === view.viewer);
   const tableau = me?.tableau ?? [];
 
@@ -74,12 +85,26 @@ export function scoreMoves(view: PlayerView, legal: readonly Move[]): number[] {
     const set = d === undefined ? undefined : openSet(d);
     return set !== undefined && set.cards.length + 1 >= (view.districts[d as string]?.setSize ?? 0);
   };
+  /** A complete district of ours with no Landmark or Icon on it yet. */
+  const openBuilds = tableau.filter(
+    (set) =>
+      mineComplete.has(set.district) &&
+      !set.landmark &&
+      !set.icon &&
+      view.districts[set.district]?.upgradable !== false,
+  );
+  const holdsUpgrade = (me?.hand ?? []).some(isUpgrade);
   const others = view.players.length - 1;
   const rodeoTargets = Math.min(others, view.rules.actions.foodTruckRodeo.maxTargets ?? others);
   const bankTier = (m: Move, kinds: string[]) =>
     m.type === "bank" && kinds.includes(view.cards[m.card]?.kind ?? "");
 
   return legal.map((m) => {
+    if (buildsWin) {
+      if (m.type === "playUpgrade" && mineComplete.has(m.district)) return 14 * TIER;
+      if (completes(m) && holdsUpgrade) return 13 * TIER;
+      if (bankTier(m, ["landmark", "icon"]) && openBuilds.length > 0) return -1;
+    }
     if (completes(m)) return 12 * TIER;
     if (m.type === "playAction" && m.district !== undefined && !mineComplete.has(m.district))
       return 11 * TIER;

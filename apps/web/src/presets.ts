@@ -1,0 +1,46 @@
+/** The rules screen's "Start from" cards (#185): one per ruleset in the Worker's registry. */
+export interface Preset {
+  /** A ruleset id from apps/worker/src/rulesets.ts. */
+  id: string;
+  name: string;
+  blurb: string;
+  /** A picture id for `artUrl` (content/art). */
+  art: string;
+}
+
+export const PRESETS: readonly Preset[] = [
+  {
+    id: "base",
+    name: "Classic",
+    blurb: "Three complete districts win. The rules from the spec.",
+    art: "downtown",
+  },
+  {
+    id: "builds-win",
+    name: "Builds win",
+    blurb: "Three Landmarks or Icons on complete districts win.",
+    art: "old-bull-durham-factory",
+  },
+  {
+    id: "rodeo-cap-4",
+    name: "Rodeo cap 4",
+    blurb: "Food Truck Rodeo and pair rents hit at most 4 players.",
+    art: "food-truck-rodeo",
+  },
+  {
+    id: "upgrade-rent-up",
+    name: "Pricier upgrades",
+    blurb: "Landmarks add $5 rent and Icons add $7.",
+    art: "rent-hike",
+  },
+  {
+    id: "wild-rent-5",
+    name: "Wild Rent 5",
+    blurb: "Five Wild Rent cards in the deck instead of three.",
+    art: "wild-rent",
+  },
+];
+
+/** The preset for a ruleset id; a ruleset with no card still gets a name. */
+export const presetFor = (id: string): Preset =>
+  PRESETS.find((p) => p.id === id) ?? { id, name: id, blurb: "", art: "" };

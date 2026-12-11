@@ -59,3 +59,7 @@ The landing page mockup (#131) is in [`landing/`](landing/): `laptop.dc.html` an
 ## End-of-game map
 
 [`map-builds/`](map-builds/) holds two boards saved from the design canvas for #179: `laptop` ("Game over, laptop", 1280×800) and `phone` ("Game over, phone", 390×1000), each a `.dc.html` plus a PNG. The PNGs were rendered from the saved HTML with a plain browser, not the canvas viewer; the `.dc.html` files expect a `support.js` that isn't saved, so open the PNGs. `built-1280x900.png` and `built-390x844.png` show the game-over map as built. They are layout and style references, not specs. [`map-163/`](map-163/) is the in-play Neighborhoods map; the end-of-game map is separate.
+
+## Rules screen
+
+The rules screen mockup (#185) is in [`rules-screen/`](rules-screen/): `laptop.dc.html` and `phone.dc.html` are the two artboards ("Rules, laptop" 1280×900 and "Rules, phone" 390×1020) saved from the design canvas, with a PNG of each (`laptop.png`, `phone.png`, at 2×). The `.dc.html` files expect a `support.js` that isn't saved, so open the PNGs instead. The screen has three layers: preset cards ("Start from"), plain-language controls ("Tune it"), and a "Your game" side card with the differences from the preset, plus the old generated form under "Advanced". The mockup's "Win by" toggle waits for #162; until then the screen has a districts-to-win stepper. It is a layout and style reference, not a spec: the card pictures come from `content/art/` through `artUrl`, not from the mockup's drawings.

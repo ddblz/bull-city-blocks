@@ -1,0 +1,114 @@
+// @vitest-environment jsdom
+import { parseContent } from "@bull-city-blocks/engine";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import durham from "../../../content/durham.json" with { type: "json" };
+import base from "../../../rulesets/base.json" with { type: "json" };
+import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
+import rodeo from "../../../rulesets/rodeo-cap-4.json" with { type: "json" };
+import { RulesScreen } from "./RulesScreen";
+
+afterEach(cleanup);
+
+const parsed = parseContent(durham);
+if (!parsed.ok) throw new Error(parsed.error);
+const content = parsed.value;
+const files = [base, buildsWin, rodeo];
+
+function setup(over: Partial<Parameters<typeof RulesScreen>[0]> = {}) {
+  const onConfigure = vi.fn();
+  const onClose = vi.fn();
+  const props = {
+    files,
+    content,
+    ruleset: "base",
+    overrides: {},
+    clock: false,
+    host: true,
+    onConfigure,
+    onClose,
+    ...over,
+  };
+  const view = render(<RulesScreen {...props} />);
+  return { onConfigure, onClose, view, props };
+}
+
+it("choosing a preset sets the ruleset and clears overrides (#185)", () => {
+  const { onConfigure } = setup({ overrides: { "hand.limit": 9 } });
+  fireEvent.click(screen.getByRole("button", { name: /^Rodeo cap 4/ }));
+  expect(onConfigure).toHaveBeenCalledWith({ ruleset: "rodeo-cap-4", overrides: {} });
+});
+
+it("the chosen preset is outlined and tagged, not just coloured (#185)", () => {
+  setup({ ruleset: "builds-win" });
+  const chosen = screen.getByRole("button", { name: /^Selected\s*Builds win/ });
+  expect(chosen.getAttribute("aria-pressed")).toBe("true");
+  expect(chosen.textContent).toContain("Selected");
+  expect(screen.getByRole("button", { name: /^Classic/ }).textContent).not.toContain("Selected");
+});
+
+it("a stepper edit sends the override the Advanced form would, and both show it (#185)", () => {
+  const { onConfigure } = setup();
+  fireEvent.click(screen.getByRole("button", { name: "More: Hand limit" }));
+  expect(onConfigure).toHaveBeenCalledWith({ overrides: { "hand.limit": 8 } });
+  expect((screen.getByLabelText("Hand limit") as HTMLInputElement).value).toBe("8");
+  expect((screen.getByLabelText("Hand · limit (advanced)") as HTMLInputElement).value).toBe("8");
+  expect(screen.getByText(/Was: 7/)).toBeTruthy();
+  expect(screen.getByText("Your own mix")).toBeTruthy();
+});
+
+it("a rent cap sets both targets at once (#185)", () => {
+  const { onConfigure } = setup();
+  fireEvent.click(screen.getByLabelText("Up to 4"));
+  expect(onConfigure).toHaveBeenCalledWith({
+    overrides: { "actions.foodTruckRodeo.maxTargets": 4, "rent.pair.maxTargets": 4 },
+  });
+});
+
+it("undo restores the preset value, and Reset clears the mix (#185)", () => {
+  const { onConfigure } = setup({ overrides: { "hand.limit": 9, playsPerTurn: 4 } });
+  expect(screen.getByText(/2 differences from Classic/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Undo Hand limit" }));
+  expect(onConfigure).toHaveBeenLastCalledWith({ overrides: { playsPerTurn: 4 } });
+  expect(screen.getByText(/1 difference from Classic/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Reset to Classic" }));
+  expect(onConfigure).toHaveBeenLastCalledWith({ overrides: {} });
+  expect(screen.queryByText("Your own mix")).toBeNull();
+});
+
+it("the turn clock is a switch on the room's clock, not an override (#185)", () => {
+  const { onConfigure } = setup();
+  fireEvent.click(screen.getByRole("switch", { name: "Turn clock" }));
+  expect(onConfigure).toHaveBeenCalledWith({ clock: true });
+});
+
+it("an invalid value stays visible with the room's error (#185)", () => {
+  setup({ error: "playsPerTurn must be positive" });
+  const input = screen.getByLabelText("Plays per turn") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "0" } });
+  expect(input.value).toBe("0");
+  expect(screen.getByRole("alert").textContent).toBe("playsPerTurn must be positive");
+});
+
+it("guest sees no controls (#185)", () => {
+  setup({ host: false, ruleset: "builds-win", overrides: { "hand.limit": 9 } });
+  expect(screen.queryAllByRole("spinbutton")).toEqual([]);
+  expect(screen.queryAllByRole("switch")).toEqual([]);
+  expect(screen.queryByText("Advanced")).toBeNull();
+  expect(screen.queryByText(/Save as a variant/)).toBeNull();
+  expect(screen.queryByRole("button", { name: /Undo/ })).toBeNull();
+  expect(screen.getByText("Your game")).toBeTruthy();
+  expect(screen.getByText(/Hand limit: 9/)).toBeTruthy();
+  expect(screen.getByText("Selected")).toBeTruthy();
+});
+
+it("Back to lobby puts the rules back; Use these rules keeps them (#185)", () => {
+  const { onConfigure, onClose, view, props } = setup();
+  view.rerender(<RulesScreen {...props} ruleset="rodeo-cap-4" />);
+  fireEvent.click(screen.getByRole("button", { name: "Use these rules" }));
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(onConfigure).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Back to lobby" }));
+  expect(onConfigure).toHaveBeenCalledWith({ ruleset: "base", overrides: {}, clock: false });
+  expect(onClose).toHaveBeenCalledTimes(2);
+});
