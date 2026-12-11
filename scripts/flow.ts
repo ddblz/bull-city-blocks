@@ -158,9 +158,11 @@ export function evaluateGuardPush(input: GuardInput): Result {
   return { ok: false, message: `guard-push FAILED:\n${problems.map((p) => `- ${p}`).join("\n")}` };
 }
 
-/** The checkbox items under "## Acceptance criteria", as plain text. */
+/** The checkbox items under a "## " or "### " Acceptance criteria heading, as plain text. */
 export function extractCriteria(body: string | null | undefined): string[] {
-  const section = /^## Acceptance criteria[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(body ?? "");
+  const section = /^#{2,3} Acceptance criteria[^\n]*\n([\s\S]*?)(?=^#{2,3} |(?![\s\S]))/m.exec(
+    body ?? "",
+  );
   if (!section?.[1]) return [];
   return [...section[1].matchAll(/^\s*[-*]\s+\[[ xX]\]\s+(.+?)\s*$/gm)].map((m) => m[1] as string);
 }
