@@ -32,7 +32,7 @@ const nameLines = (name: string) => {
 };
 
 /** Strokes for each pin drawing, in a 16 by 16 box centred on the pin. */
-const GLYPHS: Record<Glyph, string> = {
+export const GLYPHS: Record<Glyph, string> = {
   tower: "M-2 8V-4L0-9L2-4V8M-5 8H5",
   dome: "M-7 8V0A7 7 0 0 1 7 0V8M-9 8H9M0-7V-10",
   hall: "M-7 8V-1L0-7L7-1V8M-3 8V2H3V8",

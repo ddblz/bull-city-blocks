@@ -55,3 +55,7 @@ The landing page mockup (#131) is in [`landing/`](landing/): `laptop.dc.html` an
 ## Playing action cards
 
 [`action-cards/`](action-cards/) holds four boards saved from the design canvas for #151: `Highlights` (the one highlight language: can be picked, pointing at it, cannot be picked, already chosen), `SwapStep1`, `SwapStep2` and `SwapDone` (Swap Meet in two steps, then the result card). Each is a `.dc.html` plus a 1280×800 PNG; open the PNGs, because the `.dc.html` files expect a `support.js` that isn't saved. They are layout and style references, not specs.
+
+## End-of-game map
+
+[`map-builds/`](map-builds/) holds two boards saved from the design canvas for #179: `laptop` ("Game over, laptop", 1280×800) and `phone` ("Game over, phone", 390×1000), each a `.dc.html` plus a PNG. The PNGs were rendered from the saved HTML with a plain browser, not the canvas viewer; the `.dc.html` files expect a `support.js` that isn't saved, so open the PNGs. `built-1280x900.png` and `built-390x844.png` show the game-over map as built. They are layout and style references, not specs. [`map-163/`](map-163/) is the in-play Neighborhoods map; the end-of-game map is separate.
