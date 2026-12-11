@@ -95,6 +95,9 @@ export function faceModel(card: Card, view: FaceView): FaceModel {
 
 function faceModelBase(card: Card, view: FaceView): FaceModel {
   const { upgrades, rent } = view.rules;
+  // Upgrades are builds that count toward winning unless the rule is plain districts (§3.2).
+  const counts =
+    view.rules.win?.require === "districts" || !view.rules.win ? [] : ["Counts toward winning."];
   const base = { kind: card.kind, tag: TAGS[card.kind], name: card.name, value: `$${card.value}` };
   const plain = { band: [], bandText: "" };
   const pair = (ds: readonly string[]) => ds.map((d) => districtName(d, view)).join(" or ");
@@ -131,7 +134,7 @@ function faceModelBase(card: Card, view: FaceView): FaceModel {
         ...plain,
         icon: "landmark",
         bandText: "Landmark",
-        lines: [`+$${upgrades.landmarkBonus} rent on a complete district.`],
+        lines: [`+$${upgrades.landmarkBonus} rent on a complete district.`, ...counts],
       });
     case "icon":
       return describe({
@@ -139,7 +142,7 @@ function faceModelBase(card: Card, view: FaceView): FaceModel {
         ...plain,
         icon: "icon",
         bandText: "Icon",
-        lines: [`+$${upgrades.iconBonus} rent on a complete district with a Landmark.`],
+        lines: [`+$${upgrades.iconBonus} rent on a complete district with a Landmark.`, ...counts],
       });
     case "cash":
       return describe({ ...base, ...plain, icon: "cash", bandText: "Cash", lines: [] });

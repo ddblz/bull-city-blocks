@@ -58,14 +58,11 @@ export function winProgress(player: Player, view: View) {
     builds: builds.size,
     have,
     target,
-    /** "2/3 sets", "4/7", "1/3 builds". */
     label: `${have}/${target}${word && ` ${word}`}`,
-    /** For the recap: "2 of 3 complete districts", "4 of 7 (3 districts, 1 build)". */
     toWin:
       win.require === "districts"
         ? `${have} of ${target} complete districts`
         : `${have} of ${target}${win.require === "total" ? ` (${parts})` : " builds"}`,
-    /** The label with its parts under "total": "4/7 (3 districts, 1 build)". */
     detail: win.require === "total" ? `${have}/${target} (${parts})` : `${have}/${target} ${word}`,
   };
 }

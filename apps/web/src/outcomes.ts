@@ -12,7 +12,9 @@ export function playLabel(card: string, view: View): string {
       return "PLAY · Charge rent";
     case "landmark":
     case "icon":
-      return "PLAY · Upgrade a complete district";
+      return view.rules.upgrades.onIncomplete
+        ? "PLAY · Upgrade a set"
+        : "PLAY · Upgrade a complete district";
     default:
       return "PLAY · Add to your districts";
   }

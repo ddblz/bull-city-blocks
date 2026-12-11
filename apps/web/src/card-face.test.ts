@@ -208,3 +208,13 @@ describe("CardFace (#57)", () => {
     });
   });
 });
+
+describe("upgrade text under combo-win (§3.2)", () => {
+  it("Landmark and Icon say they count toward winning when builds win", () => {
+    const v = structuredClone(view);
+    expect(words(html(card("carolina-theatre"), {}, v))).not.toContain("Counts toward winning");
+    v.rules.win = { require: "total", buildsToWin: 3, total: 7 };
+    expect(words(html(card("carolina-theatre"), {}, v))).toContain("Counts toward winning");
+    expect(words(html(card("dpac"), {}, v))).toContain("Counts toward winning");
+  });
+});
