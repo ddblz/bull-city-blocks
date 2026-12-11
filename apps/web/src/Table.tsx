@@ -365,8 +365,7 @@ export function Table({ state, send, room, link, changes }: Props) {
             groups={groups}
             selected={asking ? null : selected}
             open={open}
-            // The click that ends a drag lands here once the prompt is open; it must not select the card.
-            onSelect={(id) => !asking && setPicked(pick(selected, id, view.turn))}
+            onSelect={(id) => setPicked(pick(selected, id, view.turn))}
             onPlay={play}
             flowButton={flowButton}
             onFlow={startFlow}
