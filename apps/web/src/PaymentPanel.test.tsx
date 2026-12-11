@@ -29,6 +29,13 @@ const panel = (amount: number, bank: string[], duke: string[] = [], onPlay = vi.
 };
 
 describe("the payment panel (#101)", () => {
+  it("#254 the pay list is one stack summary per group, with a count badge", () => {
+    const { container } = panel(1, ["cash-1:1:1", "cash-3:1:1"], ["erwin-rd:1:1"]);
+    const groups = [...container.querySelectorAll(".pay-group")];
+    expect(groups).toHaveLength(2);
+    expect(groups.map((g) => g.querySelector("summary .badge")?.textContent)).toEqual(["2", "1"]);
+  });
+
   it("the payment panel suggests the exact card and Use suggestion selects it", () => {
     const onPlay = vi.fn();
     const { getByText, container } = panel(1, ["cash-1:1:1", "cash-3:1:1"], [], onPlay);

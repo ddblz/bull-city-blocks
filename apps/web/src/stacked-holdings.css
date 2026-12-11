@@ -1,0 +1,60 @@
+/* Stacked holdings (#254): one overlapped stack per set, wrapping in a grid */
+.holdings {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+.holdings .block {
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: var(--space-xs);
+}
+.block__head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.badge {
+  padding: 0 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  font-weight: 700;
+}
+.block__note {
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.block .block__cards {
+  display: flex;
+  flex-flow: row nowrap;
+}
+.block .block__cards > li + li {
+  margin-left: -2.2rem;
+}
+.block:hover .block__cards > li + li,
+.block:focus-within .block__cards > li + li,
+.block.is-fanned .block__cards > li + li {
+  margin-left: var(--space-xs);
+}
+.block .block__cards > li:focus-within,
+.block .block__cards > li:hover {
+  z-index: 2;
+}
+.block.is-fanned .block__cards {
+  flex-wrap: wrap;
+}
+
+/* The payment list (#254): each group is a stack summary; its cards flow in a wrapping row */
+.pay-cards {
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--space-sm);
+}

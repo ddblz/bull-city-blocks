@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./blocks.css";
 import { Face } from "./Cards";
 import { districtName, instanceLabel } from "./card";
@@ -85,64 +86,101 @@ function CardTile(props: {
   );
 }
 
-const Cards = (props: Common & { cards: string[]; district?: string | undefined }) => (
-  <ul className="cards faces block__cards">
-    {props.cards.map((id) => (
-      <CardTile key={id} id={id} view={props.view} district={props.district} pick={props.pick} />
-    ))}
-  </ul>
-);
+/** Can the stack pick directly? Exactly one of its cards is eligible. */
+const onlyEligible = (cards: string[], pick?: CardPick) => {
+  const ok = pick ? cards.filter((c) => pick.can(c)) : [];
+  return ok.length === 1 ? (ok[0] as string) : null;
+};
 
-/** A set: its district colour and name, cards out of set size (FULL when complete), rent now. */
-export function SetBlock(props: Common & { held: HeldSet }) {
-  const { held, view } = props;
-  const color = districtColor(held.set.district);
+/**
+ * A set or the bank as ONE overlapped stack (#254). Cards overlap like the table tableau; every card
+ * stays a button in the tab order, and focus, hover or a tap on the header fans them out. When only
+ * one card is eligible, tapping the header picks it.
+ */
+function Stack(
+  props: Common & {
+    cards: string[];
+    district?: string | undefined;
+    title: string;
+    badge: string;
+    /** Rent now, after the badge. */
+    detail?: string | undefined;
+    full?: boolean;
+    color?: string | undefined;
+    label: string;
+  },
+) {
+  const [fanned, setFanned] = useState(false);
+  const { pick, cards } = props;
+  const direct = onlyEligible(cards, pick);
+  const onHeader = () => (direct && pick ? pick.onPick(direct) : setFanned(!fanned));
   return (
     <section
-      className={`block${held.full ? " is-full" : ""} ${props.className ?? ""}`.trim()}
-      style={{ borderLeftColor: color }}
-      aria-label={`${held.name}, ${held.label}`}
+      className={`block${props.full ? " is-full" : ""}${fanned ? " is-fanned" : ""} ${props.className ?? ""}`.trim()}
+      style={props.color ? { borderLeftColor: props.color } : undefined}
+      aria-label={props.label}
     >
       <h4>
-        <span className="dot" style={{ background: color }} aria-hidden="true" />
-        <span>
-          {held.name} {held.label} · {rentLine(held.set, view)}
-        </span>
+        {props.color && (
+          <span className="dot" style={{ background: props.color }} aria-hidden="true" />
+        )}
+        <button
+          type="button"
+          className="block__head"
+          aria-expanded={direct ? undefined : fanned}
+          aria-label={
+            direct && pick
+              ? (pick.outcome?.(direct) ??
+                `${props.title}, pick ${instanceLabel(direct, props.view)}`)
+              : `${props.title}, ${props.badge}. ${fanned ? "Fold" : "Fan out"} the cards`
+          }
+          onClick={onHeader}
+        >
+          <span>{props.title}</span> <span className="badge">{props.badge}</span>
+        </button>
+        {props.detail && <span className="block__detail">{` · ${props.detail}`}</span>}
+        {props.full && pick && (
+          <span className="block__note">complete: can't be taken or given</span>
+        )}
       </h4>
-      <Cards {...props} cards={held.cards} district={held.set.district} />
+      <ul className="cards faces block__cards">
+        {cards.map((id) => (
+          <CardTile key={id} id={id} view={props.view} district={props.district} pick={pick} />
+        ))}
+      </ul>
     </section>
   );
 }
 
-/** The bank: its total and its cards. */
+/** A set: its district colour and name, a count badge (FULL when complete), rent now. */
+export function SetBlock(props: Common & { held: HeldSet }) {
+  const { held, view } = props;
+  return (
+    <Stack
+      {...props}
+      cards={held.cards}
+      district={held.set.district}
+      color={districtColor(held.set.district)}
+      title={held.name}
+      detail={rentLine(held.set, view)}
+      badge={held.label}
+      full={held.full}
+      label={`${held.name}, ${held.label}`}
+    />
+  );
+}
+
+/** The bank: one stack with its total on the badge. */
 export function BankBlock(props: Common & { cards: string[]; total: number }) {
+  const n = props.cards.length;
   return (
-    <section className={`block block--bank ${props.className ?? ""}`.trim()} aria-label="Bank">
-      <h4>
-        Bank ${props.total} · {props.cards.length} card{props.cards.length === 1 ? "" : "s"}
-      </h4>
-      <Cards {...props} />
-    </section>
-  );
-}
-
-/** Everything a player has on the table, as blocks. */
-export function Blocks(props: Common & { player: string }) {
-  const { sets, bank, bankTotal } = holdingsOf(props.view, props.player);
-  if (sets.length === 0 && bank.length === 0) return <p className="blocks__empty">Nothing yet.</p>;
-  return (
-    <div className="blocks">
-      {sets.map((held) => (
-        <SetBlock
-          key={held.set.cards[0] ?? held.set.district}
-          held={held}
-          view={props.view}
-          pick={props.pick}
-        />
-      ))}
-      {bank.length > 0 && (
-        <BankBlock cards={bank} total={bankTotal} view={props.view} pick={props.pick} />
-      )}
-    </div>
+    <Stack
+      {...props}
+      className={`block--bank ${props.className ?? ""}`.trim()}
+      title="Bank"
+      detail={`${n} card${n === 1 ? "" : "s"}`}
+      badge={`$${props.total}`}
+      label="Bank"
+    />
   );
 }
