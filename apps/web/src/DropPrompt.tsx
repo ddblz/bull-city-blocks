@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Blocks } from "./Blocks";
 import { Face } from "./Cards";
 import { districtName, instanceLabel } from "./card";
@@ -40,6 +40,13 @@ export function DropPrompt(props: {
 }) {
   const { view, onCancel } = props;
   const [picked, setPicked] = useState<Picked>({});
+  const box = useRef<HTMLElement>(null);
+  // The prompt can open below the fold on a laptop: bring it, and its next step, into view (#155).
+  const asked = Object.keys(picked).length;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll again when a step is answered
+  useEffect(() => {
+    box.current?.scrollIntoView?.({ block: "nearest", behavior: "auto" });
+  }, [asked]);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
     window.addEventListener("keydown", esc);
@@ -80,7 +87,7 @@ export function DropPrompt(props: {
   const takes = new Set(matching(props.candidates, picked).map((m) => fieldOf(m, "take")));
   const taken = takes.size === 1 ? ([...takes][0] ?? null) : null;
   return (
-    <section className="drop-prompt" aria-label="Finish this move">
+    <section ref={box} className="drop-prompt" aria-label="Finish this move">
       <p className="banner">
         <strong>{instanceLabel(props.card, view)}</strong>{" "}
         {count ? stepWords(step.field, count.n, count.of) : PROMPT[step.field]}
