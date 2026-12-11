@@ -4,6 +4,7 @@ import { Dialog } from "./Dialog";
 import { useDrop } from "./drop-context";
 import { BANK_ID, setId } from "./drop-targets";
 import { type HeldSet, holdingsOf } from "./holdings";
+import { MyProgress } from "./MyProgress";
 import { BankPile, SetPile } from "./TableSets";
 import { needsText, rentLine, rentNow } from "./table-summary";
 import type { View } from "./types";
@@ -26,6 +27,7 @@ export function YourRow(props: {
   useEffect(() => {
     if (props.chooserOpen) setOpen(null);
   }, [props.chooserOpen]);
+  const me = view.players.find((p) => p.id === props.player);
   const { sets, bank } = holdingsOf(view, props.player);
   const keyOf = (s: HeldSet) => s.set.cards[0] ?? s.set.district;
   const openSet = sets.find((s) => keyOf(s) === open);
@@ -33,8 +35,11 @@ export function YourRow(props: {
   const cards = openSet ? openSet.cards : bank;
   return (
     <div className="your-row" {...drop("area:mine")}>
-      <strong className={props.myTurn ? "plate is-turn" : "plate"}>You</strong>
-      {props.myTurn && <span className="turn-pill">Your turn</span>}
+      <div className="your-row__id">
+        <strong className={props.myTurn ? "plate is-turn" : "plate"}>You</strong>
+        {props.myTurn && <span className="turn-pill">Your turn</span>}
+        {me && <MyProgress player={me} view={view} />}
+      </div>
       <ul className="piles" aria-label="Your districts">
         {sets.map((s) => (
           <SetPile
