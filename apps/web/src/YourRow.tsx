@@ -42,22 +42,25 @@ export function YourRow(props: {
   const lit = (key: string) => props.changed?.includes(`${props.player}:${key}`) ?? false;
   const cards = openSet ? openSet.cards : bank;
   const list = useRef<HTMLUListElement>(null);
-  const [fit, setFit] = useState<RowFit>({ overlap: 0, scroll: false });
+  const [fit, setFit] = useState<RowFit>({ overlap: 0 });
   const count = sets.length;
-  // Sets that outgrow the row slide under each other before the row scrolls (#247).
+  // Sets that outgrow the row slide under each other before they wrap or the row scrolls (#247).
   useLayoutEffect(() => {
     const ul = list.current;
     if (!ul) return;
     const measure = () => {
-      const item = ul.querySelector<HTMLElement>(".pile-item");
+      const items = [...ul.querySelectorAll<HTMLElement>(".pile-item")];
+      const widest = Math.max(0, ...items.map((li) => li.offsetWidth));
       const gap = Number.parseFloat(getComputedStyle(ul).columnGap) || 8;
-      const next = rowFit(count, ul.clientWidth, item?.offsetWidth || 120, gap);
-      setFit((old) => (old.overlap === next.overlap && old.scroll === next.scroll ? old : next));
+      const next = rowFit(count, ul.clientWidth, widest || 120, gap);
+      setFit((old) => (old.overlap === next.overlap ? old : next));
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
+    // The row itself and every set: a caption or a font arriving later changes a set's width.
     const watch = new ResizeObserver(measure);
     watch.observe(ul);
+    for (const li of ul.querySelectorAll(".pile-item")) watch.observe(li);
     return () => watch.disconnect();
   }, [count]);
   const compressed = fit.overlap > 0;
@@ -70,7 +73,7 @@ export function YourRow(props: {
       </div>
       <ul
         ref={list}
-        className={`piles${compressed ? " is-compressed" : ""}${fit.scroll ? " is-scrolling" : ""}`}
+        className={`piles${compressed ? " is-compressed" : ""}`}
         style={compressed ? ({ "--set-overlap": `${fit.overlap}px` } as CSSProperties) : undefined}
         aria-label="Your districts"
       >

@@ -18,6 +18,7 @@ import "../src/styles.css";
 import { started } from "../src/__fixtures__/started";
 
 const opponents = Number(new URLSearchParams(location.search).get("opponents") ?? 2);
+const setCount = Number(new URLSearchParams(location.search).get("sets") ?? 6);
 const handSize = Number(new URLSearchParams(location.search).get("hand") ?? 5);
 const content = parseContent(durham);
 const rules = loadRuleset("base", [base]);
@@ -40,8 +41,8 @@ const pull = (pick: (id: string) => boolean, n: number) => {
 const card = (id: string) => content.value.cards.find((c) => id.startsWith(`${c.id}:`));
 const me = s.players[0];
 if (!me) throw new Error("no player");
-// Six sets of three properties; the first three carry a Landmark and an Icon. Ten bank cards.
-const districts = content.value.districts.map((d) => d.id).slice(0, 6);
+// `sets` sets (default six) of three properties; the first three carry a Landmark and an Icon. Ten bank cards.
+const districts = content.value.districts.map((d) => d.id).slice(0, setCount);
 const landmarks = pull((id) => card(id)?.kind === "landmark", 3);
 const icons = pull((id) => card(id)?.kind === "icon", 3);
 districts.forEach((district, i) => {
