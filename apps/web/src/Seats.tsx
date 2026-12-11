@@ -149,9 +149,6 @@ function Seat(props: {
           ) : (
             <BankBlock cards={bank} total={bankTotal} view={view} />
           )}
-          <button type="button" onClick={() => setOpen(null)}>
-            Close
-          </button>
         </Dialog>
       )}
     </li>

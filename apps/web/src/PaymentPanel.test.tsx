@@ -125,3 +125,23 @@ describe("stacks and groups in the payment panel (#195)", () => {
     expect(panelEl?.querySelector(":scope > button.primary")).not.toBeNull();
   });
 });
+
+describe("#238 minimizing the payment box", () => {
+  it("its X says Minimize, calls onMinimize and plays nothing", () => {
+    const onPlay = vi.fn();
+    const onMinimize = vi.fn();
+    const { view, payable } = owing(1, ["cash-1:1:1"]);
+    const { getByRole } = render(
+      <PaymentPanel
+        payable={payable}
+        view={view}
+        nameOf={(p) => p}
+        onPlay={onPlay}
+        onMinimize={onMinimize}
+      />,
+    );
+    fireEvent.click(getByRole("button", { name: "Minimize", hidden: true }));
+    expect(onMinimize).toHaveBeenCalledOnce();
+    expect(onPlay).not.toHaveBeenCalled();
+  });
+});

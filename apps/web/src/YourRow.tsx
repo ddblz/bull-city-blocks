@@ -75,9 +75,6 @@ export function YourRow(props: {
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => setOpen(null)}>
-            Close
-          </button>
         </Dialog>
       )}
     </div>

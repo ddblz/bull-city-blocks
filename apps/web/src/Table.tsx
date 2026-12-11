@@ -56,6 +56,8 @@ export function Table({ state, send, room, link, changes }: Props) {
   // The felt table is on every screen now (#123); only dragging stays with the laptop and tablet.
   const felt = laptop || phone;
   const [recapOpen, setRecapOpen] = useState(true);
+  /** The must-answer box (payment or response) tucked away to look at the table (#238), by its key. */
+  const [tucked, setTucked] = useState<string | null>(null);
   // Each (re)connect brings a fresh recap, shown until it's closed.
   useEffect(() => setRecapOpen(state.recap.length > 0), [state.recap]);
   const { lobby } = state;
@@ -101,6 +103,13 @@ export function Table({ state, send, room, link, changes }: Props) {
     districtName: (id) => districtName(id, view),
   };
   const debt = view.pending[0]?.type === "debt" ? view.pending[0] : null;
+  const debtOwed = debt && groups.payable.length > 0 ? debt.amount : 0;
+  /** Which must-answer box is up, so minimizing one never hides the next (#238). */
+  const answerKey = debtOwed
+    ? `pay:${debt?.creditor}:${debtOwed}`
+    : groups.accept
+      ? `respond:${view.turn}:${view.pending.length}`
+      : null;
   // Drag a card (or select one) and its legal targets light up (#119).
   const [hints] = useSuggestions();
   const [askingNow, setAsking] = useState<{ card: string; candidates: Move[] } | null>(null);
@@ -325,6 +334,11 @@ export function Table({ state, send, room, link, changes }: Props) {
         status={waitingText(game, view, state.seat, nameOf, seatName)}
         updates={updates}
         myTurn={myMove}
+        answer={
+          answerKey && tucked === answerKey
+            ? { label: debtOwed ? `Pay $${debtOwed}` : "Respond", onOpen: () => setTucked(null) }
+            : null
+        }
         onMenu={() => setMenuOpen(true)}
         onLog={() => setLogOpen(true)}
         onMap={() => setMapOpen(true)}
@@ -409,22 +423,24 @@ export function Table({ state, send, room, link, changes }: Props) {
               onClose={() => setOpen(null)}
             />
           )}
-          {groups.accept && (
+          {groups.accept && tucked !== answerKey && (
             <ResponsePanel
               view={view}
               accept={groups.accept}
               appeal={groups.appeal}
               nameOf={nameOf}
               onPlay={play}
+              onMinimize={() => setTucked(answerKey)}
             />
           )}
-          {debt && groups.payable.length > 0 && (
+          {debt && groups.payable.length > 0 && tucked !== answerKey && (
             <PaymentPanel
               key={`${debt.creditor}:${debt.amount}`}
               payable={groups.payable}
               view={view}
               nameOf={nameOf}
               onPlay={play}
+              onMinimize={() => setTucked(answerKey)}
             />
           )}
           <Hand

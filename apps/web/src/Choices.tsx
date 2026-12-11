@@ -230,6 +230,7 @@ export function PaymentPanel(props: {
   view: View;
   nameOf: (p: string) => string;
   onPlay: Play;
+  onMinimize?: (() => void) | undefined;
 }) {
   const { view } = props;
   const [selected, setSelected] = useState<string[]>([]);
@@ -239,7 +240,7 @@ export function PaymentPanel(props: {
   const hint = showHints ? suggestPayment(view, props.payable, pay.debt) : null;
   const groups = payGroups(props.payable, view, step?.type === "debt" ? step.debtor : "");
   return (
-    <Dialog label="Pay what you owe">
+    <Dialog label="Pay what you owe" onMinimize={props.onMinimize}>
       <section className="chooser pay-panel">
         <p className="banner">
           You owe ${pay.debt}
@@ -309,13 +310,14 @@ export function ResponsePanel(props: {
   appeal?: Move | undefined;
   nameOf: (p: string) => string;
   onPlay: Play;
+  onMinimize?: (() => void) | undefined;
 }) {
   const { view, nameOf } = props;
   const chain = appealChain(view);
   if (!chain) return null;
   const card = view.cards[chain.card];
   return (
-    <Dialog label="Respond to an action">
+    <Dialog label="Respond to an action" onMinimize={props.onMinimize}>
       <section className="chooser">
         <Face id={chain.card} view={view} compact />
         <p className="banner">

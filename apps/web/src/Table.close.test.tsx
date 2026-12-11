@@ -125,7 +125,7 @@ describe("a played move leaves nothing open (#149)", () => {
         ...t.container.querySelectorAll<HTMLElement>(
           "dialog button:not([disabled]), .drop-prompt button:not([disabled])",
         ),
-      ].find((b) => !/Cancel|Start over|Show/.test(b.textContent ?? ""));
+      ].find((b) => !/Cancel|Start over|Show/.test(b.textContent ?? "") && !b.matches(".sheet__x"));
       fireEvent.click(next as HTMLElement);
     }
     expect(t.sent).toHaveLength(1);
@@ -178,7 +178,7 @@ describe("a played move leaves nothing open (#149)", () => {
     dropAndClick(t);
     fireEvent.click(
       [...t.container.querySelectorAll(".drop-prompt button")].find((b) =>
-        b.textContent?.startsWith("Cancel"),
+        b.matches(".sheet__x"),
       ) as HTMLElement,
     );
     expect(t.sent).toEqual([]);

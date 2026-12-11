@@ -18,13 +18,7 @@ export interface MenuProps {
 /** The menu drawer: room code and link, the rules summary, Auto-pass, Autopay and How to play. */
 export function MenuDrawer(props: MenuProps) {
   return (
-    <Dialog label="Menu" drawer onClose={props.onClose}>
-      <header className="drawer__head">
-        <h2>Room {props.room}</h2>
-        <button type="button" onClick={props.onClose}>
-          Close
-        </button>
-      </header>
+    <Dialog label="Menu" title={`Room ${props.room}`} drawer onClose={props.onClose}>
       <p className="share">
         <code>{props.link}</code>
         <button type="button" onClick={() => navigator.clipboard?.writeText(props.link)}>
@@ -83,12 +77,6 @@ export function LogDrawer(props: {
 }) {
   return (
     <Dialog label="Log" drawer onClose={props.onClose}>
-      <header className="drawer__head">
-        <h2>Log</h2>
-        <button type="button" onClick={props.onClose}>
-          Close
-        </button>
-      </header>
       {props.onRecap && (
         <button
           type="button"
