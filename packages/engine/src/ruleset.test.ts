@@ -8,6 +8,7 @@ import missingParent from "../../../rulesets/__fixtures__/missing-parent.json" w
 import rodeoCap4 from "../../../rulesets/__fixtures__/rodeo-cap-4.json" with { type: "json" };
 import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" with { type: "json" };
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
+import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
 import { createGame } from "./create-game";
 import { loadRuleset } from "./ruleset";
 import { baseJson, baseRules, durhamContent } from "./test-content";
@@ -15,6 +16,7 @@ import { baseJson, baseRules, durhamContent } from "./test-content";
 const files = [
   baseJson,
   rodeoCap4,
+  upgradeRentUp,
   chained,
   unknownPath,
   typeMismatch,
@@ -73,6 +75,14 @@ describe("rulesets/base.json", () => {
 });
 
 describe("loadRuleset", () => {
+  it("loads upgrade-rent-up with landmarkBonus 5 and iconBonus 7", () => {
+    const result = load("upgrade-rent-up");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.upgrades).toEqual({ landmarkBonus: 5, iconBonus: 7 });
+    expect(result.value.hypothesis).toBeTruthy();
+    expect(result.value.predictions).toHaveLength(2);
+  });
+
   it("§5 applies dotted-path overrides and keeps everything else from the parent", () => {
     const result = load("rodeo-cap-4");
     if (!result.ok) throw new Error(result.error);
