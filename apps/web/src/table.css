@@ -1498,3 +1498,10 @@ dialog.sheet .chooser {
   margin: var(--space-xs, 0.25rem) 0;
   padding-left: 1.1rem;
 }
+
+/* Portrait phone (#261): the middle row keeps room for a pile and its caption, so a tall seat strip (10 seats) cannot push your row over the piles. */
+@media (max-width: 639px) {
+  :root {
+    --middle-min: 6rem;
+  }
+}
