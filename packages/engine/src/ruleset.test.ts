@@ -52,6 +52,8 @@ describe("rulesets/base.json", () => {
     ["§3.2", "playsPerTurn", 3],
     ["§3.2", "hand.limit", 7],
     ["§3.2", "districtsToWin", 3],
+    ["§3.2", "win.require", "districts"],
+    ["§3.2", "win.buildsToWin", 3],
     ["§3.4", "payments.giveChange", false],
     ["§3.4", "payments.autoPay", true],
     ["§3.5", "upgrades.landmarkBonus", 3],
@@ -69,6 +71,12 @@ describe("rulesets/base.json", () => {
     ["§5", "deck", { counts: {}, values: {}, rent: {} }],
   ])("%s %s = %j", (_section, path, expected) => {
     expect(get(baseRules(), path)).toEqual(expected);
+  });
+
+  it("§3.2 win.require defaults to districts", () => {
+    const { win: _win, ...rest } = baseJson as Record<string, unknown>;
+    const r = loadRuleset("base", [rest]);
+    expect(r.ok && r.value.win).toEqual({ require: "districts", buildsToWin: 3 });
   });
 
   it("rejects unknown fields", () => {

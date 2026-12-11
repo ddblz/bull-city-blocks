@@ -1,0 +1,12 @@
+{
+  "id": "builds-win",
+  "extends": "base",
+  "description": "Win with 3 builds (Landmarks and Icons on complete districts) instead of 3 complete districts",
+  "hypothesis": "Winning from 3 builds on complete districts can happen with 2 complete districts, so it is a different path rather than a harder one. At 2–6 players roundsToWin changes and stallRate stays under 10%. Upgrade cards are scarce and leaders hold them, so comebackRate is lower at 2–6 players.",
+  "predictions": [
+    { "metric": "stallRate", "players": [2, 6], "expect": "same" },
+    { "metric": "roundsToWin", "players": [2, 6], "expect": "higher" },
+    { "metric": "comebackRate", "players": [2, 6], "expect": "lower" }
+  ],
+  "overrides": { "win.require": "builds", "win.buildsToWin": 3 }
+}
