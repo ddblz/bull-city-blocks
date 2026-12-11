@@ -2,8 +2,7 @@
 // and a full 7-card hand, from the real <Table> on the e2e/overlap.tsx fixture.
 //   node apps/web/e2e/worstcase.mjs [screenshot-dir]
 // Fails on horizontal page scroll, or when the draw pile, discard pile or play area meets your
-// row or an opponent's seat at 1280×800, 1366×768 and 1024×768. At 390×844 only horizontal scroll
-// is checked: the piles overlap your row there today (tracked as a follow-up).
+// row or an opponent's seat at 1280×800, 1366×768, 1024×768 and 390×844.
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -58,9 +57,7 @@ for (const [width, height] of [
     problems.push(
       `horizontal scroll: page is ${found.scrollWidth}px in a ${found.innerWidth}px window`,
     );
-  // TODO(follow-up): at 390 wide the piles overlap your row (known bug), so only scroll is checked.
-  if (width >= 600)
-    for (const [a, ra] of found.mid)
+  for (const [a, ra] of found.mid)
       for (const [b, rb] of found.others) if (meets(ra, rb)) problems.push(`${a} overlaps ${b}`);
   problems.push(...errors);
   if (problems.length) {
