@@ -66,6 +66,13 @@ export const PRESETS: readonly Preset[] = [
     blurb: "Four complete districts win, and there is more cash in the deck.",
     art: "cash-5",
   },
+];
+
+/**
+ * Rulesets that still exist, so an old room can name them, but get no card (#233): the 5-wilds game
+ * is built with the tune controls, and pricier upgrades is an Advanced setting.
+ */
+export const UNLISTED: readonly Preset[] = [
   {
     id: "upgrade-rent-up",
     name: "Pricier upgrades",
@@ -100,4 +107,4 @@ export const PRESET_GROUPS: readonly { title: string; presets: readonly Preset[]
 
 /** The preset for a ruleset id; a ruleset with no card still gets a name. */
 export const presetFor = (id: string): Preset =>
-  PRESETS.find((p) => p.id === id) ?? { id, name: id, blurb: "", art: "" };
+  [...PRESETS, ...UNLISTED].find((p) => p.id === id) ?? { id, name: id, blurb: "", art: "" };

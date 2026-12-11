@@ -3,15 +3,12 @@ import { loadRuleset } from "@bull-city-blocks/engine";
 import type { ClientMessage } from "@bull-city-blocks/room";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { AddBots } from "./AddBots";
-import { differences, resolveRules, withDeckDefaults } from "./config-form";
-import { connect, getContent, listRulesets, savedToken } from "./connection";
+import { differences, resolveRules } from "./config-form";
+import { connect, getContent, listRulesets } from "./connection";
 import { canConfigure, initialState, reduce } from "./lobby-state";
 import { rememberedName, rememberName } from "./player-name";
-import { presetFor } from "./presets";
 import { RenameSeat } from "./RenameSeat";
-import { RulesPanel } from "./RulesPanel";
 import { RulesScreen } from "./RulesScreen";
-import { changesFrom, gameSentence } from "./rules-summary";
 import { Table } from "./Table";
 import "./lobby.css";
 
@@ -24,7 +21,6 @@ function Lobby({ room, name }: { room: string; name: string }) {
   const [state, dispatch] = useReducer(reduce, initialState);
   const [rulesets, setRulesets] = useState<Awaited<ReturnType<typeof listRulesets>>>([]);
   const [content, setContent] = useState<Content | null>(null);
-  const [rulesOpen, setRulesOpen] = useState(false);
   const conn = useRef<ReturnType<typeof connect> | null>(null);
   useEffect(() => {
     conn.current = connect(room, name, dispatch);
@@ -42,16 +38,6 @@ function Lobby({ room, name }: { room: string; name: string }) {
   const changes =
     content && baseRules.ok && rules?.ok ? differences(rules.value, baseRules.value, content) : [];
 
-  // #185: what differs from the chosen preset, and the room's rules in a sentence.
-  const preset = lobby && loadRuleset(lobby.ruleset, rulesets);
-  const fromPreset =
-    content && lobby && preset?.ok
-      ? changesFrom(withDeckDefaults(preset.value, content), lobby.overrides).map(
-          (c) => `${c.label}: ${c.was} → ${c.now}`,
-        )
-      : [];
-  const sentence = rules?.ok && lobby ? gameSentence(rules.value, lobby.clock) : "";
-  const showRules = rulesOpen && !!content && !!lobby && !lobby.started;
   const started = lobby?.started ?? false;
 
   return (
@@ -73,10 +59,9 @@ function Lobby({ room, name }: { room: string; name: string }) {
       {state.status !== "open" && (
         <p className="status">{state.status === "closed" ? "This room is gone." : "Connecting…"}</p>
       )}
-      {state.error && !showRules && <p className="error">{state.error}</p>}
-      {lobby && !started && !showRules && (
+      {lobby && !started && (
         <div className="lobby">
-          <section aria-labelledby="seats-h">
+          <section className="seats-card" aria-labelledby="seats-h">
             <header className="seats-head">
               <h2 id="seats-h">Seats ({lobby.seats.length}/10)</h2>
               {host && <AddBots disabled={lobby.seats.length >= 10} send={send} />}
@@ -109,16 +94,23 @@ function Lobby({ room, name }: { room: string; name: string }) {
               ))}
             </ul>
           </section>
-          <div className="lobby-side">
-            <RulesPanel
-              presetName={presetFor(lobby.ruleset).name}
-              sentence={sentence}
-              changes={fromPreset}
+          {content ? (
+            <RulesScreen
+              files={rulesets}
+              content={content}
+              ruleset={lobby.ruleset}
+              overrides={lobby.overrides}
+              clock={lobby.clock}
               host={host}
-              onOpen={() => setRulesOpen(true)}
+              error={state.error}
+              onConfigure={(c) => send({ type: "configure", ...c })}
             />
+          ) : (
+            <p className="status rules-panel">Loading the rules…</p>
+          )}
+          <section className="start-bar" aria-label="Start">
             {host ? (
-              <section className="controls">
+              <>
                 <button
                   type="button"
                   className="primary start"
@@ -127,26 +119,17 @@ function Lobby({ room, name }: { room: string; name: string }) {
                 >
                   Start game
                 </button>
-              </section>
+                {lobby.seats.length < 2 && (
+                  <p>Add a bot or invite someone: a game needs 2 seats.</p>
+                )}
+              </>
             ) : (
               <p className="status">Waiting for the host to start the game…</p>
             )}
-          </div>
+          </section>
         </div>
       )}
-      {showRules && content && lobby && (
-        <RulesScreen
-          files={rulesets}
-          content={content}
-          ruleset={lobby.ruleset}
-          overrides={lobby.overrides}
-          clock={lobby.clock}
-          host={host}
-          error={state.error}
-          onConfigure={(c) => send({ type: "configure", ...c })}
-          onClose={() => setRulesOpen(false)}
-        />
-      )}
+      {state.error && !(lobby && content && !started) && <p className="error">{state.error}</p>}
       {lobby && started && state.game && (
         <Table
           state={{ ...state, game: state.game, lobby }}

@@ -1,6 +1,6 @@
 /* Lobby, rules panel, rules editor and game over (#60) */
 .page:has(.lobby, .game-over, .editor) {
-  max-width: 64rem;
+  max-width: 80rem;
 }
 .room-head {
   display: flex;
@@ -36,16 +36,36 @@
   overflow-wrap: anywhere;
 }
 
-/* Seats and rules side by side on wide screens */
+/* Seats beside the rules on a laptop, stacked on a phone; Start stays in reach (#233) */
 .lobby {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
 }
 @media (min-width: 900px) {
   .lobby {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-areas: "seats rules" "start rules";
+    grid-template-rows: auto 1fr;
     align-items: start;
   }
+  .seats-card {
+    grid-area: seats;
+  }
+  .lobby > .rules-panel {
+    grid-area: rules;
+  }
+  .start-bar {
+    grid-area: start;
+  }
+}
+.seats-card,
+.rules-panel {
+  padding: var(--space-md);
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-1);
 }
 .seats-head {
   display: flex;
@@ -53,14 +73,17 @@
   align-items: center;
   gap: var(--space-xs);
 }
-.seats-head h2 {
+.seats-head h2,
+.rules-panel h2 {
   flex: 1 1 auto;
   margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
 }
 .seats {
   display: grid;
   gap: var(--space-sm);
-  margin: var(--space-sm) 0;
+  margin: var(--space-sm) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -70,11 +93,10 @@
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--tertiary);
+  border: 2px solid var(--line);
+  border-left: 6px solid var(--tertiary);
   border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-1);
+  background: var(--surface);
 }
 .seats li.is-bot {
   border-left-color: var(--primary);
@@ -85,96 +107,30 @@
 .seats li.seat button {
   margin-left: auto;
 }
-
-.rules-panel {
-  padding: var(--space-md);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-1);
+.start-bar {
+  display: grid;
+  gap: var(--space-xs);
 }
-.rules-panel header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-.rules-panel h2 {
+.start-bar p {
   margin: 0;
-  font-size: 1.2rem;
-}
-.rules-panel dl {
-  margin: var(--space-sm) 0;
-}
-.rule {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-xs) var(--space-md);
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--line);
-}
-.rule dt {
   color: var(--on-surface-muted);
 }
-.rule dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  text-align: right;
-}
-.rule.differs dd {
-  color: var(--primary);
-  font-weight: 600;
-}
-.rule .badge {
-  display: inline-block;
-  margin-left: var(--space-xs);
-  font-family: var(--font-body, inherit);
-  font-size: 0.7rem;
-}
-.lobby-side .controls {
-  margin-top: var(--space-md);
-}
-.lobby-side .start {
-  display: block;
+.start-bar .start {
   width: 100%;
-  margin: var(--space-sm) 0 0;
+  min-height: var(--tap);
+  margin: 0;
   font-size: 1.2rem;
 }
-
-/* The rules editor: collapsible cards */
-.editor details.section {
-  margin: var(--space-sm) 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-1);
-}
-.editor details.section > summary {
-  min-height: var(--tap);
-  padding: 0 var(--space-md);
-  display: flex;
-  align-items: center;
-  font-weight: 700;
-  cursor: pointer;
-}
-.editor details.section > summary::first-letter {
-  text-transform: uppercase;
-}
-.editor details.section[open] > summary {
-  border-bottom: 1px solid var(--line);
-}
-.editor details.section > :not(summary) {
-  margin-right: var(--space-md);
-  margin-left: var(--space-md);
-}
-.editor table {
-  margin-bottom: var(--space-sm);
-}
-.editor thead,
-.editor tbody tr:nth-child(even) {
-  background: var(--surface-sunken);
+@media (max-width: 899px) {
+  .start-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 calc(-1 * var(--space-md));
+    padding: var(--space-sm) var(--space-md);
+    border-top: 2px solid var(--outline);
+    background: var(--surface);
+  }
 }
 
 /* Game over */
@@ -189,31 +145,22 @@
 }
 
 /* The rules screen (#185): presets, plain-language controls, "Your game" */
-.page:has(.rules-screen) {
-  max-width: 80rem;
-}
-.rules-screen h1 {
-  margin: 0;
-  font-family: var(--font-display);
-}
-.rules-screen header p {
+.rules-panel header p {
   margin: 0 0 var(--space-md);
   color: var(--on-surface-muted);
 }
-.rules-screen h2 {
+.rs-sub {
   margin: var(--space-md) 0 var(--space-sm);
+  font-family: var(--font-display);
   font-size: 1.1rem;
 }
-.rs-grid {
+.rs-body,
+.rs-main,
+.rs-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-md);
-}
-@media (min-width: 900px) {
-  .rs-grid {
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    align-items: start;
-  }
+  gap: var(--space-sm);
+  min-width: 0;
 }
 .presets {
   display: grid;
@@ -227,7 +174,7 @@
   align-items: flex-start;
   gap: var(--space-xs);
   padding: var(--space-sm);
-  border: 2px solid var(--line);
+  border: 2px solid var(--outline);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
   color: var(--on-surface);
@@ -282,12 +229,8 @@
 }
 .tune {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: var(--space-sm);
-}
-@media (min-width: 700px) {
-  .tune {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 .tune-row {
   display: flex;
@@ -325,8 +268,8 @@
   border: 2px solid var(--outline);
   border-radius: var(--radius-md);
 }
-.rules-screen .tune-row .stepper button,
-.rules-screen .tune-row .stepper input {
+.rules-panel .tune-row .stepper button,
+.rules-panel .tune-row .stepper input {
   min-width: var(--tap);
   min-height: var(--tap);
   border: 0;
@@ -335,13 +278,13 @@
   font-weight: 700;
   text-align: center;
 }
-.rules-screen .tune-row .stepper input {
+.rules-panel .tune-row .stepper input {
   width: 3rem;
   min-width: 0;
   font-family: var(--font-mono);
   appearance: textfield;
 }
-.rules-screen .tune-row .switch {
+.rules-panel .tune-row .switch {
   position: relative;
   flex: none;
   width: 3.5rem;
@@ -352,7 +295,7 @@
   appearance: none;
   cursor: pointer;
 }
-.rules-screen .tune-row .switch::before {
+.rules-panel .tune-row .switch::before {
   content: "";
   position: absolute;
   inset: 0.6rem 0;
@@ -360,7 +303,7 @@
   border-radius: 1rem;
   background: var(--surface-sunken);
 }
-.rules-screen .tune-row .switch::after {
+.rules-panel .tune-row .switch::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -372,13 +315,13 @@
   background: var(--surface-raised);
   transform: translateY(-50%);
 }
-.rules-screen .tune-row .switch:checked::before {
+.rules-panel .tune-row .switch:checked::before {
   background: var(--tertiary);
 }
-.rules-screen .tune-row .switch:checked::after {
+.rules-panel .tune-row .switch:checked::after {
   left: calc(100% - 1.7rem);
 }
-.rules-screen .tune-row .switch:focus-visible {
+.rules-panel .tune-row .switch:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
@@ -399,7 +342,7 @@
   background: var(--surface);
   font-weight: 700;
 }
-.rules-screen .tune-row .two-way input {
+.rules-panel .tune-row .two-way input {
   position: absolute;
   opacity: 0;
 }
@@ -418,10 +361,7 @@
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
 }
-.your-game h2 {
-  margin-top: 0;
-}
-.your-game h3 {
+.your-game h4 {
   margin: var(--space-sm) 0 var(--space-xs);
   font-size: 0.85rem;
   color: var(--on-surface-muted);
@@ -445,7 +385,7 @@
 .your-game .chip i {
   font-weight: 400;
 }
-.rules-screen .your-game .chip button {
+.rules-panel .your-game .chip button {
   min-width: var(--tap);
   min-height: var(--tap);
   border: 0;
@@ -453,23 +393,11 @@
   color: inherit;
   font-size: 1.2rem;
 }
-.rs-side {
-  display: grid;
-  gap: var(--space-sm);
-}
-.rules-screen .rs-side .section > summary small {
+.rules-panel .rs-side .section > summary small {
   display: block;
   margin-left: var(--space-sm);
   color: var(--on-surface-muted);
   font-weight: 400;
-}
-.rs-buttons {
-  display: flex;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
-}
-.rs-buttons .primary {
-  flex: 1.4;
 }
 @media (max-width: 899px) {
   .presets {
@@ -484,18 +412,127 @@
     width: 11rem;
     scroll-snap-align: start;
   }
-  .rs-buttons {
-    position: sticky;
-    bottom: 0;
-    margin: var(--space-md) calc(-1 * var(--space-md)) 0;
-    padding: var(--space-sm) var(--space-md);
-    border-top: 2px solid var(--line);
-    background: var(--surface);
-  }
-  .rs-buttons button {
-    flex: 1;
-  }
-  .rs-buttons .primary {
-    flex: 1.6;
-  }
+}
+
+/* Foldable rules sections, and Advanced in the same friendly rows as "Tune it" (#233) */
+.fold > summary,
+.editor details.section > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--tap);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fold > summary::marker,
+.editor details.section > summary::marker {
+  color: var(--primary);
+}
+.fold > summary:focus-visible,
+.editor details.section > summary:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.fold-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  min-width: 0;
+  padding-bottom: var(--space-sm);
+}
+.editor details.section {
+  margin: var(--space-sm) 0;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+.editor details.section > summary {
+  padding: 0 var(--space-md);
+  font-size: 1rem;
+}
+.editor details.section > .tune {
+  margin: var(--space-sm) var(--space-md) var(--space-md);
+}
+.adv-input {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-xs);
+}
+.unlimited {
+  color: var(--on-surface-muted);
+  font-size: 0.85rem;
+}
+.deck-field {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.deck-field small {
+  color: var(--on-surface-muted);
+  font-size: 0.75rem;
+}
+.editor .tune-row {
+  flex-wrap: wrap;
+}
+.rules-panel .editor .stepper button,
+.rules-panel .editor .stepper input {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 0;
+  background: var(--surface);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+}
+.rules-panel .editor .stepper input {
+  width: 3.2rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  appearance: textfield;
+}
+.rules-panel .editor .stepper :disabled {
+  opacity: 0.45;
+}
+.rules-panel .editor .switch {
+  position: relative;
+  flex: none;
+  width: 3.5rem;
+  height: var(--tap);
+  margin: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+.rules-panel .editor .switch::before {
+  content: "";
+  position: absolute;
+  inset: 0.6rem 0;
+  border: 2px solid var(--outline);
+  border-radius: 1rem;
+  background: var(--surface-sunken);
+}
+.rules-panel .editor .switch::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.3rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  transform: translateY(-50%);
+}
+.rules-panel .editor .switch:checked::before {
+  background: var(--tertiary);
+}
+.rules-panel .editor .switch:checked::after {
+  left: calc(100% - 1.7rem);
+}
+.rules-panel .editor .switch:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }

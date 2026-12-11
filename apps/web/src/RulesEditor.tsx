@@ -12,6 +12,7 @@ import {
   valueAt,
   withDeckDefaults,
 } from "./config-form";
+import { Stepper, Switch } from "./tune";
 
 type Overrides = Record<string, unknown>;
 
@@ -81,31 +82,24 @@ export function RulesEditor(props: { files: readonly unknown[]; content: Content
   const resolved = resolveRules(props.files, props.d.ruleset, draft);
   const rows = deckRows(props.content, resolved.ok ? resolved.value : parent.value);
   const num = (path: string, label: string, disabled = false, min = 0) => (
-    <input
-      type="number"
-      aria-label={label}
+    <Stepper
+      label={label}
       min={min}
       disabled={disabled}
-      value={String(current(path) ?? "")}
-      onChange={(e) => edit(path, e.target.value === "" ? null : Number(e.target.value))}
+      value={current(path)}
+      onChange={(v) => edit(path, v)}
     />
   );
   const input = (f: Field) => {
     const value = current(f.path);
+    const label = `${fieldLabel(f.path)} (advanced)`;
     if (f.kind === "boolean")
-      return (
-        <input
-          type="checkbox"
-          aria-label={`${fieldLabel(f.path)} (advanced)`}
-          checked={value === true}
-          onChange={(e) => edit(f.path, e.target.checked)}
-        />
-      );
+      return <Switch label={label} checked={value === true} onChange={(on) => edit(f.path, on)} />;
     return (
-      <>
-        {num(f.path, `${fieldLabel(f.path)} (advanced)`, f.nullable && value === null, f.min)}
+      <span className="adv-input">
+        {num(f.path, label, f.nullable && value === null, f.min)}
         {f.nullable && (
-          <label>
+          <label className="unlimited">
             <input
               type="checkbox"
               checked={value === null}
@@ -114,7 +108,7 @@ export function RulesEditor(props: { files: readonly unknown[]; content: Content
             unlimited
           </label>
         )}
-      </>
+      </span>
     );
   };
   const fields = formFields(parent.value);
@@ -125,52 +119,70 @@ export function RulesEditor(props: { files: readonly unknown[]; content: Content
       </summary>
       <div className="editor">
         {SECTIONS.map((section) => (
-          <details key={section} className="section" open>
+          <details key={section} className="section">
             <summary>{section}</summary>
-            {fields
-              .filter((f) => f.section === section)
-              .map((f) => (
-                <div key={f.path} className={f.path in draft ? "row changed" : "row"}>
-                  <span>{fieldLabel(f.path)}</span> {input(f)}
-                </div>
-              ))}
+            <div className="tune">
+              {fields
+                .filter((f) => f.section === section)
+                .map((f) => (
+                  <div key={f.path} className={f.path in draft ? "tune-row changed" : "tune-row"}>
+                    <div className="tune-text">
+                      <span>{fieldLabel(f.path)}</span>
+                    </div>
+                    {input(f)}
+                  </div>
+                ))}
+            </div>
           </details>
         ))}
         <details className="section">
           <summary>Deck: card copies and values</summary>
-          <table>
-            <tbody>
-              {rows.cards.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.name}</td>
-                  <td>{c.kind}</td>
-                  <td>× {num(`deck.counts.${c.id}`, `${c.name} copies`, !c.countEditable)}</td>
-                  <td>$ {num(`deck.values.${c.id}`, `${c.name} value`)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="tune">
+            {rows.cards.map((c) => (
+              <div key={c.id} className="tune-row">
+                <div className="tune-text">
+                  <span>{c.name}</span>
+                  <small>{c.kind}</small>
+                </div>
+                <div className="deck-field">
+                  <small>Copies</small>
+                  {num(`deck.counts.${c.id}`, `${c.name} copies`, !c.countEditable)}
+                </div>
+                <div className="deck-field">
+                  <small>Value $</small>
+                  {num(`deck.values.${c.id}`, `${c.name} value`)}
+                </div>
+              </div>
+            ))}
+          </div>
         </details>
         <details className="section">
           <summary>District rent ladders</summary>
-          {rows.districts.map((d) => (
-            <div key={d.id} className="row">
-              <span>{d.name}</span>{" "}
-              {d.rent.map((step, i) => (
-                <input
-                  // biome-ignore lint/suspicious/noArrayIndexKey: a ladder's steps are fixed by its set size
-                  key={i}
-                  type="number"
-                  aria-label={`${d.name} rent with ${i + 1} cards`}
-                  min={0}
-                  value={step}
-                  onChange={(e) =>
-                    edit(`deck.rent.${d.id}`, d.rent.with(i, Number(e.target.value)))
-                  }
-                />
-              ))}
-            </div>
-          ))}
+          <div className="tune">
+            {rows.districts.map((d) => (
+              <div key={d.id} className="tune-row">
+                <div className="tune-text">
+                  <span>{d.name}</span>
+                  <small>Rent with 1, 2, 3… cards in the set</small>
+                </div>
+                {d.rent.map((step, i) => (
+                  <div
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a ladder's steps are fixed by its set size
+                    key={i}
+                    className="deck-field"
+                  >
+                    <small>{i + 1}</small>
+                    <Stepper
+                      label={`${d.name} rent with ${i + 1} cards`}
+                      min={0}
+                      value={step}
+                      onChange={(v) => edit(`deck.rent.${d.id}`, d.rent.with(i, v ?? 0))}
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </details>
       </div>
     </details>

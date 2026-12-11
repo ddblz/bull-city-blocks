@@ -86,6 +86,63 @@ export interface TuneProps {
   edit: (pairs: [string, unknown][]) => void;
 }
 
+/** A number with fewer/more buttons: the tune rows and the Advanced rows share it. */
+export function Stepper(props: {
+  label: string;
+  value: unknown;
+  min?: number | undefined;
+  disabled?: boolean;
+  onChange: (v: number | null) => void;
+}) {
+  const { label, value, min, disabled, onChange } = props;
+  return (
+    <span className="stepper">
+      <button
+        type="button"
+        aria-label={`Fewer: ${label}`}
+        disabled={disabled}
+        onClick={() => onChange(Math.max(min ?? 0, Number(value) - 1))}
+      >
+        −
+      </button>
+      <input
+        type="number"
+        aria-label={label}
+        min={min}
+        disabled={disabled}
+        value={String(value ?? "")}
+        onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
+      />
+      <button
+        type="button"
+        aria-label={`More: ${label}`}
+        disabled={disabled}
+        onClick={() => onChange(Number(value) + 1)}
+      >
+        +
+      </button>
+    </span>
+  );
+}
+
+export function Switch(props: {
+  label: string;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <input
+      type="checkbox"
+      role="switch"
+      className="switch"
+      aria-label={props.label}
+      checked={props.checked}
+      aria-checked={props.checked}
+      onChange={(e) => props.onChange(e.target.checked)}
+    />
+  );
+}
+
 /** One row: label, hint, the control, and "Was: …" tinted gold when it differs from the preset. */
 export function TuneRow({ c, ...p }: { c: Control } & TuneProps) {
   const [first = ""] = c.paths;
@@ -109,41 +166,14 @@ export function TuneRow({ c, ...p }: { c: Control } & TuneProps) {
         </small>
       </div>
       {c.kind === "step" && (
-        <span className="stepper">
-          <button
-            type="button"
-            aria-label={`Fewer: ${c.label}`}
-            onClick={() => set(Math.max(c.min ?? 0, Number(value) - 1))}
-          >
-            −
-          </button>
-          <input
-            type="number"
-            aria-label={c.label}
-            min={c.min}
-            value={String(value ?? "")}
-            onChange={(e) => set(e.target.value === "" ? null : Number(e.target.value))}
-          />
-          <button
-            type="button"
-            aria-label={`More: ${c.label}`}
-            onClick={() => set(Number(value) + 1)}
-          >
-            +
-          </button>
-        </span>
-      )}
-      {c.kind === "switch" && (
-        <input
-          type="checkbox"
-          role="switch"
-          className="switch"
-          aria-label={c.label}
-          checked={value === true}
-          aria-checked={value === true}
-          onChange={(e) => set(e.target.checked)}
+        <Stepper
+          label={c.label}
+          min={c.min}
+          value={value}
+          onChange={(v) => set(v === null ? null : v)}
         />
       )}
+      {c.kind === "switch" && <Switch label={c.label} checked={value === true} onChange={set} />}
       {c.kind === "cap" && (
         <fieldset className="two-way">
           <legend className="sr-only">{c.label}</legend>

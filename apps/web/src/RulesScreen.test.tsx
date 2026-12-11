@@ -19,7 +19,6 @@ const files = [base, buildsWin, combo, rodeo];
 
 function setup(over: Partial<Parameters<typeof RulesScreen>[0]> = {}) {
   const onConfigure = vi.fn();
-  const onClose = vi.fn();
   const props = {
     files,
     content,
@@ -28,11 +27,10 @@ function setup(over: Partial<Parameters<typeof RulesScreen>[0]> = {}) {
     clock: false,
     host: true,
     onConfigure,
-    onClose,
     ...over,
   };
   const view = render(<RulesScreen {...props} />);
-  return { onConfigure, onClose, view, props };
+  return { onConfigure, view, props };
 }
 
 it("choosing a preset sets the ruleset and clears overrides (#185)", () => {
@@ -104,15 +102,17 @@ it("guest sees no controls (#185)", () => {
   expect(screen.getByText("Selected")).toBeTruthy();
 });
 
-it("Back to lobby puts the rules back; Use these rules keeps them (#185)", () => {
-  const { onConfigure, onClose, view, props } = setup();
-  view.rerender(<RulesScreen {...props} ruleset="rodeo-cap-4" />);
-  fireEvent.click(screen.getByRole("button", { name: "Use these rules" }));
-  expect(onClose).toHaveBeenCalledTimes(1);
-  expect(onConfigure).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Back to lobby" }));
-  expect(onConfigure).toHaveBeenCalledWith({ ruleset: "base", overrides: {}, clock: false });
-  expect(onClose).toHaveBeenCalledTimes(2);
+it("the panel has no Back or Use-these-rules buttons: edits apply as they are made (#233)", () => {
+  setup();
+  expect(screen.queryByRole("button", { name: "Back to lobby" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Use these rules" })).toBeNull();
+});
+
+it("pricier upgrades and 5 wilds are not offered as cards (#233)", () => {
+  setup();
+  expect(screen.queryByRole("button", { name: /Pricier upgrades/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Wild Rent 5/ })).toBeNull();
+  expect(screen.getByRole("button", { name: /^Cutthroat/ })).toBeTruthy();
 });
 
 it("the recommended card is first and selected for a new room (#218)", () => {
@@ -160,4 +160,21 @@ it("classic keeps districts to win (#228)", () => {
   setup();
   expect((screen.getByLabelText("Districts to win") as HTMLInputElement).value).toBe("3");
   expect(screen.queryByLabelText("Total to win")).toBeNull();
+});
+
+it("each rules section can be folded away, and starts open (#233)", () => {
+  setup();
+  for (const title of ["Start from", "Tune it", "Your game"]) {
+    const details = screen.getByText(title).closest("details") as HTMLDetailsElement;
+    expect(details.open).toBe(true);
+    fireEvent.click(screen.getByText(title));
+  }
+  expect(screen.getByText("Advanced").closest("details")?.open).toBe(false);
+});
+
+it("Advanced uses the same steppers and switches as Tune it (#233)", () => {
+  const { onConfigure } = setup();
+  fireEvent.click(screen.getByRole("button", { name: "More: Hand · limit (advanced)" }));
+  expect(onConfigure).toHaveBeenCalledWith({ overrides: { "hand.limit": 8 } });
+  expect(screen.getAllByRole("switch", { name: /\(advanced\)$/ }).length).toBeGreaterThan(0);
 });
