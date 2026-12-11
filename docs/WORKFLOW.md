@@ -36,6 +36,7 @@ Each PR has exactly one `Closes #N`. The 400-line limit and the review step both
 - **Default: one session per issue.** A cloud session may only push to the branch it was given (for example `claude/<topic>`). `/implement-issue N` works on that branch and opens one PR from it.
 - **Several issues in a row:** start a new session for each. Alternatively, in one session, start a new branch from the latest `origin/main` after each merge (`claude/issue-N-<slug>`), which only works where the environment allows pushing more than one branch.
 - **Never** push to a branch whose PR is merged or closed, and never stack a second issue's commits on a branch. `pnpm flow guard-push` fails in both cases, and `pnpm flow open` runs the same check. `/implement-issue` also stops at the start if the branch already holds commits for another issue.
+- Check the exit code of `pnpm flow guard-push` directly, as in `pnpm flow guard-push && git push -u origin <branch>`. Never pipe it through `tail`, `head` or similar: the pipe returns the last command's status, so a failure is lost and a stale branch can be pushed.
 - **Pushable branches (owner setting):** sessions push to `claude/*` branches. No other pattern is configured, so `/implement-issue` never invents one. If the owner enables more patterns in the cloud environment, record them on this line.
 
 ## 2. Hard guardrails (enforced, not just requested)

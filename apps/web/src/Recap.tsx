@@ -52,9 +52,6 @@ export function RecapPanel(props: {
             </ul>
           </div>
         ))}
-        <button type="button" onClick={props.onClose}>
-          Close
-        </button>
       </section>
     </Dialog>
   );

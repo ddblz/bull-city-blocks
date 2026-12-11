@@ -62,7 +62,6 @@ export function MapPanel(props: {
   return (
     <Dialog label="Neighborhoods" onClose={props.onClose}>
       <section className="map-panel">
-        <h2>Neighborhoods</h2>
         <svg
           className="durham-map"
           viewBox={`0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}`}
@@ -148,9 +147,6 @@ export function MapPanel(props: {
             ))}
           </ul>
         </details>
-        <button type="button" onClick={props.onClose}>
-          Close
-        </button>
       </section>
     </Dialog>
   );

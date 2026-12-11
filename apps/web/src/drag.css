@@ -76,10 +76,11 @@
   color: var(--card-ink);
 }
 .drop-prompt {
+  position: relative;
   /* scrolled into view with room to spare (#155) */
   scroll-margin: var(--space-sm);
   margin: var(--space-sm) 0;
-  padding: var(--space-sm);
+  padding: var(--space-sm) 56px var(--space-sm) var(--space-sm);
   border: 2px solid var(--primary);
   border-radius: var(--radius-lg);
   background: var(--table-wood);

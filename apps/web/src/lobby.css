@@ -315,16 +315,6 @@
   background: var(--surface-raised);
   transform: translateY(-50%);
 }
-.rules-panel .tune-row .switch:checked::before {
-  background: var(--tertiary);
-}
-.rules-panel .tune-row .switch:checked::after {
-  left: calc(100% - 1.7rem);
-}
-.rules-panel .tune-row .switch:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-}
 .two-way {
   display: inline-flex;
   flex: none;
@@ -393,12 +383,6 @@
   color: inherit;
   font-size: 1.2rem;
 }
-.rules-panel .rs-side .section > summary small {
-  display: block;
-  margin-left: var(--space-sm);
-  color: var(--on-surface-muted);
-  font-weight: 400;
-}
 @media (max-width: 899px) {
   .presets {
     display: flex;
@@ -415,8 +399,7 @@
 }
 
 /* Foldable rules sections, and Advanced in the same friendly rows as "Tune it" (#233) */
-.fold > summary,
-.editor details.section > summary {
+.fold > summary {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
@@ -426,12 +409,10 @@
   font-weight: 700;
   cursor: pointer;
 }
-.fold > summary::marker,
-.editor details.section > summary::marker {
+.fold > summary::marker {
   color: var(--primary);
 }
-.fold > summary:focus-visible,
-.editor details.section > summary:focus-visible {
+.fold > summary:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
@@ -449,8 +430,22 @@
   background: var(--surface-raised);
 }
 .editor details.section > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--tap);
   padding: 0 var(--space-md);
+  font-family: var(--font-display);
   font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.editor details.section > summary::marker {
+  color: var(--primary);
+}
+.editor details.section > summary:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 .editor details.section > .tune {
   margin: var(--space-sm) var(--space-md) var(--space-md);
@@ -526,13 +521,22 @@
   background: var(--surface-raised);
   transform: translateY(-50%);
 }
+.rules-panel .tune-row .switch:checked::before,
 .rules-panel .editor .switch:checked::before {
   background: var(--tertiary);
 }
+.rules-panel .tune-row .switch:checked::after,
 .rules-panel .editor .switch:checked::after {
   left: calc(100% - 1.7rem);
 }
+.rules-panel .tune-row .switch:focus-visible,
 .rules-panel .editor .switch:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
+}
+.rules-panel .rs-side .section > summary small {
+  display: block;
+  margin-left: var(--space-sm);
+  color: var(--on-surface-muted);
+  font-weight: 400;
 }

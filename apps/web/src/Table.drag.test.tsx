@@ -153,9 +153,7 @@ describe("dragging a card (#119)", () => {
       prompt.querySelector("button.tile__button:not([disabled])")?.getAttribute("aria-label"),
     ).toMatch(/^Give /);
     fireEvent.click(
-      [...prompt.querySelectorAll("button")].find((x) =>
-        /^Cancel/.test(x.textContent ?? ""),
-      ) as HTMLElement,
+      [...prompt.querySelectorAll("button")].find((x) => x.matches(".sheet__x")) as HTMLElement,
     );
     expect(t.container.querySelector(".drop-prompt")).toBeNull();
     expect(t.sent).toEqual([]);

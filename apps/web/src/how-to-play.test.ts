@@ -4,7 +4,7 @@ import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
 import rodeo from "../../../rulesets/rodeo-cap-4.json" with { type: "json" };
 import { resolveRules } from "./config-form";
-import { baseGuide, howToPlay } from "./how-to-play";
+import { baseGuide, defaultGuide, howToPlay } from "./how-to-play";
 
 const content = (() => {
   const c = parseContent(durham);
@@ -89,5 +89,21 @@ describe("howToPlay (#77)", () => {
     const r = loadRuleset("base", [base]);
     if (!r.ok) throw new Error(r.error);
     expect(baseGuide()).toEqual(howToPlay(r.value, content));
+  });
+});
+
+describe("win-rule sentence (#251)", () => {
+  it("§3.2 combo-win says districts plus builds reach the total, with both tiers", () => {
+    const g = defaultGuide();
+    expect(g.comboWin).toBe(true);
+    expect(g.victory).toBe(
+      "The first to 7 in total (5 at 7 to 10 players) complete districts and builds wins.",
+    );
+    expect(g.victory).not.toMatch(/3 (different |complete )*districts/);
+  });
+  it("§3.2 Classic says 3 complete districts", () => {
+    const g = baseGuide();
+    expect(g.comboWin).toBe(false);
+    expect(g.victory).toBe("The first to complete 3 districts wins.");
   });
 });

@@ -79,8 +79,11 @@ export function Piles(props: {
         {beat && <LayDown beat={beat} view={props.beatView ?? view} />}
       </div>
       {open && (
-        <Dialog label="Discard pile" onClose={() => setOpen(false)}>
-          <h2>Discard pile ({view.discard.length})</h2>
+        <Dialog
+          label="Discard pile"
+          title={`Discard pile (${view.discard.length})`}
+          onClose={() => setOpen(false)}
+        >
           <ul className="pile-list">
             {[...view.discard].reverse().map((id) => (
               <li key={id}>
@@ -88,9 +91,6 @@ export function Piles(props: {
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => setOpen(false)}>
-            Close
-          </button>
         </Dialog>
       )}
     </section>
