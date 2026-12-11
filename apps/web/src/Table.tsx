@@ -141,10 +141,28 @@ export function Table({ state, send, room, link, changes }: Props) {
       setAsking({ card, candidates: droppedOn(dropMoves(card), view, target) });
     }
   };
+  // Why a drop that plays nothing did nothing (#235), shown for a moment and read out.
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(""), 3500);
+    return () => clearTimeout(t);
+  }, [notice]);
+  const drawFirst = !playback.busy && myMove && game.awaiting?.kind === "draw";
+  const missed = (card: string, over: string | null) => {
+    let why = "";
+    if (drawFirst) why = "Draw first";
+    else if (over === "area:play" && view.cards[card]?.kind === "rent")
+      why = rentReason(view.cards[card], view);
+    if (!why) return;
+    setNotice(why);
+    say(why);
+  };
   const { drag, bind, cancel } = useCardDrag(
-    live && laptop && open === null && asking === null,
+    (live || drawFirst) && laptop && open === null && asking === null,
     (card) => dropTargets(dropMoves(card), view),
     dropOn,
+    missed,
   );
   // A drag whose card has left the hand is over (#194).
   const heldCard = drag?.card;
@@ -461,12 +479,21 @@ export function Table({ state, send, room, link, changes }: Props) {
       )}
       {mapOpen && <MapPanel view={view} nameOf={nameOf} onClose={() => setMapOpen(false)} />}
       {drag && !heldGone && <DragGhost drag={drag} view={view} />}
+      {notice && <p className="drop-notice">{notice}</p>}
       <p className="sr-only" role="status" aria-live="polite">
         {said}
       </p>
     </section>
   );
   return <DropContext.Provider value={dropInfo}>{body}</DropContext.Provider>;
+}
+
+/** Why a rent card dropped in the middle has nothing to charge (#235). */
+function rentReason(card: View["cards"][string], view: View): string {
+  const named = "districts" in card && Array.isArray(card.districts) ? card.districts : [];
+  return named.length > 0
+    ? `You need a ${named.map((d: string) => districtName(d, view)).join(" or ")} set to charge rent`
+    : "You need a set to charge rent";
 }
 
 /** Who the game is waiting on, and why. */
