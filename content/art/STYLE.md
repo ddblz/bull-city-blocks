@@ -71,6 +71,23 @@ Each picture must show the features listed for its card.
 | `durham-station-clock` | round clock face with tick marks (no numerals); post; platform canopy |
 | `hayti-gateway` | paired brick pillars; great golden arch with a medallion; paved street |
 
+### Real-place check (issue #253)
+
+Rows checked against public sources. "Unverified" means no source I could read confirmed the feature, so the row and the art are left as they were.
+
+| Card id | Row feature | Status | Source |
+|---|---|---|---|
+| `hill-building` | tall tower | verified (17 stories) | [Wikipedia: Hill Building](https://en.wikipedia.org/wiki/Hill_Building) |
+| `hill-building` | Art Deco styling | verified (Art Deco ornamentation) | same |
+| `hill-building` | stepped crown | unverified | not mentioned in the source above |
+| `hill-building` | vertical piers | unverified | not mentioned in the source above |
+| `hill-building` | gold entrance | unverified | not mentioned in the source above |
+| `hayti-gateway` | paired brick pillars | unverified | no readable source found |
+| `hayti-gateway` | golden arch with medallion | unverified | no readable source found |
+| `hayti-gateway` | paved street | unverified | no readable source found |
+
+Card text in `content/durham.json` is only the name and value for both cards, so it holds no feature claims to check. Neither card uses a business name or logo.
+
 ### Districts
 
 Each district picture also carries its accent colour as a 14 px ground strip along the bottom edge, so no two districts share a look. A sun appears in 2 of the 14.
