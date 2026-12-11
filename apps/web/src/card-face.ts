@@ -95,7 +95,6 @@ export function faceModel(card: Card, view: FaceView): FaceModel {
 
 function faceModelBase(card: Card, view: FaceView): FaceModel {
   const { upgrades, rent } = view.rules;
-  // Upgrades are builds that count toward winning unless the rule is plain districts (§3.2).
   const counts =
     view.rules.win?.require === "districts" || !view.rules.win ? [] : ["Counts toward winning."];
   const base = { kind: card.kind, tag: TAGS[card.kind], name: card.name, value: `$${card.value}` };

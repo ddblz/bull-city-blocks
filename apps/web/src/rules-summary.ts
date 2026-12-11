@@ -52,7 +52,6 @@ export function victoryText(rules: RuleSet, players?: number): string {
   return `The first to ${total} complete districts and builds wins.`;
 }
 
-/** The rules screen's "Victory" row. */
 export const victoryRow = (rules: RuleSet, players?: number) => ({
   label: "Victory",
   value: victoryText(rules, players),
