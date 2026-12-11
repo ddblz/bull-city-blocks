@@ -96,18 +96,19 @@ function setup(card: string) {
   const q = (s: string) => c.querySelector<HTMLElement>(s);
   const qa = (s: string) => [...c.querySelectorAll<HTMLElement>(s)];
   /** The server answers: apply the move for real and show p1 the new state. */
-  const settle = (m: ClientMessage) => {
+  const settle = (m: ClientMessage, log: unknown[] = []) => {
     if (m.type !== "intent") throw new Error("not a move");
     const next = applyMove(game, m.move as never);
     if (!next.ok) throw new Error(String(next.error));
     out.rerender(
       ui({
         ...(state as object),
+        log,
         game: {
           type: "state",
           view: viewFor(next.value.state, "p1"),
           legal: legalMoves(next.value.state, "p1"),
-          entries: [],
+          entries: log,
           awaiting: { seat: 0, kind: "play" },
           clockSeconds: null,
         },
@@ -140,9 +141,10 @@ function setup(card: string) {
     for (let i = 0; i < 8 && sent.length === 0; i++) {
       const open = q("dialog") ?? q(".drop-prompt");
       if (!open) break;
-      const next = [...open.querySelectorAll<HTMLElement>("button:not([disabled])")].find(
-        (b) => !/Cancel|Start over|Show|Hide|Back/.test(b.textContent ?? ""),
-      );
+      const buttons = [...open.querySelectorAll<HTMLElement>("button:not([disabled])")];
+      const next =
+        buttons.find((b) => /^Confirm$/.test(b.textContent ?? "")) ??
+        buttons.find((b) => !/Cancel|Start over|Show|Hide|Back/.test(b.textContent ?? ""));
       if (!next) break;
       fireEvent.click(next);
     }
@@ -251,5 +253,78 @@ describe("the Play button opens the strip (#223)", () => {
     t.press(/^Play$/);
     expect(t.q(".drop-prompt")).not.toBeNull();
     expect(t.q("dialog")).toBeNull();
+  });
+});
+
+describe("player-targeting moves confirm in the strip (#245)", () => {
+  it("target pick does not send move until Confirm", () => {
+    const t = setup("assessment:1:1");
+    t.press(/^Play$/);
+    const target = [...(t.q(".drop-prompt")?.querySelectorAll("button") ?? [])].find(
+      (b) => !/Cancel/.test(b.textContent ?? ""),
+    ) as HTMLElement;
+    fireEvent.click(target);
+    expect(t.sent).toEqual([]);
+    expect(target.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(
+      [...t.qa(".drop-prompt button")].find((b) =>
+        /^Confirm$/.test(b.textContent ?? ""),
+      ) as HTMLElement,
+    );
+    expect(t.sent).toHaveLength(1);
+  });
+
+  it("Cancel sends nothing", () => {
+    const t = setup("assessment:1:1");
+    t.press(/^Play$/);
+    fireEvent.click(
+      [...t.qa(".drop-prompt button")].find(
+        (b) => !/Cancel/.test(b.textContent ?? ""),
+      ) as HTMLElement,
+    );
+    t.cancel();
+    expect(t.sent).toEqual([]);
+    expect(t.q(".drop-prompt")).toBeNull();
+  });
+
+  it("Escape sends nothing", () => {
+    const t = setup("assessment:1:1");
+    t.press(/^Play$/);
+    fireEvent.click(
+      [...t.qa(".drop-prompt button")].find(
+        (b) => !/Cancel/.test(b.textContent ?? ""),
+      ) as HTMLElement,
+    );
+    t.esc();
+    expect(t.sent).toEqual([]);
+  });
+
+  it("swap result card lists given and received cards", () => {
+    const t = setup("swap-meet:1:1");
+    t.press(/^Play$/);
+    t.answer();
+    expect(t.sent).toHaveLength(1);
+    const move = (t.sent[0] as { move: { take: string; give: string } }).move;
+    t.settle(t.sent[0] as ClientMessage, [
+      {
+        seq: 5,
+        seat: 0,
+        event: {
+          type: "actionResolved",
+          attacker: "p1",
+          target: "p2",
+          card: "swap-meet:1:1",
+          cancelled: false,
+          effect: { kind: "swap", take: move.take, give: move.give },
+        },
+      },
+    ]);
+    const card = t.q(".swap-result") as HTMLElement;
+    expect(card).not.toBeNull();
+    expect(card.textContent).toContain("You gave");
+    expect(card.textContent).toContain("Player 2 gave");
+    const dismiss = card.querySelector("button") as HTMLElement;
+    fireEvent.click(dismiss);
+    expect(t.q(".swap-result")).toBeNull();
   });
 });
