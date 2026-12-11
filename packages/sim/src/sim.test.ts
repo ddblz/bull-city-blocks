@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import { computeMetrics, formatMetrics } from "./metrics";
 import { type BatchSpec, runBatch } from "./run";
 
@@ -48,5 +49,15 @@ describe("sim end to end", () => {
   it("rotates bots through the seats", () => {
     expect(games[0]?.bots).toEqual(["greedy", "random", "greedy"]);
     expect(games[1]?.bots).toEqual(["random", "greedy", "random"]);
+  });
+});
+
+describe("leader measure", () => {
+  it("leader measure follows the win condition", () => {
+    const combo = { ...spec(4, 0, 30), rulesetFiles: [base, comboWin], ruleset: "combo-win" };
+    const total = runBatch(combo).flatMap((g) => g.atRound5 ?? []);
+    const districts = runBatch(spec(4, 0, 30)).flatMap((g) => g.atRound5 ?? []);
+    expect(Math.max(...districts)).toBeLessThanOrEqual(3);
+    expect(Math.max(...total)).toBeGreaterThan(Math.max(...districts)); // builds count under total
   });
 });

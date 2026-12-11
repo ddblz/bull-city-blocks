@@ -4,7 +4,7 @@ import { totalValue } from "./card";
 import { districtColor } from "./district-colors";
 import { type HeldSet, holdingsOf } from "./holdings";
 import { MiniSet } from "./Stacks";
-import { districtsDone } from "./table-summary";
+import { winProgress } from "./table-summary";
 import type { View } from "./types";
 
 type Seat = View["players"][number];
@@ -36,8 +36,7 @@ export function Opponents(props: Shared) {
             >
               <strong>{props.nameOf(p.id)}</strong>
               <span>
-                {p.handCount} in hand · ${totalValue(p.bank, view)} · {districtsDone(p, view)}/
-                {view.rules.districtsToWin} sets
+                {p.handCount} in hand · ${totalValue(p.bank, view)} · {winProgress(p, view).detail}
               </span>
               <span className="mini-sets">
                 {p.tableau.map((set) => (
@@ -81,9 +80,7 @@ function Tray({ p, view, nameOf, awaited: awaitedId, changed = [] }: Shared & { 
       <p className="tray__stats">
         <span>{p.handCount} in hand</span>
         <span>${bankTotal} bank</span>
-        <span>
-          {districtsDone(p, view)}/{view.rules.districtsToWin} districts
-        </span>
+        <span>{winProgress(p, view).detail}</span>
       </p>
       <ul className="chips">
         {sets.map((s) => (

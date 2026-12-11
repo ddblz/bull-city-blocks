@@ -7,7 +7,7 @@ import { setId } from "./drop-targets";
 import { holdingsOf } from "./holdings";
 import { seatLayout } from "./seat-layout";
 import { BankPile, SetPile } from "./TableSets";
-import { districtsDone } from "./table-summary";
+import { winProgress } from "./table-summary";
 import type { View } from "./types";
 
 interface Props {
@@ -93,9 +93,7 @@ function Seat(props: {
           ))}
         </span>
         <span>{p.handCount} cards</span>
-        <span>
-          {districtsDone(p, view)}/{view.rules.districtsToWin} sets
-        </span>
+        <span title="Progress toward winning">{winProgress(p, view).detail}</span>
         {props.awaited && <span className="table-seat__tag">their move</span>}
         {p.delayed && <span className="table-seat__tag">delayed</span>}
         <span className="table-seat__bank">

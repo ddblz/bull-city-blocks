@@ -52,8 +52,9 @@ export function highlight(view: View, builds: readonly Build[], winner: string |
   const districts = [
     ...new Set(player.tableau.filter((s) => isComplete(s, view)).map((s) => s.district)),
   ];
-  return {
-    districts,
-    builds: builds.filter((b) => b.player === player.id && districts.includes(b.district)),
-  };
+  const mine = builds.filter((b) => b.player === player.id);
+  // "total": a build counts wherever it sits (SPEC §3.2), so every one of the winner's builds shows.
+  const counted =
+    view.rules.win?.require === "total" ? mine : mine.filter((b) => districts.includes(b.district));
+  return { districts, builds: counted };
 }

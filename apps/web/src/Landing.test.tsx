@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { artUrl } from "./card-art";
-import { baseGuide } from "./how-to-play";
+import { defaultGuide } from "./how-to-play";
 import { Landing, Sticker } from "./Landing";
 import { HERO_CARDS, landingCard, landingPicture } from "./landing-art";
 
@@ -45,12 +45,12 @@ it("a valid link joins the room, and the field has a label (#131)", () => {
 });
 
 it("the steps show the ruleset numbers (#131)", () => {
-  const g = baseGuide();
+  const g = defaultGuide();
   const { container } = render(<Landing />);
   const steps = text(container.querySelector(".steps") as HTMLElement);
   expect(steps).toContain(`Draw ${g.draw} cards`);
   expect(steps).toContain(`up to ${g.plays} plays`);
-  expect(steps).toContain(`Finish ${g.districtsToWin} districts`);
+  expect(steps).toContain("Reach the total");
   expect(text(container.querySelector(".ways") as HTMLElement)).toContain(
     `${g.players.min} to ${g.players.max} players`,
   );
@@ -64,7 +64,7 @@ it("hero renders card art from the art registry (#183)", () => {
 });
 
 it("district strip lists all 14 districts (#183)", () => {
-  const g = baseGuide();
+  const g = defaultGuide();
   const { container } = render(<Landing />);
   const tiles = [...container.querySelectorAll(".district-strip li")];
   expect(tiles).toHaveLength(14);

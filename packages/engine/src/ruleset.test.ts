@@ -10,11 +10,6 @@ import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" wit
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
 import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
-import comboWin3 from "../../../rulesets/combo-win-3.json" with { type: "json" };
-import comboWin4 from "../../../rulesets/combo-win-4.json" with { type: "json" };
-import comboWin5 from "../../../rulesets/combo-win-5.json" with { type: "json" };
-import comboWin6 from "../../../rulesets/combo-win-6.json" with { type: "json" };
-import comboWin7 from "../../../rulesets/combo-win-7.json" with { type: "json" };
 import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
 import familyTable from "../../../rulesets/family-table.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
@@ -22,7 +17,7 @@ import slowBurn from "../../../rulesets/slow-burn.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
 import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { createGame } from "./create-game";
-import { DEFAULT_WIN_TOTAL, loadRuleset } from "./ruleset";
+import { DEFAULT_WIN_TOTAL, loadRuleset, winTotal } from "./ruleset";
 import { baseJson, baseRules, durhamContent, rules } from "./test-content";
 
 const files = [
@@ -102,17 +97,24 @@ describe("rulesets/base.json", () => {
     expect(loadRuleset("combo-win", [baseJson, comboWin]).ok).toBe(true);
   });
 
-  it.each([
-    [3, comboWin3],
-    [4, comboWin4],
-    [5, comboWin5],
-    [6, comboWin6],
-    [7, comboWin7],
-  ])("combo-win-%i overrides only win.total", (t, sweep) => {
-    expect(sweep.extends).toBe("combo-win");
-    expect(sweep.overrides).toEqual({ "win.total": t });
-    const loaded = loadRuleset(`combo-win-${t}`, [baseJson, comboWin, sweep]);
-    expect(loaded.ok && loaded.value.win.total).toBe(t);
+  it("§3.2 totalByPlayers falls back to win.total", () => {
+    const win = {
+      require: "total" as const,
+      buildsToWin: 3,
+      total: 7,
+      totalByPlayers: [{ players: [7, 10] as [number, number], total: 5 }],
+    };
+    expect([2, 6, 7, 10].map((n) => winTotal(win, n))).toEqual([7, 7, 5, 5]);
+    expect(winTotal({ require: "total", buildsToWin: 3 }, 4)).toBe(DEFAULT_WIN_TOTAL);
+  });
+
+  it("§3.2 combo-win: 7 at 2–6 players, 5 at 7–10", () => {
+    const { win } = (
+      loadRuleset("combo-win", [baseJson, comboWin]) as {
+        value: { win: Parameters<typeof winTotal>[0] };
+      }
+    ).value;
+    expect([2, 6, 7, 10].map((n) => winTotal(win, n))).toEqual([7, 7, 5, 5]);
   });
 
   it("§4.3 upgrades.onIncomplete defaults to false", () => {

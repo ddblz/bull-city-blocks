@@ -1,5 +1,5 @@
 import { greedy, type Policy, playGame, random } from "@bull-city-blocks/bots";
-import { completeDistricts, loadRuleset, parseContent } from "@bull-city-blocks/engine";
+import { loadRuleset, parseContent, winProgress } from "@bull-city-blocks/engine";
 
 export const BOTS: Record<string, Policy> = { greedy, random };
 
@@ -15,7 +15,7 @@ export interface GameSummary {
   bots: string[];
   /** Per seat: the card ids (not instances) played for their effect. */
   played: string[][];
-  /** Per seat: complete districts when round 5 ended, or null if the game ended first. */
+  /** Per seat: progress toward the ruleset's win condition (winProgress) when round 5 ended, or null if the game ended first. */
   atRound5: number[] | null;
 }
 
@@ -67,7 +67,7 @@ export function runBatch(spec: BatchSpec): GameSummary[] {
         }
         reshuffles += events.filter((e) => e.type === "deckReshuffled").length;
         if (atRound5 === null && state.round > 5)
-          atRound5 = state.players.map((p) => completeDistricts(state, p.id).size);
+          atRound5 = state.players.map((p) => winProgress(state, p.id));
       },
     );
     out.push({

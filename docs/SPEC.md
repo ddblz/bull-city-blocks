@@ -44,7 +44,7 @@ Every number in **bold** is a ruleset parameter and can be changed by a variant.
    - Play a Landmark or Icon onto one of your complete districts (§3.5).
    You may also **rearrange your wild properties** during your turn. This is free and does not count as a play. Each wild can be moved once per turn.
 3. **Discard:** if you have more than **7** cards in hand, discard down to **7**.
-4. **Win check:** if you have **3** complete districts at any moment, you win immediately, even during another player's turn. They must be 3 *different* districts: two complete sets of the same district count once.
+4. **Win check:** if you have **3** complete districts at any moment, you win immediately, even during another player's turn. They must be 3 *different* districts: two complete sets of the same district count once. This is the **Classic** rule (`base`). The recommended ruleset, `combo-win` (§5), wins on a total of complete districts plus builds instead, and new rooms start on it; the table shows each player's progress as "n/T" with its districts and builds.
 
 ### 3.3 Running out of cards
 When the draw pile is empty, shuffle the discard pile to form a new draw pile. If both are empty, draw as many cards as are available.
@@ -67,7 +67,7 @@ When the draw pile is empty, shuffle the discard pile to form a new draw pile. I
 - **Landmark** (like a house): played on one of your complete districts, it adds **+3** rent. One per district.
 - **Icon** (like a hotel): played on a complete district that already has a Landmark, it adds **+4** rent. One per district.
 - Transit can't take upgrades.
-- If a district stops being complete, for example because you paid a debt with one of its properties, its upgrades go to your bank as cash at their card value. An Icon whose Landmark leaves the district goes to your bank too.
+- If a district stops being complete, for example because you paid a debt with one of its properties, its upgrades go to your bank as cash at their card value. (`combo-win` keeps them until the set is emptied or taken; Hostile Takeover and Buyout move or remove a set's builds with it, and a build counts toward winning wherever it sits, §5.) An Icon whose Landmark leaves the district goes to your bank too.
 - Extra properties beyond the set size start a second, separate set of that district.
 
 ### 3.6 Responding to actions (Appeal and auto-pass)
@@ -207,13 +207,8 @@ Every variant pull request **must include a simulation report** that compares th
 | `family-table` | No steals or targeted attacks: Hostile Takeover, Buyout, Assessment and Construction Delay removed from the deck (Swap Meet stays, as a trade). Chosen from three options so that stallRate stays under 1% at 2–10 players | `reports/family-table.md` |
 | `builds-win` | Win with 3 **builds** (`win.require: "builds"`, `win.buildsToWin: 3`) instead of 3 complete districts. A build is a Landmark or an Icon on one of your complete districts (a district with both counts 2; two sets of one district count once). It is checked like §3.2 step 4, even during another player's turn. A district that stops being complete loses its builds (§3.5). | `reports/builds-win.md` |
 | `cutthroat` | More steals and bigger hits: 4 Hostile Takeovers per deck copy that cost 1 play instead of 2 (`deck.counts.hostile-takeover: 4`, `actions.hostileTakeover.playCost: 1`), Buyout is free: you don't pay the card value (`actions.buyout.payCardValue: false`), Assessment capped at 8 (`actions.assessment.cap: 8`), 5 Food Truck Rodeos (`deck.counts.food-truck-rodeo: 5`). Same pace as base; more comebacks at 4–10 players. | `reports/cutthroat.md` |
-| `combo-win` | Win when **complete districts + builds ≥ 5** (`win.require: "total"`, `win.total: 5`), checked like §3.2 step 4, even during another player's turn. Each complete district counts 1 and each build (Landmark or Icon) counts 1, so a district with both counts 3; any mix that reaches the total wins. Also `upgrades.onIncomplete: true`: a Landmark or Icon can go on any of your sets (an Icon still needs a Landmark on that set). When a set stops being complete its upgrades **stay**; they go to the bank only when the set is emptied. Builds count wherever they sit (one Landmark and one Icon per district). The rent bonus applies only to complete sets. Base keeps `"districts"` and `false`. | `reports/combo-win.md` |
-| `combo-win-3` | `combo-win` with `win.total: 3` and nothing else changed. Part of the total sweep (#189). | `reports/combo-win-3.md` |
-| `combo-win-4` | `combo-win` with `win.total: 4` and nothing else changed. Part of the total sweep (#189). | `reports/combo-win-4.md` |
-| `combo-win-5` | `combo-win` with `win.total: 5` and nothing else changed. Part of the total sweep (#189). | `reports/combo-win-5.md` |
-| `combo-win-6` | `combo-win` with `win.total: 6` and nothing else changed. Part of the total sweep (#189). | `reports/combo-win-6.md` |
-| `combo-win-7` | `combo-win` with `win.total: 7` and nothing else changed. Part of the total sweep (#189). | `reports/combo-win-7.md` |
-| `combo-win-sweep` | Not a ruleset: the table across T=3 to 7 and the recommended T (7 passes the 2–6 player test). §3 is unchanged. | `reports/combo-win-sweep.md` |
+| `combo-win` | **Recommended** (new rooms start on it; Classic stays as `base`). Win when **complete districts + builds ≥ T** (`win.require: "total"`, `win.total: 7`, `win.totalByPlayers: [{ "players": [7, 10], "total": 5 }]`: T is 7 at 2–6 players and 5 at 7–10; a `totalByPlayers` entry whose range holds the player count wins over `win.total`, which wins over the default 5). T comes from the sweep (#189, `reports/combo-win-sweep.md`): 7 fits 2–6 players (stall rate at most 1.5%, rounds to win -17% to +18% of Classic); at 7–10 it runs +24% to +38% longer, while 5 gives -13% to 0%. Checked like §3.2 step 4, even during another player's turn. Each complete district counts 1 and each build (Landmark or Icon) counts 1, so a district with both counts 3; any mix that reaches the total wins. Also `upgrades.onIncomplete: true`: a Landmark or Icon can go on any of your sets (an Icon still needs a Landmark on that set). When a set stops being complete its upgrades **stay**; they go to the bank only when the set is emptied. Builds count wherever they sit (one Landmark and one Icon per district). The rent bonus applies only to complete sets. Base keeps `"districts"` and `false`. | `reports/combo-win.md` |
+| `combo-win-sweep` | Not a ruleset: the table across T=3 to 7 (the `combo-win-3` to `combo-win-7` files were removed once their reports were kept) and the recommended T (7 passes the 2–6 player test; 5 fits 7–10). §3 is unchanged. | `reports/combo-win-sweep.md` |
 | `quick-dash` | Win with 2 complete districts (`districtsToWin: 2`) instead of 3. The room clock suggestion (45 s turn, 10 s response) is a room setting, not part of the ruleset. | `reports/quick-dash.md` |
 | `slow-burn` | Win with 4 complete districts (`districtsToWin: 4`) and more mid-value cash (`deck.counts.cash-3: 6`, `cash-5: 5`) | `reports/slow-burn.md` |
 
@@ -299,7 +294,7 @@ A value that isn't a plain hostname, or only one of the two variables, fails the
 | Neighborhoods | Added Trinity Park, The Eno, Walltown and Forest Hills, for 14 districts |
 | Player count | 2–10. The deck doubles at 6 or more players |
 | Upgrades | Generic Landmark (house) and Icon (hotel) cards named after Durham landmarks |
-| Win condition | 3 complete districts, for now |
+| Win condition | Recommended `combo-win`: complete districts + builds reach 7 (5 at 7–10 players), from the T sweep (#189, #162). Classic (3 complete districts) stays as `base` and a preset. `quick-dash` and `slow-burn` are Classic-based |
 | Hosting | Free tier only |
 | Turn clock | Optional per room, off by default |
 | Auto-pass | Per-player preference, on by default |

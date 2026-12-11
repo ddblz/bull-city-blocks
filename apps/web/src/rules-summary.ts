@@ -1,4 +1,4 @@
-import type { RuleSet } from "@bull-city-blocks/engine";
+import { type RuleSet, winTotal } from "@bull-city-blocks/engine";
 import { fieldLabel, valueAt } from "./config-form";
 
 /** A setting that differs from the chosen preset, with what the preset has (#185). */
@@ -35,14 +35,32 @@ export const changesFrom = (defaults: RuleSet, overrides: Record<string, unknown
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+/** The win rule in words. With `players` it names the total in force; without, every tier. */
+export function victoryText(rules: RuleSet, players?: number): string {
+  const { win } = rules;
+  if (win.require === "builds")
+    return `The first to ${plural(win.buildsToWin, "build")} on complete districts wins.`;
+  if (win.require === "districts")
+    return `The first to complete ${plural(rules.districtsToWin, "district")} wins.`;
+  const tiers = (win.totalByPlayers ?? [])
+    .map((t) => `${t.total} at ${t.players[0]} to ${t.players[1]} players`)
+    .join(", ");
+  const total =
+    players === undefined
+      ? `${win.total ?? winTotal(win, 0)} in total${tiers && ` (${tiers})`}`
+      : `${winTotal(win, players)} in total`;
+  return `The first to ${total} complete districts and builds wins.`;
+}
+
+/** The rules screen's "Victory" row. */
+export const victoryRow = (rules: RuleSet, players?: number) => ({
+  label: "Victory",
+  value: victoryText(rules, players),
+});
+
 /** "Your game": the room's rules in one short paragraph. */
-export function gameSentence(rules: RuleSet, clock: boolean): string {
-  const win =
-    rules.win.require === "total"
-      ? `The first to ${rules.win.total ?? 5} complete districts and builds in total wins.`
-      : rules.win.require === "builds"
-        ? `The first to ${plural(rules.win.buildsToWin, "build")} on complete districts wins.`
-        : `The first to complete ${plural(rules.districtsToWin, "district")} wins.`;
+export function gameSentence(rules: RuleSet, clock: boolean, players?: number): string {
+  const win = victoryText(rules, players);
   return [
     `${rules.players.min} to ${rules.players.max} players.`,
     `Draw ${rules.draw.perTurn}, play up to ${rules.playsPerTurn}, hand limit ${rules.hand.limit}.`,

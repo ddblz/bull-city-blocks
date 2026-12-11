@@ -2,7 +2,7 @@ import { type CSSProperties, useMemo, useState } from "react";
 import { CardFace } from "./CardFace";
 import { createRoom } from "./connection";
 import { districtColor, districtText } from "./district-colors";
-import { baseGuide } from "./how-to-play";
+import { defaultGuide } from "./how-to-play";
 import {
   HERO_CARDS,
   landingCard,
@@ -55,7 +55,7 @@ export function Sticker({ id, tilt }: { id: string; tilt: number }) {
 }
 
 /** "Collect Durham": the 14 districts as picture tiles. Decorative; one line of text names them. */
-function DistrictStrip({ districts }: { districts: ReturnType<typeof baseGuide>["districts"] }) {
+function DistrictStrip({ districts }: { districts: ReturnType<typeof defaultGuide>["districts"] }) {
   return (
     <section aria-labelledby="collect-h">
       <h2 id="collect-h">Collect Durham</h2>
@@ -81,7 +81,7 @@ function DistrictStrip({ districts }: { districts: ReturnType<typeof baseGuide>[
 
 /** The front door (#77, #131): what the game is, a way to start or join a room, and the way to learn it. */
 export function Landing() {
-  const g = useMemo(baseGuide, []);
+  const g = useMemo(defaultGuide, []);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [name, setName] = useState(rememberedName);
@@ -113,7 +113,10 @@ export function Landing() {
           <h1>Collect Durham, one district at a time.</h1>
           <p className="pitch">
             A quick card game for {g.players.min} to {g.players.max} players. Gather whole
-            districts, charge your friends rent, and finish {g.districtsToWin} complete districts
+            districts, charge your friends rent, and{" "}
+            {g.comboWin
+              ? "reach the total of districts and builds"
+              : `finish ${g.districtsToWin} complete districts`}{" "}
             before anyone else. It plays in your browser, on a phone or a laptop, with a link and no
             sign-in.
           </p>
@@ -182,11 +185,8 @@ export function Landing() {
           </li>
           <li>
             <Sticker id={STEP_ART[2]} tilt={3} />
-            <h3>Finish {g.districtsToWin} districts</h3>
-            <p>
-              The first player to hold {g.districtsToWin} different complete districts wins the
-              game.
-            </p>
+            <h3>{g.comboWin ? "Reach the total" : `Finish ${g.districtsToWin} districts`}</h3>
+            <p>{g.victory}</p>
           </li>
         </ol>
       </section>

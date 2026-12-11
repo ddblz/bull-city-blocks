@@ -1,12 +1,34 @@
 {
   "id": "combo-win",
   "extends": "base",
-  "description": "Win when complete districts plus builds reach 5, and Landmarks and Icons can go on incomplete sets",
-  "hypothesis": "A total of 5 lets a player mix districts and builds (5 districts, 5 builds, or 3 builds and 2 districts), and upgrades on incomplete sets give spare upgrade cards a use. At 2–6 players with T=5, stallRate stays under 10% and is not above base's CI, roundsToWin is higher or the same, and comebackRate is the same.",
+  "description": "Win when complete districts plus builds reach 7 (5 at 7 to 10 players), and Landmarks and Icons can go on incomplete sets",
+  "hypothesis": "A total of 7 at 2–6 players (5 at 7–10) lets a player mix districts and builds, and upgrades on incomplete sets give spare upgrade cards a use. At 2–10 players stallRate stays under 10%, and roundsToWin is within 25% of base's (the sweep, reports/combo-win-sweep.md, found T=7 fits 2–6 players and T=5 fits 7–10).",
   "predictions": [
-    { "metric": "stallRate", "players": [2, 6], "expect": "same" },
-    { "metric": "roundsToWin", "players": [2, 6], "expect": "higher" },
-    { "metric": "comebackRate", "players": [2, 6], "expect": "same" }
+    {
+      "metric": "stallRate",
+      "players": [2, 10],
+      "expect": "same"
+    },
+    {
+      "metric": "roundsToWin",
+      "players": [2, 10],
+      "expect": "same"
+    },
+    {
+      "metric": "comebackRate",
+      "players": [2, 10],
+      "expect": "same"
+    }
   ],
-  "overrides": { "win.require": "total", "win.total": 5, "upgrades.onIncomplete": true }
+  "overrides": {
+    "win.require": "total",
+    "win.total": 7,
+    "win.totalByPlayers": [
+      {
+        "players": [7, 10],
+        "total": 5
+      }
+    ],
+    "upgrades.onIncomplete": true
+  }
 }

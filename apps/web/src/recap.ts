@@ -1,6 +1,6 @@
-import { isComplete } from "./card";
 import { type Context, cardName, describeEvent, type GameEvent } from "./describe-event";
 import { type Category, categorize } from "./recap-category";
+import { winProgress } from "./table-summary";
 import type { HistoryEntry, View } from "./types";
 
 export interface RecapItem {
@@ -124,17 +124,12 @@ export function summarize(
   ];
   if (lost.length) parts.push(`you lost ${lost.join(", ")}`);
   if (received) parts.push(`you received $${received}`);
-  const toWin = view.rules.districtsToWin;
   const leaders = view.players
     .filter((p) => p.id !== viewer)
-    .map((p) => ({
-      p,
-      n: new Set(p.tableau.filter((s) => isComplete(s, view)).map((s) => s.district)).size,
-    }))
-    .filter(({ n }) => n > 0)
-    .sort((a, b) => b.n - a.n)
+    .map((p) => ({ p, w: winProgress(p, view) }))
+    .filter(({ w }) => w.have > 0)
+    .sort((a, b) => b.w.have - a.w.have)
     .slice(0, 3);
-  for (const { p, n } of leaders)
-    parts.push(`${ctx.playerName(p.id)} now has ${n} of ${toWin} complete districts`);
+  for (const { p, w } of leaders) parts.push(`${ctx.playerName(p.id)} now has ${w.toWin}`);
   return parts.join(" · ");
 }
