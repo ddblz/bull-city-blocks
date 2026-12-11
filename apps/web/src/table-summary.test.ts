@@ -208,7 +208,7 @@ describe("win progress (§3.2)", () => {
 
   it("classic progress is districts out of districtsToWin", () => {
     const v = viewWith([set("hayti", ["h1", "h2", "h3"])]);
-    expect(winProgress(v.players[0] as View["players"][number], v).label).toBe("1/3 sets");
+    expect(winProgress(v.players[0] as View["players"][number], v).detail).toBe("1/3 sets");
   });
 
   it("game over names what won", () => {

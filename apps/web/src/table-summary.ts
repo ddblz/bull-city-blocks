@@ -22,59 +22,41 @@ export function setStatus(set: PropertySet, view: View) {
 export const districtsDone = (player: Player, view: View) =>
   new Set(player.tableau.filter((s) => isComplete(s, view)).map((s) => s.district)).size;
 
-/**
- * Progress toward the room's win condition (§3.2), in the same terms the engine uses: complete
- * districts, builds (Landmarks and Icons; under "total" wherever they sit, under "builds" only on
- * complete districts), their count `have`, and the `target` in force for this player count.
- */
+/** Progress toward the room's win condition (§3.2), counted as the engine counts it. */
 export function winProgress(player: Player, view: View) {
-  const { districtsToWin } = view.rules;
   // Saved rooms from before `win` existed have no such field: they play the classic rule.
   const win = view.rules.win ?? { require: "districts" as const, buildsToWin: 3 };
   const done = new Set(player.tableau.filter((s) => isComplete(s, view)).map((s) => s.district));
-  const builds = new Set<string>();
+  const built = new Set<string>();
   for (const set of player.tableau) {
     if (win.require === "builds" && !done.has(set.district)) continue;
-    if (set.landmark) builds.add(`${set.district}:landmark`);
-    if (set.icon) builds.add(`${set.district}:icon`);
+    if (set.landmark) built.add(`${set.district}:landmark`);
+    if (set.icon) built.add(`${set.district}:icon`);
   }
-  const districts = done.size;
-  const have =
-    win.require === "districts"
-      ? districts
-      : win.require === "builds"
-        ? builds.size
-        : districts + builds.size;
-  const target =
-    win.require === "districts"
-      ? districtsToWin
-      : win.require === "builds"
-        ? win.buildsToWin
-        : winTotal(win, view.players.length);
-  const word = win.require === "districts" ? "sets" : win.require === "builds" ? "builds" : "";
-  const parts = `${plural(districts, "district")}, ${plural(builds.size, "build")}`;
+  const [districts, builds] = [done.size, built.size];
+  const [have, target, word] = {
+    districts: [districts, view.rules.districtsToWin, "sets"],
+    builds: [builds, win.buildsToWin, "builds"],
+    total: [districts + builds, winTotal(win, view.players.length), ""],
+  }[win.require] as [number, number, string];
+  const parts = `(${plural(districts, "district")}, ${plural(builds, "build")})`;
   return {
     districts,
-    builds: builds.size,
+    builds,
     have,
     target,
-    label: `${have}/${target}${word && ` ${word}`}`,
     toWin:
-      win.require === "districts"
-        ? `${have} of ${target} complete districts`
-        : `${have} of ${target}${win.require === "total" ? ` (${parts})` : " builds"}`,
-    detail: win.require === "total" ? `${have}/${target} (${parts})` : `${have}/${target} ${word}`,
+      word === "sets" ? `${have} of ${target} complete districts` : `${have} of ${target} ${parts}`,
+    detail: `${have}/${target} ${word || parts}`,
   };
 }
 
 /** What actually won, for the game-over line: "Won with 3 builds and 4 complete districts". */
 export function wonWith(player: Player, view: View): string {
   const w = winProgress(player, view);
-  const districts = plural(w.districts, "complete district");
-  const win = view.rules.win?.require ?? "districts";
-  if (win === "districts") return `Won with ${districts}`;
-  if (win === "builds") return `Won with ${plural(w.builds, "build")}`;
-  return `Won with ${plural(w.builds, "build")} and ${districts}`;
+  const [d, b] = [plural(w.districts, "complete district"), plural(w.builds, "build")];
+  const win = view.rules.win?.require;
+  return `Won with ${win === "builds" ? b : win === "total" ? `${b} and ${d}` : d}`;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
