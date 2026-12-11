@@ -51,6 +51,17 @@ export function winProgress(player: Player, view: View) {
   };
 }
 
+/** What counts toward winning, for a tooltip or a visible label: "Complete districts plus Landmark and Icon builds. 7 wins." */
+export function whatCounts(player: Player, view: View): string {
+  const { target } = winProgress(player, view);
+  const rule = {
+    districts: "Complete districts",
+    builds: "Landmark and Icon builds on complete districts",
+    total: "Complete districts plus Landmark and Icon builds",
+  }[view.rules.win?.require ?? "districts"];
+  return `${rule}. ${target} wins.`;
+}
+
 /** What actually won, for the game-over line: "Won with 3 builds and 4 complete districts". */
 export function wonWith(player: Player, view: View): string {
   const w = winProgress(player, view);
