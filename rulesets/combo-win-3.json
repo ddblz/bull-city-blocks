@@ -1,0 +1,11 @@
+{
+  "id": "combo-win-3",
+  "extends": "combo-win",
+  "description": "combo-win with a total of 3 (complete districts + builds) to win",
+  "hypothesis": "With a total of 3, stallRate stays under 10% and roundsToWin stays within 25% of base's at 2–6 players. The predictions below are the strict version: both metrics are the same as base (confidence intervals overlap). The sweep report applies the 25% test.",
+  "predictions": [
+    { "metric": "stallRate", "players": [2, 6], "expect": "same" },
+    { "metric": "roundsToWin", "players": [2, 6], "expect": "same" }
+  ],
+  "overrides": { "win.total": 3 }
+}

@@ -10,6 +10,11 @@ import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" wit
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
 import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
+import comboWin3 from "../../../rulesets/combo-win-3.json" with { type: "json" };
+import comboWin4 from "../../../rulesets/combo-win-4.json" with { type: "json" };
+import comboWin5 from "../../../rulesets/combo-win-5.json" with { type: "json" };
+import comboWin6 from "../../../rulesets/combo-win-6.json" with { type: "json" };
+import comboWin7 from "../../../rulesets/combo-win-7.json" with { type: "json" };
 import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
 import familyTable from "../../../rulesets/family-table.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
@@ -95,6 +100,19 @@ describe("rulesets/base.json", () => {
     expect(r.win.total).toBeUndefined(); // omitted means DEFAULT_WIN_TOTAL
     expect(DEFAULT_WIN_TOTAL).toBe(5);
     expect(loadRuleset("combo-win", [baseJson, comboWin]).ok).toBe(true);
+  });
+
+  it.each([
+    [3, comboWin3],
+    [4, comboWin4],
+    [5, comboWin5],
+    [6, comboWin6],
+    [7, comboWin7],
+  ])("combo-win-%i overrides only win.total", (t, sweep) => {
+    expect(sweep.extends).toBe("combo-win");
+    expect(sweep.overrides).toEqual({ "win.total": t });
+    const loaded = loadRuleset(`combo-win-${t}`, [baseJson, comboWin, sweep]);
+    expect(loaded.ok && loaded.value.win.total).toBe(t);
   });
 
   it("§4.3 upgrades.onIncomplete defaults to false", () => {
