@@ -87,7 +87,16 @@ export function useCardDrag(
     const at = p.touch ? cardCentre(p.x, p.y) : { x: p.x, y: p.y };
     ghost.style.transform = `translate(${at.x - base.current.x}px, ${at.y - base.current.y}px) translate(-50%, -50%) rotate(-3deg)`;
   };
+  /**
+   * Blocks page scroll once a finger has lifted a card. It is added when the finger goes down, not
+   * when the drag starts: WebKit ignores a `touchmove` listener added after `touchstart`. Before the
+   * long press `moved` is false, so a quick swipe still scrolls.
+   */
+  const stop = useRef((e: TouchEvent) => {
+    if (e.cancelable && press.current?.touch && press.current.moved) e.preventDefault();
+  }).current;
   const end = useCallback(() => {
+    window.removeEventListener("touchmove", stop);
     cancelAnimationFrame(frame.current);
     frame.current = 0;
     clearTimeout(press.current?.timer);
@@ -95,23 +104,20 @@ export function useCardDrag(
     dwell.current = NO_DWELL;
     shown.current = null;
     setDrag(null);
-  }, []);
+  }, [stop]);
+  useEffect(() => () => window.removeEventListener("touchmove", stop), [stop]);
   useEffect(() => {
     if (!drag) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && end();
-    // Once a finger is dragging a card, the page must not scroll under it.
-    const stop = (e: TouchEvent) => e.cancelable && press.current?.touch && e.preventDefault();
     // The drop zones moved: measure them again on the next touch hit test.
     const remeasure = () => {
       if (press.current) press.current.zones = undefined;
     };
     window.addEventListener("keydown", esc);
-    window.addEventListener("touchmove", stop, { passive: false });
     window.addEventListener("scroll", remeasure, true);
     window.addEventListener("resize", remeasure);
     return () => {
       window.removeEventListener("keydown", esc);
-      window.removeEventListener("touchmove", stop);
       window.removeEventListener("scroll", remeasure, true);
       window.removeEventListener("resize", remeasure);
     };
@@ -166,11 +172,13 @@ export function useCardDrag(
         moved: false,
       };
       press.current = p;
-      if (touch)
+      if (touch) {
+        window.addEventListener("touchmove", stop, { passive: false });
         p.timer = setTimeout(() => {
           p.moved = true;
           show(p, p.x, p.y);
         }, LONG_PRESS_MS);
+      }
       e.currentTarget.setPointerCapture?.(e.pointerId);
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
