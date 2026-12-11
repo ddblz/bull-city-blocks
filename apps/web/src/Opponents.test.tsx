@@ -85,3 +85,13 @@ describe("an opponent's turn (#237)", () => {
     expect(container.querySelector(".turn-pill")?.textContent).toBe("their move");
   });
 });
+
+describe("opponent change feedback (#237)", () => {
+  it("a change in their sets does not outline the whole tray (#237)", () => {
+    const { view } = table(() => {});
+    const { container } = render(
+      <Opponents view={view} nameOf={nameOf} awaited={null} changed={["p2:sets", "p2:bank"]} />,
+    );
+    expect(container.querySelector(".tray.is-changed")).toBeNull();
+  });
+});
