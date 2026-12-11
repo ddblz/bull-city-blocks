@@ -1,38 +1,24 @@
-import type { RuleRow } from "./rules-summary";
-
-/** The lobby's "Active match rules" (#60): the room's real rules, each row badged if it differs from base. */
+/** The lobby's rules card (#185): the room's rules in a sentence, and the way into the rules screen. */
 export function RulesPanel(props: {
-  rows: RuleRow[];
-  ruleset: string;
-  clock: boolean;
-  /** Every difference from base, as lines (#39). */
+  presetName: string;
+  sentence: string;
+  /** Every difference from the chosen preset, as lines. */
   changes: string[];
+  host: boolean;
+  onOpen: () => void;
 }) {
   return (
     <section className="rules-panel" aria-labelledby="rules-h">
       <header>
-        <h2 id="rules-h">Active match rules</h2>
-        <span className="tag">{props.ruleset}</span>
+        <h2 id="rules-h">Game rules</h2>
+        <span className="tag">{props.presetName}</span>
       </header>
-      <dl>
-        {props.rows.map((r) => (
-          <div key={r.label} className={r.differs ? "rule differs" : "rule"}>
-            <dt>{r.label}</dt>
-            <dd>
-              {r.value}
-              {r.differs && <span className="badge">differs from base</span>}
-            </dd>
-          </div>
-        ))}
-        <div className="rule">
-          <dt>Clock</dt>
-          <dd>{props.clock ? "On" : "Off"}</dd>
-        </div>
-      </dl>
+      <p>{props.sentence}</p>
       {props.changes.length > 0 && (
-        <details open>
+        <details>
           <summary>
-            {props.changes.length} difference{props.changes.length === 1 ? "" : "s"} from base
+            {props.changes.length} difference{props.changes.length === 1 ? "" : "s"} from{" "}
+            {props.presetName}
           </summary>
           <ul>
             {props.changes.map((line) => (
@@ -41,6 +27,9 @@ export function RulesPanel(props: {
           </ul>
         </details>
       )}
+      <button type="button" onClick={props.onOpen}>
+        {props.host ? "Change the rules" : "See the rules"}
+      </button>
     </section>
   );
 }
