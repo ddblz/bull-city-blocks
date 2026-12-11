@@ -85,7 +85,9 @@ function Seat(props: {
             {props.nameOf(p.id)}
           </button>
         ) : (
-          <strong>{props.nameOf(p.id)}</strong>
+          <strong className={props.awaited ? "plate is-turn" : undefined}>
+            {props.nameOf(p.id)}
+          </strong>
         )}
         <span className="table-seat__backs" aria-hidden="true">
           {[...Array(Math.min(p.handCount, 5)).keys()].map((i) => (
@@ -94,7 +96,7 @@ function Seat(props: {
         </span>
         <span>{p.handCount} cards</span>
         <span title="Progress toward winning">{winProgress(p, view).detail}</span>
-        {props.awaited && <span className="table-seat__tag">their move</span>}
+        {props.awaited && <span className="turn-pill">their move</span>}
         {p.delayed && <span className="table-seat__tag">delayed</span>}
         <span className="table-seat__bank">
           <BankPile bank={bank} view={view} changed={lit("bank")} onOpen={() => setOpen("bank")} />

@@ -95,3 +95,23 @@ describe("picking highlights (#151)", () => {
     ).toBeGreaterThanOrEqual(AA);
   });
 });
+
+describe("turn pill and plate highlight (#237)", () => {
+  it.each([
+    ["light", light],
+    ["dark", dark],
+  ])("the pill and underline read 3:1 against the bar, tray and name plate, %s", (_m, theme) => {
+    for (const ground of ["--surface", "--surface-raised", "--secondary-container"]) {
+      expect(
+        contrast(theme["--primary"] as string, theme[ground] as string),
+      ).toBeGreaterThanOrEqual(3);
+    }
+    // On the felt the pill carries a rim in the felt's own text colour.
+    expect(
+      contrast(theme["--on-felt"] as string, theme["--table-felt"] as string),
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      contrast(theme["--on-primary"] as string, theme["--primary"] as string),
+    ).toBeGreaterThanOrEqual(AA);
+  });
+});

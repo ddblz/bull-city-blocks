@@ -87,6 +87,12 @@ export function Table({ state, send, room, link, changes }: Props) {
   useEffect(() => {
     if (myMove) setTab("table");
   }, [myMove]);
+  // The turn is announced once, when it becomes yours (#237); the pill itself is plain text.
+  const myTurnNo = myMove ? view.turn : null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `say` is stable and only the turn matters.
+  useEffect(() => {
+    if (myTurnNo !== null) say("Your turn");
+  }, [myTurnNo]);
   const awaited = game.awaiting ? (lobby.seats[game.awaiting.seat]?.player ?? null) : null;
   const ctx: Context = {
     viewer: view.viewer,
@@ -318,6 +324,7 @@ export function Table({ state, send, room, link, changes }: Props) {
         game={game}
         status={waitingText(game, view, state.seat, nameOf, seatName)}
         updates={updates}
+        myTurn={myMove}
         onMenu={() => setMenuOpen(true)}
         onLog={() => setLogOpen(true)}
         onMap={() => setMapOpen(true)}
@@ -378,19 +385,14 @@ export function Table({ state, send, room, link, changes }: Props) {
       )}
 
       {me && (
-        <div
-          className={
-            playback.changed.some((c) => c.startsWith(`${view.viewer}:`))
-              ? "mine is-changed"
-              : "mine"
-          }
-        >
+        <div className="mine">
           {felt ? (
             <YourRow
               player={me.id}
               view={view}
               extra={flowButton}
               changed={playback.changed}
+              myTurn={myMove}
               chooserOpen={open !== null}
             />
           ) : (
