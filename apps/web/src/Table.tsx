@@ -1,5 +1,6 @@
 import type { ClientMessage, LobbyView } from "@bull-city-blocks/room";
 import { useEffect, useState } from "react";
+import { BuildsMap } from "./BuildsMap";
 import { MoveButton } from "./Cards";
 import { Chooser, PaymentPanel, ResponsePanel } from "./Choices";
 import { cardLabel, districtName } from "./card";
@@ -225,6 +226,11 @@ export function Table({ state, send, room, link, changes }: Props) {
         <p className="banner winner-banner">
           {winner ? `${winner} wins!` : "Stalled: nobody won before the round limit."}
         </p>
+        <BuildsMap
+          view={view}
+          winner={over.winner === "stall" ? null : (lobby.seats[over.winner]?.player ?? null)}
+          nameOf={nameOf}
+        />
         <p>
           Seed <code>{over.seed}</code> · {over.moves.length} moves
         </p>

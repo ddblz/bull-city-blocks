@@ -1,0 +1,207 @@
+/* End-of-game map (#179): a storybook Durham. Sticker style: warm brown outline, flat colour. */
+.builds-map {
+  --ink: #6b4226;
+  --gold: #d4a017;
+  display: grid;
+  gap: var(--space-md, 1rem);
+  margin-block: var(--space-md, 1rem);
+}
+.builds-scroll {
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  background: #e9dfc4;
+  border: 3px solid var(--ink);
+  /* Phones pan with one finger and pinch to zoom the page. */
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.builds-scroll svg {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+}
+.builds-map .scene .water {
+  fill: none;
+  stroke: #8ec9e8;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.builds-map .scene .water.thin {
+  stroke-width: 6;
+}
+.builds-map .lake {
+  fill: #8ec9e8;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.builds-map .road .edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 15;
+}
+.builds-map .road .fill {
+  fill: none;
+  stroke: #f6ecd0;
+  stroke-width: 9;
+}
+.builds-map .rail {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-dasharray: 2 8;
+}
+.builds-map .trunk {
+  fill: var(--ink);
+}
+.builds-map .leaf {
+  fill: #6aa75d;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.builds-map .house {
+  fill: #e8b894;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.builds-map .area rect:first-child {
+  fill-opacity: 0.25;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
+.builds-map .area.is-won rect:first-child {
+  stroke: var(--gold);
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+.builds-map .area text {
+  font: 700 11px var(--font-body, sans-serif);
+}
+.builds-map .crown {
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.builds-map .route {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+}
+.builds-map .build [role="button"] {
+  cursor: pointer;
+}
+.builds-map .build [role="button"]:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.builds-map .shadow {
+  fill: rgba(28, 28, 24, 0.28);
+}
+.builds-map .frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.builds-map .is-gold .frame {
+  stroke: var(--gold);
+  stroke-width: 5;
+}
+.builds-map .sunburst {
+  fill: rgba(254, 182, 60, 0.35);
+  stroke: var(--gold);
+  stroke-width: 10;
+  stroke-dasharray: 3 7;
+}
+.builds-map .plain {
+  fill: #fcf9f3;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.builds-map .pin-glyph {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.builds-map .tag {
+  text-anchor: middle;
+  font: 700 9px var(--font-body, sans-serif);
+  fill: #1c1c18;
+  stroke: #fff8e6;
+  stroke-width: 3;
+  paint-order: stroke;
+}
+.builds-map .badge,
+.builds-map .order {
+  fill: #1c1c18;
+  stroke: #fff8e6;
+  stroke-width: 1.5;
+}
+.builds-map .is-gold .badge,
+.builds-map .order {
+  fill: var(--gold);
+  stroke: #1c1c18;
+}
+.builds-map .badge-n {
+  text-anchor: middle;
+  font: 700 10px var(--font-body, sans-serif);
+  fill: #fff;
+}
+.builds-map .is-gold .badge-n,
+.builds-map .order + .badge-n {
+  fill: #1c1c18;
+}
+.builds-map .build {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: build-pop 0.45s ease-out both;
+  animation-delay: calc(var(--i) * 0.12s);
+}
+@keyframes build-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+.builds-map[data-still] .build {
+  animation: none;
+}
+.builds-map .picked {
+  margin: 0;
+  font-weight: 600;
+}
+.builds-map .why {
+  margin: 0 0 var(--space-xs);
+}
+.build-list {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.build-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.build-list .thumb {
+  width: 48px;
+  flex: none;
+  border-radius: 6px;
+  border: 2px solid var(--ink, #6b4226);
+}
+@media (max-width: 639px) {
+  /* Drawn larger: the scene keeps a laptop-sized width and scrolls; names come from a tap. */
+  .builds-scroll svg {
+    min-width: 600px;
+  }
+  .builds-map .tag {
+    display: none;
+  }
+}
