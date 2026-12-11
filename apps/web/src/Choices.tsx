@@ -231,9 +231,12 @@ export function PaymentPanel(props: {
   nameOf: (p: string) => string;
   onPlay: Play;
   onMinimize?: (() => void) | undefined;
+  /** The picked cards, kept by the caller so they survive a minimize (#238). */
+  selection?: [string[], (ids: string[]) => void] | undefined;
 }) {
   const { view } = props;
-  const [selected, setSelected] = useState<string[]>([]);
+  const own = useState<string[]>([]);
+  const [selected, setSelected] = props.selection ?? own;
   const pay = payment(selected, props.payable, view);
   const step = view.pending[0];
   const [showHints, setShowHints] = useSuggestions();

@@ -144,4 +144,12 @@ describe("#238 minimizing the payment box", () => {
     expect(onMinimize).toHaveBeenCalledOnce();
     expect(onPlay).not.toHaveBeenCalled();
   });
+  it("keeps the picked cards when the caller owns the selection", () => {
+    const { view, payable } = owing(1, ["cash-1:1:1"]);
+    const props = { payable, view, nameOf: (p: string) => p, onPlay: vi.fn() };
+    const { container } = render(
+      <PaymentPanel {...props} selection={[["cash-1:1:1"], () => {}]} />,
+    );
+    expect(container.querySelector(".banner")?.textContent).toContain("Selected $1");
+  });
 });

@@ -69,6 +69,13 @@ describe("map tiles (#62)", () => {
     expect(at("east-durham").x).toBeGreaterThan(at("downtown").x);
     expect(at("rtp").y).toBeGreaterThan(at("downtown").y);
   });
+
+  it("Brightleaf is west of Downtown and American Tobacco is south of it", () => {
+    const at = (id: string) => TILES.find((t) => t.id === id) as (typeof TILES)[number];
+    expect(at("brightleaf").x).toBeLessThan(at("downtown").x);
+    expect(at("american-tobacco").y).toBeGreaterThan(at("downtown").y);
+    expect(at("transit").y).toBeGreaterThan(at("downtown").y);
+  });
 });
 
 describe("illustrated map (#163)", () => {
@@ -86,6 +93,16 @@ describe("illustrated map (#163)", () => {
       expect(p.x).toBeLessThan(MAP_SIZE.width);
       expect(p.y).toBeGreaterThan(0);
       expect(p.y).toBeLessThan(MAP_SIZE.height);
+    }
+  });
+
+  it("every pin is inside its district's tile", () => {
+    for (const p of PINS) {
+      const t = TILES.find((x) => x.id === p.district) as (typeof TILES)[number];
+      expect(p.x, p.card).toBeGreaterThanOrEqual(t.x);
+      expect(p.x, p.card).toBeLessThanOrEqual(t.x + t.w);
+      expect(p.y, p.card).toBeGreaterThanOrEqual(t.y);
+      expect(p.y, p.card).toBeLessThanOrEqual(t.y + t.h);
     }
   });
 

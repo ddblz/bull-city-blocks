@@ -1,4 +1,4 @@
-import { type Content, loadRuleset } from "@bull-city-blocks/engine";
+import { type Content, DEFAULT_WIN_TOTAL, loadRuleset } from "@bull-city-blocks/engine";
 import { useEffect, useState } from "react";
 import {
   deckRows,
@@ -62,7 +62,11 @@ export function useRulesDraft(props: {
     draft,
     parent,
     defaults,
-    current: (path: string) => (path in draft ? draft[path] : valueAt(defaults, path)),
+    current: (path: string) => {
+      const v = path in draft ? draft[path] : valueAt(defaults, path);
+      // win.total is optional in the schema; the stepper and Advanced both show the default.
+      return path === "win.total" ? (v ?? DEFAULT_WIN_TOTAL) : v;
+    },
     /** Sets several paths at once (a control that owns two settings). */
     editAll: (pairs: [string, unknown][]) =>
       apply(pairs.reduce((o, [path, v]) => setOverride(o, defaults, path, v), draft)),

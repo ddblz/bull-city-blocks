@@ -209,3 +209,9 @@
   z-index: 50;
   pointer-events: none;
 }
+
+/* The player picked in the strip, waiting for Confirm (#245). */
+.drop-prompt button.is-chosen {
+  outline: 3px solid var(--picked-ring);
+  outline-offset: 2px;
+}
