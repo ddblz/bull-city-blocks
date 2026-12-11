@@ -1521,3 +1521,10 @@ dialog.sheet .chooser {
 .your-row .piles.is-compressed.is-scrolling {
   overflow-x: auto;
 }
+
+/* Portrait phone (#261): the middle row keeps room for a pile and its caption, so a tall seat strip (10 seats) cannot push your row over the piles. */
+@media (max-width: 639px) {
+  :root {
+    --middle-min: 6rem;
+  }
+}
