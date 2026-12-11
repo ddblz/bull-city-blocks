@@ -11,6 +11,7 @@ import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with 
 import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
+import slowBurn from "../../../rulesets/slow-burn.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
 import wildRent5 from "../../../rulesets/wild-rent-5.json" with { type: "json" };
 import { createGame } from "./create-game";
@@ -22,6 +23,7 @@ const files = [
   rodeoCap4,
   bigTable,
   quickDash,
+  slowBurn,
   upgradeRentUp,
   wildRent5,
   chained,
@@ -106,6 +108,14 @@ describe("loadRuleset", () => {
     if (!result.ok) throw new Error(result.error);
     expect(result.value.upgrades).toEqual({ landmarkBonus: 5, iconBonus: 7 });
     expect(result.value.hypothesis).toBeTruthy();
+    expect(result.value.predictions).toHaveLength(2);
+  });
+
+  it("§5 slow-burn needs 4 districts and adds cash-3 and cash-5", () => {
+    const result = load("slow-burn");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.districtsToWin).toBe(4);
+    expect(result.value.deck.counts).toEqual({ "cash-3": 6, "cash-5": 5 });
     expect(result.value.predictions).toHaveLength(2);
   });
 

@@ -1,0 +1,11 @@
+{
+  "id": "slow-burn",
+  "extends": "base",
+  "description": "4 complete districts to win, more cash in the deck",
+  "hypothesis": "4 districts to win plus more mid-value cash makes games longer at 2–10 players without stalling: roundsToWin is higher than base by at least 20% and stallRate stays under 1%",
+  "predictions": [
+    { "metric": "roundsToWin", "players": [2, 10], "expect": "higher" },
+    { "metric": "stallRate", "players": [2, 10], "expect": "same" }
+  ],
+  "overrides": { "districtsToWin": 4, "deck.counts.cash-3": 6, "deck.counts.cash-5": 5 }
+}
