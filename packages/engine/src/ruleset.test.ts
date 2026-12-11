@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import chained from "../../../rulesets/__fixtures__/chained.json" with { type: "json" };
 import cycleA from "../../../rulesets/__fixtures__/cycle-a.json" with { type: "json" };
@@ -11,6 +10,13 @@ import typeMismatch from "../../../rulesets/__fixtures__/type-mismatch.json" wit
 import unknownPath from "../../../rulesets/__fixtures__/unknown-path.json" with { type: "json" };
 import bigTable from "../../../rulesets/big-table.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
+import comboWin3 from "../../../rulesets/combo-win-3.json" with { type: "json" };
+import comboWin4 from "../../../rulesets/combo-win-4.json" with { type: "json" };
+import comboWin5 from "../../../rulesets/combo-win-5.json" with { type: "json" };
+import comboWin6 from "../../../rulesets/combo-win-6.json" with { type: "json" };
+import comboWin7 from "../../../rulesets/combo-win-7.json" with { type: "json" };
+import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
+import familyTable from "../../../rulesets/family-table.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
 import slowBurn from "../../../rulesets/slow-burn.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
@@ -21,7 +27,9 @@ import { baseJson, baseRules, durhamContent, rules } from "./test-content";
 
 const files = [
   baseJson,
+  familyTable,
   rodeoCap4,
+  cutthroat,
   bigTable,
   quickDash,
   slowBurn,
@@ -94,10 +102,13 @@ describe("rulesets/base.json", () => {
     expect(loadRuleset("combo-win", [baseJson, comboWin]).ok).toBe(true);
   });
 
-  it.each([3, 4, 5, 6, 7])("combo-win-%i overrides only win.total", (t) => {
-    const sweep = JSON.parse(
-      readFileSync(new URL(`../../../rulesets/combo-win-${t}.json`, import.meta.url), "utf8"),
-    );
+  it.each([
+    [3, comboWin3],
+    [4, comboWin4],
+    [5, comboWin5],
+    [6, comboWin6],
+    [7, comboWin7],
+  ])("combo-win-%i overrides only win.total", (t, sweep) => {
     expect(sweep.extends).toBe("combo-win");
     expect(sweep.overrides).toEqual({ "win.total": t });
     const loaded = loadRuleset(`combo-win-${t}`, [baseJson, comboWin, sweep]);
@@ -138,6 +149,29 @@ describe("loadRuleset", () => {
     expect({ ...result.value, ...baseRules(), deck: result.value.deck, id: "x" }).toMatchObject({
       hand: baseRules().hand,
     });
+  });
+
+  it("§5 cutthroat steals more and hits harder, and changes nothing else", () => {
+    const result = load("cutthroat");
+    if (!result.ok) throw new Error(result.error);
+    const { value } = result;
+    expect(value.deck.counts).toEqual({ "hostile-takeover": 4, "food-truck-rodeo": 5 });
+    expect(value.actions.hostileTakeover.playCost).toBe(1);
+    expect(value.actions.buyout.payCardValue).toBe(false);
+    expect(value.actions.assessment.cap).toBe(8);
+    expect(value.predictions).toHaveLength(3);
+    expect(value).toMatchObject({ roundLimit: 60, districtsToWin: 3, playsPerTurn: 3 });
+  });
+
+  it("§5 family-table removes the steals and targeted attacks but keeps Swap Meet", () => {
+    const result = load("family-table");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.deck).toEqual({
+      counts: { "hostile-takeover": 0, buyout: 0, assessment: 0, "construction-delay": 0 },
+      values: {},
+      rent: {},
+    });
+    expect(result.value.predictions).toHaveLength(2);
   });
 
   it("§5 big-table adds a third deck copy at 8-10 players and caps Rodeo and pair rent at 4", () => {

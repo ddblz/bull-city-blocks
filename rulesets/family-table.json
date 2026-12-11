@@ -1,0 +1,16 @@
+{
+  "id": "family-table",
+  "extends": "base",
+  "description": "Friendly table: no Hostile Takeover, Buyout, Assessment or Construction Delay (Swap Meet stays as a trade)",
+  "hypothesis": "With no steals or targeted attacks but Swap Meet kept, stall rate stays under 1% at 2–10 players and rounds to win stay close to base",
+  "predictions": [
+    { "metric": "stallRate", "players": [2, 10], "expect": "same" },
+    { "metric": "roundsToWin", "players": [2, 10], "expect": "same" }
+  ],
+  "overrides": {
+    "deck.counts.hostile-takeover": 0,
+    "deck.counts.buyout": 0,
+    "deck.counts.assessment": 0,
+    "deck.counts.construction-delay": 0
+  }
+}

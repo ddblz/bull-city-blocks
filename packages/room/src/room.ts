@@ -67,6 +67,16 @@ export interface RoomOptions {
   ruleset?: string;
 }
 
+/** A player's name is a label of 1 to this many characters (#218). */
+const MAX_NAME = 24;
+
+/**
+ * The ruleset a new room starts on (#218). The one place to change it: the servers pass it to
+ * every new room, and the web client's rules screen lists its card first. Existing rooms keep
+ * the ruleset they were saved with.
+ */
+export const DEFAULT_RULESET = "combo-win";
+
 /** Extra clock time for a player who has to watch others' plays first; the web client's slowest playback fits in it. */
 export const PLAYBACK_ALLOWANCE_SECONDS = 13;
 
@@ -156,7 +166,7 @@ export class Room {
     if (this.seats.length >= MAX_SEATS) return { error: "the room is full" };
     const seat = this.seats.length;
     const newToken = this.options.makeId();
-    this.seats.push({ name: name.trim().slice(0, 24) || `Player ${seat + 1}`, token: newToken });
+    this.seats.push({ name: name.trim().slice(0, MAX_NAME) || this.guestName(), token: newToken });
     return {
       seat,
       out: [
@@ -173,6 +183,15 @@ export class Room {
       return this.apply(seat, msg.move, true);
     }
     if (msg.type === "join") return error("already joined");
+    if (msg.type === "rename") {
+      const name = typeof msg.name === "string" ? msg.name.trim() : "";
+      if (!name) return error("a name can't be empty");
+      if (name.length > MAX_NAME) return error(`a name can be at most ${MAX_NAME} characters`);
+      const seatInfo = this.seats[seat];
+      if (!seatInfo || seatInfo.bot) return error("only a player can rename their seat");
+      seatInfo.name = name;
+      return this.broadcastLobby();
+    }
     if (seat !== 0) return error("only the host can do that");
     if (this.game) return error("the game has already started");
     switch (msg.type) {
@@ -342,6 +361,14 @@ export class Room {
       clock: this.clock,
       started: this.game !== null,
     };
+  }
+
+  /** "Guest N" with the lowest N that no seat is using, for a player who gave no name (#218). */
+  private guestName(): string {
+    const taken = new Set(this.seats.map((s) => s.name));
+    let n = 1;
+    while (taken.has(`Guest ${n}`)) n++;
+    return `Guest ${n}`;
   }
 
   private humans(): number[] {

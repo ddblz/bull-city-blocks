@@ -17,17 +17,14 @@ const ana = await (await browser.newContext(phone)).newPage();
 const ben = await (await browser.newContext(phone)).newPage();
 try {
   await ana.goto(web);
+  await ana.getByLabel("Your name (optional)").fill("Ana");
   await ana.getByRole("button", { name: "Create a room" }).click();
   await ana.waitForURL(/#\/room\//);
-  await ana.getByLabel("Your name").fill("Ana");
-  await ana.getByRole("button", { name: "Join" }).click();
   await ana.getByText("Seats (1/10)").waitFor();
   const link = ana.url();
   check(true, `host created a room and joined: ${link}`);
 
   await ben.goto(link);
-  await ben.getByLabel("Your name").fill("Ben");
-  await ben.getByRole("button", { name: "Join" }).click();
   await ben.getByText("Seats (2/10)").waitFor();
   await ana.getByText("Seats (2/10)").waitFor();
   check(true, "a second player joined by link, and both see two seats");

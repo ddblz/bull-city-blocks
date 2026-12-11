@@ -1,4 +1,5 @@
 import type { ServerMessage } from "@bull-city-blocks/room";
+import { DEFAULT_RULESET } from "@bull-city-blocks/room";
 import { describe, expect, it } from "vitest";
 import content from "../../../content/durham.json" with { type: "json" };
 import { type HostSocket, type HostState, RoomHost } from "./room-host";
@@ -109,7 +110,8 @@ async function setUp() {
   const ben = await open(obj, host, "Ben");
   await send(host, ana, { type: "addBot", bot: "greedy" });
   await send(host, ana, { type: "addBot", bot: "random" });
-  await send(host, ana, { type: "configure", clock: true });
+  // These tests pin the game's deal and pace, so they play Classic, not the room's default (#218).
+  await send(host, ana, { type: "configure", ruleset: "base", clock: true });
   await send(host, ana, { type: "start" });
   const step = async () => {
     const state = ana.last("state");
@@ -141,6 +143,21 @@ describe("room Durable Object (#40)", () => {
       f.split("/").at(-1),
     );
     expect(RULESETS.map((r) => `${(r as { id: string }).id}.json`).sort()).toEqual(files.sort());
+  });
+
+  it("default ruleset is in the registry (#218)", () => {
+    expect(RULESETS.map((r) => (r as { id: string }).id)).toContain(DEFAULT_RULESET);
+  });
+
+  it("a new room starts on the default ruleset; a saved room keeps its own (#218)", async () => {
+    const obj = new FakeObject();
+    const host = await obj.host();
+    await host.create();
+    const ana = await open(obj, host, "Ana");
+    expect(ana.last("lobby")?.lobby.ruleset).toBe(DEFAULT_RULESET);
+    await send(host, ana, { type: "configure", ruleset: "base" });
+    const back = await open(obj, await obj.host(), "Ana", ana.last("joined")?.token);
+    expect(back.last("lobby")?.lobby.ruleset).toBe("base");
   });
 
   it("plays 2 humans + 2 bots to game over with the clock on: alarms run the bots and Ben's clock", async () => {

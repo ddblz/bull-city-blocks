@@ -12,6 +12,8 @@ export type ClientMessage =
   | { type: "addBot"; bot: BotName; skill?: number }
   | { type: "removeSeat"; seat: number }
   | { type: "start" }
+  /** Changes the sender's own name: 1 to 24 characters after trimming. Any player, any time. */
+  | { type: "rename"; name: string }
   | { type: "intent"; move: Move };
 
 export interface SeatInfo {

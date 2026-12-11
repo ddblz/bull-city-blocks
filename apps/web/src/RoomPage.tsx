@@ -6,39 +6,18 @@ import { AddBots } from "./AddBots";
 import { differences, resolveRules, withDeckDefaults } from "./config-form";
 import { connect, getContent, listRulesets, savedToken } from "./connection";
 import { canConfigure, initialState, reduce } from "./lobby-state";
+import { rememberedName, rememberName } from "./player-name";
 import { presetFor } from "./presets";
+import { RenameSeat } from "./RenameSeat";
 import { RulesPanel } from "./RulesPanel";
 import { RulesScreen } from "./RulesScreen";
 import { changesFrom, gameSentence } from "./rules-summary";
 import { Table } from "./Table";
 import "./lobby.css";
 
-/** A room: ask for a name (unless we already hold a seat token), then show the lobby. */
+/** A room: connect at once with the remembered name (or none, and the room says "Guest N"). */
 export function RoomPage({ room }: { room: string }) {
-  const [name, setName] = useState<string | null>(() => (savedToken(room) ? "" : null));
-  if (name === null) return <NameForm onJoin={setName} />;
-  return <Lobby room={room} name={name} />;
-}
-
-function NameForm({ onJoin }: { onJoin: (name: string) => void }) {
-  const [draft, setDraft] = useState("");
-  return (
-    <main className="page">
-      <h1>Join the game</h1>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (draft.trim()) onJoin(draft.trim());
-        }}
-      >
-        <label>
-          Your name{" "}
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={24} />
-        </label>
-        <button type="submit">Join</button>
-      </form>
-    </main>
-  );
+  return <Lobby room={room} name={rememberedName()} />;
 }
 
 function Lobby({ room, name }: { room: string; name: string }) {
@@ -109,6 +88,15 @@ function Lobby({ room, name }: { room: string; name: string }) {
                   {s.seat === lobby.host && <span className="tag">host</span>}
                   {s.bot && <span className="tag">{s.bot} bot</span>}
                   {s.seat === state.seat && <span className="tag">you</span>}
+                  {s.seat === state.seat && (
+                    <RenameSeat
+                      name={s.name}
+                      onRename={(name) => {
+                        rememberName(name);
+                        send({ type: "rename", name });
+                      }}
+                    />
+                  )}
                   {host && s.bot && (
                     <button
                       type="button"

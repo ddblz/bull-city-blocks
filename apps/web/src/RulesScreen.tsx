@@ -2,7 +2,7 @@ import { type Content, loadRuleset } from "@bull-city-blocks/engine";
 import { useRef } from "react";
 import { artUrl } from "./card-art";
 import { resolveRules, valueAt } from "./config-form";
-import { PRESETS, type Preset, presetFor } from "./presets";
+import { isRecommended, PRESET_GROUPS, type Preset, presetFor } from "./presets";
 import { RulesEditor, useRulesDraft, VariantExport } from "./RulesEditor";
 import { changesFrom, gameSentence } from "./rules-summary";
 import { TUNE, TuneRow } from "./tune";
@@ -21,7 +21,10 @@ function PresetCard(props: { p: Preset; selected: boolean; onPick?: () => void }
     <>
       {selected && <span className="selected-tag">Selected</span>}
       {artUrl(p.art) && <img src={artUrl(p.art)} alt="" width={96} height={72} />}
-      <b>{p.name}</b>
+      <b>
+        {p.name}
+        {isRecommended(p.id) && <span className="rec-tag">Recommended</span>}
+      </b>
       <span>{p.blurb}</span>
     </>
   );
@@ -123,31 +126,48 @@ export function RulesScreen(props: {
       <div className="rs-grid">
         <div className="rs-main">
           <h2>Start from</h2>
-          <div className="presets">
-            {props.host ? (
-              PRESETS.map((p) => (
-                <PresetCard
-                  key={p.id}
-                  p={p}
-                  selected={p.id === props.ruleset}
-                  onPick={() => {
-                    d.clear();
-                    props.onConfigure({ ruleset: p.id, overrides: {} });
-                  }}
-                />
-              ))
-            ) : (
+          {props.host ? (
+            PRESET_GROUPS.map((g) => (
+              <section key={g.title} aria-label={g.title}>
+                <h3 className="preset-group">{g.title}</h3>
+                <div className="presets">
+                  {g.presets.map((p) => (
+                    <PresetCard
+                      key={p.id}
+                      p={p}
+                      selected={p.id === props.ruleset}
+                      onPick={() => {
+                        d.clear();
+                        props.onConfigure({ ruleset: p.id, overrides: {} });
+                      }}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))
+          ) : (
+            <div className="presets">
               <PresetCard p={preset} selected />
-            )}
-            {changes.length > 0 && (
+              {changes.length > 0 && (
+                <div className="preset mix">
+                  <b>Your own mix</b>
+                  <span>
+                    {changes.length} change{changes.length === 1 ? "" : "s"} from {preset.name}.
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+          {props.host && changes.length > 0 && (
+            <div className="presets">
               <div className="preset mix">
                 <b>Your own mix</b>
                 <span>
                   {changes.length} change{changes.length === 1 ? "" : "s"} from {preset.name}.
                 </span>
               </div>
-            )}
-          </div>
+            </div>
+          )}
           {props.host && (
             <>
               <h2>Tune it</h2>

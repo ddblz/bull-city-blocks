@@ -258,6 +258,23 @@
   font-size: 0.75rem;
   font-weight: 700;
 }
+.preset-group {
+  margin: var(--space-sm) 0 var(--space-xs);
+  font-size: 0.95rem;
+}
+.preset .rec-tag {
+  margin-left: var(--space-xs);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-lg);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.rename {
+  display: inline-flex;
+  gap: var(--space-xs);
+}
 .preset.mix {
   justify-content: center;
   border-style: dashed;

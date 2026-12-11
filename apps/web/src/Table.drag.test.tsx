@@ -82,6 +82,13 @@ const buyoutTable: Stage = ({ me, p2, p3, take }) => {
   p3.tableau = [setOf("transit", take(["durham-station:1:1"]))];
 };
 
+/** Two complete sets to take, so the target is a real question. */
+const takeoverTable: Stage = ({ me, p2, p3, take }) => {
+  me.hand = take(["hostile-takeover:1:1"]);
+  p2.tableau = [setOf("hayti", take(["fayetteville-st:1:1", "lawson-st:1:1", "alston-ave:1:1"]))];
+  p3.tableau = [setOf("old-west-durham", take(["ninth-st:1:1", "hillsborough-rd:1:1"]))];
+};
+
 describe("dragging a card (#119)", () => {
   it("dragging lights only legal targets", () => {
     const t = setup(buyoutTable);
@@ -91,7 +98,7 @@ describe("dragging a card (#119)", () => {
     expect(state("set:p3:durham-station:1:1")).toBe("valid");
     expect(state("set:p2:fayetteville-st:1:1")).toBe("idle"); // complete: not a target
     expect(state("player:p2")).toBe("idle");
-    expect(state("area:play")).toBe("idle");
+    expect(state("area:play")).toBe("valid"); // #197: the middle plays it, then asks for a target
     expect(t.container.querySelector(".ghost, .drag-ghost")).not.toBeNull();
   });
 
@@ -153,6 +160,74 @@ describe("dragging a card (#119)", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(t.container.querySelector(".drop-prompt")).toBeNull();
     expect(t.sent).toEqual([]);
+  });
+
+  it("drop takeover in the middle opens the target prompt (#197)", () => {
+    const t = setup(takeoverTable);
+    t.release(t.dragOver("hostile-takeover:1:1", t.drop("area:play")));
+    expect(t.sent).toEqual([]);
+    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
+    fireEvent.click(
+      [...t.container.querySelectorAll(".drop-prompt button")].find(
+        (b) => b.textContent === "Player 2",
+      ) as HTMLElement,
+    );
+    // The same move the direct drop on that set makes.
+    expect(t.sent).toEqual([
+      {
+        type: "intent",
+        move: {
+          type: "playAction",
+          player: "p1",
+          card: "hostile-takeover:1:1",
+          target: "p2",
+          district: "hayti",
+        },
+      },
+    ]);
+  });
+
+  it("a no-target action dropped in the middle plays at once (#197)", () => {
+    const t = setup(({ me, take }) => {
+      me.hand = take(["walk-off-win:1:1"]);
+    });
+    t.release(t.dragOver("walk-off-win:1:1", t.drop("area:play")));
+    expect(t.sent).toHaveLength(1);
+    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+  });
+
+  it("cancel and Esc after a middle drop return the card and light nothing (#197)", () => {
+    const t = setup(buyoutTable);
+    t.release(t.dragOver("buyout:1:1", t.drop("area:play")));
+    expect(t.container.querySelector(".drop-prompt")).not.toBeNull();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(t.container.querySelector(".drop-prompt")).toBeNull();
+    expect(t.sent).toEqual([]);
+    expect(
+      t.container.querySelector("[data-drop-state=valid], [data-drop-state=hover]"),
+    ).toBeNull();
+  });
+
+  it("swap meet in the middle asks for a target, then what to give (#197)", () => {
+    const t = setup((x) => {
+      buyoutTable(x);
+      x.p2.tableau.push(setOf("walltown", x.take(["onslow-st:1:1"])));
+    });
+    t.release(t.dragOver("swap-meet:1:1", t.drop("area:play")));
+    const prompt = () => t.container.querySelector(".drop-prompt") as HTMLElement;
+    expect(prompt().textContent).toContain("Which player?");
+    fireEvent.click(
+      [...prompt().querySelectorAll("button")].find(
+        (b) => b.textContent === "Player 2",
+      ) as HTMLElement,
+    );
+    expect(prompt().textContent).toContain("Step 1 of 2");
+    fireEvent.click(prompt().querySelector("button.tile__button:not([disabled])") as HTMLElement);
+    expect(t.sent).toEqual([]);
+    expect(prompt().textContent).toContain("Step 2 of 2");
+    fireEvent.click(prompt().querySelector("button.tile__button:not([disabled])") as HTMLElement);
+    expect(t.sent).toHaveLength(1);
+    expect(t.sent[0]).toMatchObject({ move: { type: "playAction", card: "swap-meet:1:1" } });
   });
 
   it("releasing on felt cancels and sends nothing", () => {
@@ -330,7 +405,7 @@ describe("keyboard play (#121)", () => {
     expect(live(t)).toMatch(/Buyout: choose a target/);
     const lit = [...t.container.querySelectorAll("[data-drop-state=hover]")];
     expect(lit).toHaveLength(1);
-    expect(lit[0]?.getAttribute("aria-label")).toMatch(/set: PLAY/);
+    expect(lit[0]?.getAttribute("aria-label")).toMatch(/then choose a target/); // the middle, first
     key("ArrowRight");
     expect(live(t)).toMatch(/set: PLAY/);
     key("Enter");
@@ -354,6 +429,8 @@ describe("keyboard play (#121)", () => {
     const t = setup(buyoutTable);
     fireEvent.click(t.hand("buyout:1:1"));
     for (const z of t.container.querySelectorAll("[data-drop-state=valid]"))
-      expect(z.getAttribute("aria-label")).toMatch(/: (PLAY|BANK) · /);
+      expect(z.getAttribute("aria-label")).toMatch(
+        /: (PLAY · |BANK · |Play .*: then choose a target)/,
+      );
   });
 });

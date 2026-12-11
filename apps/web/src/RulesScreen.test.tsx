@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { parseContent } from "@bull-city-blocks/engine";
+import { DEFAULT_RULESET } from "@bull-city-blocks/room";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
 import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
+import combo from "../../../rulesets/combo-win.json" with { type: "json" };
 import rodeo from "../../../rulesets/rodeo-cap-4.json" with { type: "json" };
 import { RulesScreen } from "./RulesScreen";
 
@@ -13,7 +15,7 @@ afterEach(cleanup);
 const parsed = parseContent(durham);
 if (!parsed.ok) throw new Error(parsed.error);
 const content = parsed.value;
-const files = [base, buildsWin, rodeo];
+const files = [base, buildsWin, combo, rodeo];
 
 function setup(over: Partial<Parameters<typeof RulesScreen>[0]> = {}) {
   const onConfigure = vi.fn();
@@ -111,4 +113,30 @@ it("Back to lobby puts the rules back; Use these rules keeps them (#185)", () =>
   fireEvent.click(screen.getByRole("button", { name: "Back to lobby" }));
   expect(onConfigure).toHaveBeenCalledWith({ ruleset: "base", overrides: {}, clock: false });
   expect(onClose).toHaveBeenCalledTimes(2);
+});
+
+it("the recommended card is first and selected for a new room (#218)", () => {
+  setup({ ruleset: DEFAULT_RULESET });
+  const cards = screen.getAllByRole("button", { pressed: true });
+  expect(cards).toHaveLength(1);
+  const [first] = screen.getAllByRole("button").filter((b) => b.classList.contains("preset"));
+  expect(first).toBe(cards[0]);
+  expect(first?.textContent).toContain("Recommended");
+  expect(first?.textContent).toContain("Selected");
+});
+
+it("classic is still offered, second, and works as before (#218)", () => {
+  const { onConfigure } = setup({ ruleset: DEFAULT_RULESET });
+  const cards = screen.getAllByRole("button").filter((b) => b.classList.contains("preset"));
+  expect(cards[1]?.textContent).toMatch(/^Classic/);
+  fireEvent.click(cards[1] as HTMLElement);
+  expect(onConfigure).toHaveBeenCalledWith({ ruleset: "base", overrides: {} });
+});
+
+it("an existing room keeps its ruleset: its card stays selected (#218)", () => {
+  setup({ ruleset: "builds-win" });
+  expect(screen.getByRole("button", { name: /^Selected\s*Builds win/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /^Combo win/ }).getAttribute("aria-pressed")).toBe(
+    "false",
+  );
 });
