@@ -149,12 +149,34 @@ describe("a played move leaves nothing open (#149)", () => {
     expect(leftOpen(t.container).lit).toBe(0);
   });
 
+  it("drop prompt hides the card preview", () => {
+    const t = setup();
+    const card = t.q(".card-select") as HTMLElement;
+    fireEvent.click(card);
+    expect(t.q(".hand-held")).not.toBeNull();
+    dropAndClick(t);
+    expect(t.q(".drop-prompt")).not.toBeNull();
+    expect(t.q(".hand-held")).toBeNull();
+    expect(t.q(".drag-ghost")).toBeNull();
+    expect(t.q(".is-lifted")).toBeNull();
+  });
+
+  it("drop prompt is scrolled into view", () => {
+    const calls: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      calls.push(this.className);
+    };
+    const t = setup();
+    dropAndClick(t);
+    expect(calls.some((c) => c.includes("drop-prompt"))).toBe(true);
+  });
+
   it("cancel clears the prompt", () => {
     const t = setup();
     dropAndClick(t);
     fireEvent.click(
-      [...t.container.querySelectorAll(".drop-prompt button")].find(
-        (b) => b.textContent === "Cancel",
+      [...t.container.querySelectorAll(".drop-prompt button")].find((b) =>
+        b.textContent?.startsWith("Cancel"),
       ) as HTMLElement,
     );
     expect(t.sent).toEqual([]);
