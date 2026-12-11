@@ -42,6 +42,8 @@ export function TableBar(props: {
   game: StateMessage;
   status: string;
   updates: number;
+  /** The room is waiting on you: a "Your turn" pill (#237). */
+  myTurn?: boolean;
   onUpdates?: (() => void) | undefined;
   onMenu: () => void;
   onLog: () => void;
@@ -60,6 +62,7 @@ export function TableBar(props: {
         Turn {view.turn}
         <span className="wide"> · Round {view.round}</span>
       </span>
+      {props.myTurn && <span className="turn-pill">Your turn</span>}
       {pips && (
         <span className="chip pips">
           {[...Array(pips.total).keys()].map((n) => (

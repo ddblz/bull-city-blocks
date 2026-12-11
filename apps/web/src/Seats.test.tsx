@@ -50,6 +50,15 @@ describe("a seat (#116)", () => {
   });
 });
 
+describe("an opponent's turn (#237)", () => {
+  it("an opponent's plate shows their move in the same style (#237)", () => {
+    const { view } = board();
+    const { container } = render(<Seats view={view} nameOf={nameOf} awaited="p2" />);
+    expect(container.querySelector(".table-seat__plate .plate.is-turn")).not.toBeNull();
+    expect(container.querySelector(".turn-pill")?.textContent).toBe("their move");
+  });
+});
+
 describe("opponents on a phone (#123)", () => {
   it("every set is a small stack with have/size, and FULL, without a tap", () => {
     const { view } = board();

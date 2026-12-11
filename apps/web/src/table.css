@@ -97,9 +97,25 @@
   background: var(--surface-raised);
   box-shadow: var(--shadow-1);
 }
-.tray.is-awaited {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary);
+/* Whose turn it is (#237): a pill and a quiet underline on the name plate, never a box around an area. */
+.turn-pill {
+  padding: 0 0.5rem;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.your-row .turn-pill,
+.table-seat .turn-pill {
+  box-shadow: 0 0 0 1px var(--on-felt);
+}
+.plate.is-turn {
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
 }
 .tray__head {
   display: flex;
@@ -816,9 +832,6 @@ dialog.sheet:has(.map-panel) {
   }
   .piles[hidden] {
     display: none;
-  }
-  .table-seat.is-awaited {
-    border-color: var(--secondary-container);
   }
   .table-seat__plate {
     display: flex;

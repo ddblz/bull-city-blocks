@@ -75,3 +75,13 @@ describe("the tray uses the shared block component (#100)", () => {
     expect(section.textContent).toContain("Duke 2/3");
   });
 });
+
+describe("an opponent's turn (#237)", () => {
+  it("an opponent's plate shows their move in the same style, with no tray box (#237)", () => {
+    const { view } = table(() => {});
+    const { container } = render(<Opponents view={view} nameOf={nameOf} awaited="p2" />);
+    expect(container.querySelector(".tray")?.className).toBe("tray");
+    expect(container.querySelector(".tray__head .plate.is-turn")).not.toBeNull();
+    expect(container.querySelector(".turn-pill")?.textContent).toBe("their move");
+  });
+});

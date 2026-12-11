@@ -15,6 +15,8 @@ export function YourRow(props: {
   /** Buttons for a card you have on the table (move a wild, add an upgrade ...). */
   extra: (id: string) => ReactNode;
   changed?: string[];
+  /** The room is waiting on you: the name plate says so (#237). */
+  myTurn?: boolean;
   /** A move's own popup is open: this one steps aside. */
   chooserOpen?: boolean;
 }) {
@@ -31,7 +33,8 @@ export function YourRow(props: {
   const cards = openSet ? openSet.cards : bank;
   return (
     <div className="your-row" {...drop("area:mine")}>
-      <strong className="plate">You</strong>
+      <strong className={props.myTurn ? "plate is-turn" : "plate"}>You</strong>
+      {props.myTurn && <span className="turn-pill">Your turn</span>}
       <ul className="piles" aria-label="Your districts">
         {sets.map((s) => (
           <SetPile
