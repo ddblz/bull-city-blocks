@@ -177,3 +177,21 @@ Both rulesets play the **same seeds** (`sim:<players>:<game>`), 10,000 games per
 | reshuffles | 0.00 [0.00–0.00] | 0.03 [0.02–0.03] | **changed** |
 | win rate, greedy bot | 18.9% [18.6–19.3] | 19.2% [18.8–19.5] |  |
 | win rate, random bot | 1.1% [1.0–1.2] | 0.8% [0.7–0.9] | **changed** |
+
+## How much of the length is `districtsToWin` and how much is cash?
+
+Scratch run (not committed): `districtsToWin: 4` alone, same command, same seeds, 10,000 games per player count. `roundsToWin` means:
+
+| Players | base | `districtsToWin: 4` only | slow-burn (4 + cash) | Share of the slow-burn increase from `districtsToWin` |
+|---|---|---|---|---|
+| 2 | 17.20 | 20.74 (+20.6%) | 21.42 (+24.5%) | 84% |
+| 3 | 14.05 | 17.08 (+21.6%) | 17.63 (+25.5%) | 85% |
+| 4 | 11.69 | 14.02 (+19.9%) | 14.53 (+24.3%) | 82% |
+| 5 | 10.09 | 12.00 (+18.9%) | 12.43 (+23.2%) | 82% |
+| 6 | 8.85 | 10.98 (+24.1%) | 11.46 (+29.5%) | 82% |
+| 7 | 7.97 | 9.87 (+23.8%) | 10.25 (+28.6%) | 83% |
+| 8 | 7.17 | 8.87 (+23.7%) | 9.21 (+28.5%) | 83% |
+| 9 | 6.54 | 8.07 (+23.4%) | 8.39 (+28.3%) | 83% |
+| 10 | 5.93 | 7.34 (+23.8%) | 7.64 (+28.8%) | 82% |
+
+`districtsToWin` accounts for roughly 80–90% of the added length. The cash change adds a smaller amount (about 0.3–0.7 rounds), but at every player count the slow-burn 95% interval for `roundsToWin` lies above the `districtsToWin`-only interval (for example 10 players: 7.60–7.69 against 7.30–7.38). It therefore moves a metric outside the CI, and the cash change stays in the preset. stallRate is at most 0.1% (5 players) in slow-burn, under the 1% limit at every player count.
