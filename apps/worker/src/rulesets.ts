@@ -1,7 +1,7 @@
 import base from "../../../rulesets/base.json" with { type: "json" };
 import buildsWin from "../../../rulesets/builds-win.json" with { type: "json" };
-import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
 import comboWin from "../../../rulesets/combo-win.json" with { type: "json" };
+import cutthroat from "../../../rulesets/cutthroat.json" with { type: "json" };
 import quickDash from "../../../rulesets/quick-dash.json" with { type: "json" };
 import rodeoCap4 from "../../../rulesets/rodeo-cap-4.json" with { type: "json" };
 import upgradeRentUp from "../../../rulesets/upgrade-rent-up.json" with { type: "json" };
