@@ -136,6 +136,24 @@ describe("combo-win variant (§5)", () => {
   });
 });
 
+describe("combo-win builds and Hostile Takeover (§4.5)", () => {
+  it("§4.5 combo-win: a taken district's builds count for the taker, not the victim", () => {
+    const { s, me, them } = arena(3, ["hostile-takeover:1:1"], [], gameWith());
+    giveSet(s, them, "duke", DUKE);
+    upgrade(s, them, "duke", L1, I1);
+    expect(builds(s, them.id, true)).toBe(2);
+    const { state } = apply(s, {
+      type: "playAction",
+      player: me.id,
+      card: "hostile-takeover:1:1",
+      target: them.id,
+      district: "duke",
+    });
+    expect(builds(state, me.id, true)).toBe(2);
+    expect(builds(state, them.id, true)).toBe(0);
+  });
+});
+
 describe("combo-win totals by player count (§3.2)", () => {
   const byCount = () =>
     rules({
