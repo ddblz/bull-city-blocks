@@ -7,6 +7,7 @@
   "draw": { "perTurn": 2, "emptyHand": 5 },
   "playsPerTurn": 3,
   "districtsToWin": 3,
+  "win": { "require": "districts", "buildsToWin": 3 },
   "roundLimit": 60,
   "payments": { "giveChange": false, "autoPay": true },
   "upgrades": { "landmarkBonus": 3, "iconBonus": 4 },

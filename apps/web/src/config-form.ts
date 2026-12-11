@@ -27,6 +27,7 @@ const SECTION_OF: Record<string, Section> = {
   draw: "turn",
   playsPerTurn: "turn",
   districtsToWin: "turn",
+  win: "turn",
   roundLimit: "turn",
   autoPassDefault: "turn",
   payments: "payments",
@@ -71,6 +72,8 @@ export function formFields(rules: RuleSet): Field[] {
     if (type === "object" && schema.shape)
       for (const [key, sub] of Object.entries(schema.shape))
         walk(sub, `${path}.${key}`, section, (value as Record<string, unknown>)?.[key]);
+    else if (type === "default" && schema.def.innerType)
+      walk(schema.def.innerType, path, section, value, nullable);
     else if (type === "nullable" && schema.def.innerType)
       walk(schema.def.innerType, path, section, value, true);
     else if (type === "array" && schema.def.element && Array.isArray(value))
