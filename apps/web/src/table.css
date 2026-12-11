@@ -1306,3 +1306,67 @@ dialog.sheet.drawer {
     animation: none;
   }
 }
+
+/* The illustrated map (#163): line art in the table's colours, pins lit once built on a district. */
+.map-land path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.map-river,
+.map-creek {
+  stroke: var(--tertiary-container);
+  stroke-width: 5;
+  opacity: 0.35;
+}
+.map-creek {
+  stroke-width: 2.5;
+}
+.map-freeway {
+  stroke: var(--outline);
+  stroke-width: 4;
+  opacity: 0.3;
+}
+.map-rail {
+  stroke: var(--on-surface-muted);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  opacity: 0.4;
+}
+.pin-bg {
+  fill: var(--surface);
+  stroke: var(--outline);
+  stroke-width: 1;
+}
+.pin-glyph {
+  fill: none;
+  stroke: var(--on-surface-muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pin-label {
+  fill: var(--on-surface-muted);
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 2.5px;
+}
+.pin:not(.is-lit) {
+  opacity: 0.75;
+}
+.pin.is-lit .pin-bg {
+  fill: var(--landmark-gold);
+  stroke: var(--on-surface);
+  stroke-width: 1.5;
+  opacity: 1;
+}
+.pin.is-lit .pin-glyph {
+  stroke: var(--on-card-ink);
+}
+.pin.is-lit .pin-label {
+  fill: var(--on-surface);
+  font-weight: 700;
+}
