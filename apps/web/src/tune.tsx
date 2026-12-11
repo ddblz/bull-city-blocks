@@ -53,6 +53,27 @@ export const TUNE: readonly Control[] = [
   },
 ];
 
+/** The win-rule stepper: "Districts to win" only counts under Classic; the other rules use their own number (#228). */
+export function winControl(require: unknown): Control {
+  if (require === "total")
+    return {
+      label: "Total to win",
+      hint: "Complete districts plus builds that end the game.",
+      paths: ["win.total"],
+      kind: "step",
+      min: 1,
+    };
+  if (require === "builds")
+    return {
+      label: "Builds to win",
+      hint: "Landmarks and Icons on complete districts that end the game.",
+      paths: ["win.buildsToWin"],
+      kind: "step",
+      min: 1,
+    };
+  return TUNE[0] as Control;
+}
+
 /** The cap a host gets when they pick "Up to N" (the Advanced form's "unlimited" box starts at the same 4). */
 const DEFAULT_CAP = 4;
 

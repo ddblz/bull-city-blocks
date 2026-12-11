@@ -186,7 +186,8 @@ export function BuildsMap(props: {
         <section>
           <h3>The winning builds</h3>
           <p className="why">
-            {nameOf(winner ?? "")}&rsquo;s complete districts:{" "}
+            {nameOf(winner ?? "")}&rsquo;s complete districts
+            {view.rules.win?.require === "total" ? " and builds" : ""}:{" "}
             {gold.districts.map((d) => districtName(d, view)).join(", ")}.
           </p>
           <ol className="build-list">{gold.builds.map(row)}</ol>
