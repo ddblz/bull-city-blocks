@@ -25,13 +25,20 @@ function setsIn(view: View, player: string, district: string): string[] {
 export function targetsOf(move: Move, view: View): string[] {
   switch (move.type) {
     case "playAction": {
+      // Every action can be dropped in the middle (#197); a targeted one then asks for its target.
       if (move.target === undefined) return ["area:play"];
-      if (move.district !== undefined) return setsIn(view, move.target, move.district);
+      if (move.district !== undefined)
+        return ["area:play", ...setsIn(view, move.target, move.district)];
       const held = move.take ? ownerOf(view, move.take)?.held : undefined;
-      if (held) return [setId(move.target, held.set.cards[0] ?? held.set.district)];
-      return [`player:${move.target}`];
+      if (held) return ["area:play", setId(move.target, held.set.cards[0] ?? held.set.district)];
+      return ["area:play", `player:${move.target}`];
     }
-    case "playRent":
+    case "playRent": {
+      const own = setsIn(view, move.player, move.district);
+      const here = own.length > 0 ? own : ["area:mine"];
+      // A Wild Rent aimed at one player can be dropped in the middle and asks for the player.
+      return move.target === undefined ? here : ["area:play", ...here];
+    }
     case "playUpgrade": {
       const own = setsIn(view, move.player, move.district);
       return own.length > 0 ? own : ["area:mine"];

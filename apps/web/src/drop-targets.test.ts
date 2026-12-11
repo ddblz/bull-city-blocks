@@ -112,6 +112,43 @@ describe("resolveDrop (#119)", () => {
     });
   });
 
+  it("every action move has area:play as a target (#197)", () => {
+    const { view, moves } = table((x) => {
+      x.me.hand = x.take([
+        "buyout:1:1",
+        "swap-meet:1:1",
+        "hostile-takeover:1:1",
+        "walk-off-win:1:1",
+      ]);
+      x.me.tableau = [setOf("brightleaf", x.take(["main-st:1:1"]))];
+      opponents(x);
+    });
+    const actions = moves.filter((m) => m.type === "playAction");
+    expect(actions.length).toBeGreaterThan(0);
+    for (const m of actions) expect(targetsOf(m, view)).toContain("area:play");
+  });
+
+  it("resolveDrop on area:play of a targeted action asks for the target (#197)", () => {
+    const { view, moves } = table((x) => {
+      x.me.hand = x.take(["hostile-takeover:1:1"]);
+      opponents(x);
+      x.p3.tableau = [setOf("old-west-durham", x.take(["ninth-st:1:1", "hillsborough-rd:1:1"]))];
+    });
+    expect(resolveDrop(movesFor(moves, "hostile-takeover:1:1"), view, "area:play")).toMatchObject({
+      kind: "choose",
+    });
+  });
+
+  it("direct set drop unchanged (#197)", () => {
+    const { view, moves } = table((x) => {
+      x.me.hand = x.take(["buyout:1:1"]);
+      opponents(x);
+    });
+    expect(
+      resolveDrop(movesFor(moves, "buyout:1:1"), view, setId("p2", "erwin-rd:1:1")),
+    ).toMatchObject({ kind: "done", move: { type: "playAction", take: "erwin-rd:1:1" } });
+  });
+
   it("cancel: the felt, the hand and the wrong place are not targets", () => {
     const { view, moves } = table(({ me, take }) => {
       me.hand = take(["erwin-rd:1:1"]);
