@@ -1,10 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { apply, arena, game, giveSet, place, rules } from "./test-content";
+import { createGame } from "./create-game";
+import {
+  apply,
+  arena,
+  baseRules,
+  durhamContent,
+  game,
+  giveSet,
+  place,
+  rules,
+} from "./test-content";
 import { awaiting, timeoutMove, timeoutPayment } from "./timeout";
 import { applyMove } from "./turn";
 import type { GameState, Move } from "./types";
 
 describe("timeoutMove (SPEC §3.7)", () => {
+  it("§3.7 Draw: draw the cards, and the next timeout is the Play one", () => {
+    const first = createGame(baseRules(), durhamContent(), ["p1", "p2", "p3"], "timeout-draw");
+    if (!first.ok) throw new Error(first.error);
+    const s = first.value;
+    expect(awaiting(s)).toEqual({ player: s.currentPlayer, kind: "draw" });
+    const move = timeoutMove(s);
+    expect(move).toEqual({ type: "draw", player: s.currentPlayer });
+    const drawn = applyMove(s, move as Move);
+    if (!drawn.ok) throw new Error(drawn.error);
+    expect(drawn.value.state.phase).toBe("play");
+    expect(timeoutMove(drawn.value.state)).toEqual({ type: "endTurn", player: s.currentPlayer });
+  });
+
   it("§3.7 Play: end the turn", () => {
     const s = game(3);
     expect(awaiting(s)).toEqual({ player: s.currentPlayer, kind: "play" });

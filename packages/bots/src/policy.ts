@@ -28,4 +28,5 @@ export class Rng {
 export type Policy = (view: PlayerView, legal: readonly Move[], rng: Rng) => Move;
 
 /** Picks a uniformly random legal move. */
-export const random: Policy = (_view, legal, rng) => legal[rng.int(legal.length)] as Move;
+export const random: Policy = (_view, legal, rng) =>
+  legal[0]?.type === "draw" ? legal[0] : (legal[rng.int(legal.length)] as Move); // draw is forced: no rng use

@@ -271,7 +271,7 @@ export class Room {
   }
 
   /** The awaited seat and what it must do, or null in the lobby or after the game. */
-  awaitingSeat(): { seat: number; kind: "play" | "discard" | "respond" | "pay" } | null {
+  awaitingSeat(): { seat: number; kind: "draw" | "play" | "discard" | "respond" | "pay" } | null {
     const wait = this.game ? awaiting(this.game) : null;
     return wait ? { seat: seatOf(wait.player), kind: wait.kind } : null;
   }

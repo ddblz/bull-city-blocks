@@ -8,6 +8,7 @@ import {
 import { describe, expect, it } from "vitest";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import { started } from "./__fixtures__/started";
 import { bankSummary, MAX_TILES, setSummary } from "./stack-summary";
 import type { Card, PropertySet, View } from "./types";
 
@@ -32,7 +33,7 @@ const INSTANCES: Record<string, string> = {
 const viewWith = (tableau: PropertySet[], bank: string[] = []): View => {
   const rules = loadRuleset("base", [base]);
   if (!rules.ok) throw new Error(rules.error);
-  const g = createGame(rules.value, content, ["p1", "p2"], "stacks");
+  const g = started(createGame(rules.value, content, ["p1", "p2"], "stacks"));
   if (!g.ok) throw new Error(g.error);
   const s: GameState = structuredClone(g.value);
   for (const [id, card] of Object.entries(INSTANCES)) s.cards[id] = def(card);

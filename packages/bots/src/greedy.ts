@@ -38,6 +38,8 @@ export function scoreMoves(view: PlayerView, legal: readonly Move[]): number[] {
   const tableau = me?.tableau ?? [];
 
   switch (view.phase) {
+    case "draw": // SPEC §3.2 step 1: always take the draw first
+      return legal.map((m) => (m.type === "draw" ? 1 : Number.NEGATIVE_INFINITY));
     case "respond": {
       const chosen = respond(view, legal, tableau);
       return legal.map((m) => (m === chosen ? 1 : 0));

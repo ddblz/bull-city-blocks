@@ -83,3 +83,32 @@
     padding: 0 var(--space-md);
   }
 }
+
+/* #222: at the start of your turn the draw pile is the thing to tap. */
+.pile--ready {
+  cursor: pointer;
+}
+.pile--ready .pile__back {
+  outline: 3px solid var(--on-felt);
+  outline-offset: 3px;
+  animation: pile-pulse 1.6s ease-in-out infinite;
+}
+@keyframes pile-pulse {
+  50% {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pile--ready .pile__back {
+    animation: none;
+  }
+}
+.draw-banner {
+  margin: var(--space-xs) 0;
+  font-weight: 700;
+  color: var(--on-felt);
+}
+/* The hand waits for the draw. */
+.table[data-drawing] .hand {
+  opacity: 0.5;
+}

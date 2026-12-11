@@ -65,7 +65,8 @@ export function HowToPlay() {
         "Your turn",
         <ol key="a">
           <li>
-            <strong>Draw</strong> {g.draw} cards ({g.drawIfEmpty} if your hand is empty).
+            <strong>Tap the draw pile</strong> to draw {g.draw} cards ({g.drawIfEmpty} if your hand
+            is empty).
           </li>
           <li>
             <strong>Play</strong> up to {g.plays} cards, one play each.

@@ -36,7 +36,7 @@ Every number in **bold** is a ruleset parameter and can be changed by a variant.
 - Shuffle and deal **5** cards to each player. The starting player is chosen at random using the game's seeded RNG.
 
 ### 3.2 Turn structure
-1. **Draw:** draw **2** cards. If your hand is empty at the start of your turn, draw **5** instead.
+1. **Draw:** your turn starts waiting for you to take your draw, and `draw` is the only legal move. It draws **2** cards, or **5** if your hand is empty (1 under Construction Delay), and starts the Play phase. Online, the player taps the draw pile.
 2. **Play:** make up to **3** plays. A play is one of:
    - Put a property into your **tableau**.
    - Put a cash card, or an action, rent, Landmark or Icon card face-down as cash at its value, into your **bank**. A Landmark or Icon can be banked whether or not you have a district to play it on.
@@ -81,11 +81,12 @@ When the draw pile is empty, shuffle the discard pile to form a new draw pile. I
 
 ### 3.7 Turn clock (online, optional)
 - The clock is set per room by the host. It is **off by default**.
-- When it's on, each turn gets **90 s** and each response or payment gets **20 s**.
+- When it's on, each turn, starting with its draw, gets **90 s** and each response or payment gets **20 s**.
 - When time runs out, the engine makes the **timeout move**, which is always the same for the same situation:
 
 | Situation | Timeout move |
 |---|---|
+| Draw | Draw your cards, then the clock starts again for the Play phase |
 | Play | End the turn |
 | Discard | Discard the lowest-value cards |
 | Respond | Accept the action |
@@ -222,7 +223,7 @@ Every metric is reported **separately for each player count from 2 to 10**.
 | Metric | Why it matters |
 |---|---|
 | Win rate by seat (95% confidence interval) | First-player advantage and fairness |
-| Turns and rounds to win (mean, median, p90) | Pace. Matters most at 10 players |
+| Turns and rounds to win (mean, median, p90) | Pace. The draw is a move of its own, so it is not counted in turns. Matters most at 10 players |
 | Stall rate | Whether the game can get stuck |
 | Comeback rate: the winner was last in completed districts at round 5 | Swinginess |
 | Card impact: win rate when a card is played vs. not played | Overpowered or useless cards |

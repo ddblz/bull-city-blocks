@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apply, arena, game, giveSet, rules } from "./test-content";
+import { apply, arena, endTurnDraw, game, giveSet, rules } from "./test-content";
 import { applyMove, completeDistricts, legalMoves, winner } from "./turn";
 import type { GameState, Move } from "./types";
 
@@ -82,9 +82,10 @@ describe("wild properties (§4.2)", () => {
     t = apply(t, { type: "moveWild", player: me.id, card: DUKE_WILD, district: "downtown" }).state; // a different wild
     // On their next turn, the same wild can move again.
     const them = t.players.find((p) => p.id !== me.id)?.id as string;
-    t = apply(t, { type: "endTurn", player: me.id }).state;
-    t = apply(t, { type: "endTurn", player: them }).state;
+    t = endTurnDraw(t, me.id).state;
+    t = endTurnDraw(t, them).state;
     while (t.phase === "discard") t = apply(t, legalMoves(t, t.currentPlayer)[0] as Move).state;
+    if (t.phase === "draw") t = apply(t, { type: "draw", player: t.currentPlayer }).state;
     expect(t.currentPlayer).toBe(me.id);
     expect(legalMoves(t, me.id)).toContainEqual(back);
   });

@@ -44,6 +44,15 @@ const awaitedPlayerOf = (state: GameState) => {
   return player;
 };
 
+/** A new game after the starting player's first draw (SPEC §3.2 step 1), so tests begin in Play. */
+function started<R extends { ok: boolean }>(created: R): R {
+  const c = created as unknown as { ok: true; value: GameState } | { ok: false };
+  if (!c.ok) return created;
+  const drawn = applyMove(c.value, { type: "draw", player: c.value.currentPlayer });
+  if (!drawn.ok) throw new Error(drawn.error);
+  return { ok: true, value: drawn.value.state } as unknown as R;
+}
+
 describe("bots", () => {
   it.each([2, 3, 4, 5, 6, 7, 8, 9, 10])(
     `both bots finish ${GAMES} seeded %i-player games with zero errors`,
@@ -99,7 +108,7 @@ describe("bots", () => {
   });
 
   it("greedy pays with its lowest-value bank card first", () => {
-    const g = createGame(rules, content, ["p1", "p2"], "pay");
+    const g = started(createGame(rules, content, ["p1", "p2"], "pay"));
     if (!g.ok) throw new Error(g.error);
     const s: GameState = JSON.parse(JSON.stringify(g.value));
     const debtor = s.players.find((p) => p.id !== s.currentPlayer);
@@ -116,7 +125,7 @@ describe("bots", () => {
   });
 
   it("§3.2 greedy banks a Landmark or Icon it has no other use for, after cash", () => {
-    const g = createGame(rules, content, ["p1", "p2"], "bank");
+    const g = started(createGame(rules, content, ["p1", "p2"], "bank"));
     if (!g.ok) throw new Error(g.error);
     const s: GameState = JSON.parse(JSON.stringify(g.value));
     const me = s.players.find((p) => p.id === s.currentPlayer);
@@ -142,7 +151,7 @@ describe("bots", () => {
     sets: { district: string; cards: string[]; landmark?: string }[],
     ruleset: RuleSet = rules,
   ) {
-    const g = createGame(ruleset, content, ["p1", "p2"], "upgrades");
+    const g = started(createGame(ruleset, content, ["p1", "p2"], "upgrades"));
     if (!g.ok) throw new Error(g.error);
     const s: GameState = JSON.parse(JSON.stringify(g.value));
     const me = s.players.find((p) => p.id === s.currentPlayer);
@@ -361,7 +370,7 @@ describe("bots", () => {
     let checked = 0;
     for (let g = 0; checked < 200; g++) {
       const ids = ["p1", "p2", "p3"];
-      const created = createGame(rules, content, ids, `adj-${g}`);
+      const created = started(createGame(rules, content, ids, `adj-${g}`));
       if (!created.ok) throw new Error(created.error);
       let state = created.value;
       const rng = new Rng(`adj-${g}`);
@@ -380,7 +389,7 @@ describe("bots", () => {
   });
 
   it("scoreMoves scores each legal move and greedy takes the first best", () => {
-    const created = createGame(rules, content, ["p1", "p2"], "score");
+    const created = started(createGame(rules, content, ["p1", "p2"], "score"));
     if (!created.ok) throw new Error(created.error);
     const player = awaitedPlayerOf(created.value);
     const view = viewFor(created.value, player);
@@ -418,4 +427,30 @@ describe("bots", () => {
     expect(high).toBeGreaterThan(mid);
     expect(high).toBeGreaterThan(0.75);
   }, 120_000);
+
+  it("§3.2 step 1: bots draw first, and seeded games end as they did before the draw was a move (#222)", () => {
+    // Recorded on main before #222: [winner seat, rounds] per seed.
+    const before = {
+      greedy: [
+        [2, 16],
+        [2, 9],
+        [0, 13],
+      ],
+      mixed: [
+        [2, 18],
+        [2, 20],
+        [0, 18],
+      ],
+    };
+    for (const [name, seats] of [
+      ["greedy", [greedy, greedy, greedy]],
+      ["mixed", [greedy, random, adjustable(5)]],
+    ] as const) {
+      const got = [1, 2, 3].map((n) => {
+        const g = playGame(rules, content, seats, `det-${n}`);
+        return [g.result, g.rounds];
+      });
+      expect(got).toEqual(before[name]);
+    }
+  });
 });

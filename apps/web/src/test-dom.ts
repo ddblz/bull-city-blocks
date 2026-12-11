@@ -8,6 +8,7 @@ import {
 } from "@bull-city-blocks/engine";
 import durham from "../../../content/durham.json" with { type: "json" };
 import base from "../../../rulesets/base.json" with { type: "json" };
+import { started } from "./__fixtures__/started";
 import type { Move, PropertySet, View } from "./types";
 
 /** Helpers for the component render tests (#94). Import it from a file that runs under jsdom. */
@@ -47,7 +48,7 @@ export interface Stage {
 export function table(stage: (x: Stage) => void): { view: View; moves: Move[]; state: GameState } {
   const rules = loadRuleset("base", [base]);
   if (!rules.ok) throw new Error(rules.error);
-  const created = createGame(rules.value, content, ["p1", "p2", "p3"], "render-tests");
+  const created = started(createGame(rules.value, content, ["p1", "p2", "p3"], "render-tests"));
   if (!created.ok) throw new Error(created.error);
   const s: GameState = structuredClone(created.value);
   for (const p of s.players) {

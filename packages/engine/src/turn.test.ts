@@ -6,6 +6,7 @@ import {
   cardsIn,
   current,
   deepFreeze,
+  endTurnDraw,
   game,
   next,
   ofCard,
@@ -52,14 +53,16 @@ describe("turn loop", () => {
     t = apply(t, { type: "bank", player: p, card: rent as string }).state;
     // The third play uses the last one, so the turn passes on its own (ARCHITECTURE §4.1 T8).
     expect(t.currentPlayer).not.toBe(p);
-    expect(t.playsRemaining).toBe(3);
+    expect(t).toMatchObject({ phase: "draw", playsRemaining: 0 });
+    t = apply(t, { type: "draw", player: t.currentPlayer }).state;
+    expect(t).toMatchObject({ phase: "play", playsRemaining: 3 });
   });
 
   it("§3.2 a player draws 5 instead of 2 when their hand is empty", () => {
     const s = game();
     const following = next(s);
     place(s, [...following.hand], s.discard);
-    const { state, events } = apply(s, { type: "endTurn", player: s.currentPlayer });
+    const { state, events } = endTurnDraw(s, s.currentPlayer);
     expect(state.players.find((p) => p.id === following.id)?.hand).toHaveLength(5);
     expect(events).toContainEqual({ type: "cardsDrawn", player: following.id, count: 5 });
   });
@@ -68,7 +71,7 @@ describe("turn loop", () => {
     const s = game();
     place(s, s.deck.slice(0, 10), s.discard);
     place(s, [...s.deck], current(s).bank);
-    const { state, events } = apply(s, { type: "endTurn", player: s.currentPlayer });
+    const { state, events } = endTurnDraw(s, s.currentPlayer);
     expect(events).toContainEqual({ type: "deckReshuffled", cards: 10 });
     expect([state.deck.length, state.discard.length]).toEqual([8, 0]);
   });
@@ -76,7 +79,7 @@ describe("turn loop", () => {
   it("§3.3 with both piles empty, a player draws only what is available", () => {
     const s = game();
     place(s, s.deck.slice(1), current(s).bank);
-    const { state, events } = apply(s, { type: "endTurn", player: s.currentPlayer });
+    const { state, events } = endTurnDraw(s, s.currentPlayer);
     expect(events).toContainEqual({ type: "cardsDrawn", player: state.currentPlayer, count: 1 });
     expect(state.deck).toEqual([]);
   });

@@ -167,7 +167,7 @@ describe("local game server (#35)", () => {
     const mover =
       resumed.type === "state" && resumed.awaiting?.seat === 0 ? (a2 as Client) : (b2 as Client);
     const from = mover.messages.length;
-    mover.send({ type: "intent", move: { type: "endTurn", player: `p${mover.seat + 1}` } });
+    mover.send({ type: "intent", move: { type: "draw", player: `p${mover.seat + 1}` } });
     await mover.next((m) => m.type === "state", from);
   });
 

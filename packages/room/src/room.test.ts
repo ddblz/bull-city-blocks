@@ -179,9 +179,11 @@ describe("Room game", () => {
     room.handle(0, { type: "configure", clock: true });
     room.handle(0, { type: "start" });
     const first = room.awaitingSeat();
-    expect(first?.kind).toBe("play");
+    expect(first?.kind).toBe("draw"); // the clock starts with the draw phase (#222)
     expect(room.clockSeconds()).toBe(90);
-    room.timeout(); // §3.7: an idle player's turn ends
+    room.timeout(); // §3.7: the timeout draws for an idle player
+    expect(room.awaitingSeat()).toEqual({ seat: first?.seat, kind: "play" });
+    room.timeout(); // then the turn ends
     const next = room.awaitingSeat();
     expect(next?.seat === first?.seat ? next?.kind : "passed").toMatch(/discard|passed/);
   });
@@ -193,11 +195,25 @@ describe("Room game", () => {
     room.handle(0, { type: "configure", clock: true });
     room.handle(0, { type: "start" });
     const first = room.awaitingSeat();
+    room.timeout(); // the first player's draw
     room.timeout(); // the first player's turn ends; the other player is now awaited
     const next = room.awaitingSeat();
     expect(next?.seat).not.toBe(first?.seat);
     expect(room.clockSeconds()).toBe(90); // what the client shows
     expect(room.clockTimerSeconds()).toBe(90 + PLAYBACK_ALLOWANCE_SECONDS); // what the transport waits
+  });
+
+  it("a room saved mid-turn before #222 (no draw phase) restores and plays on", () => {
+    const room = newRoom();
+    join(room, "Ana");
+    join(room, "Ben");
+    room.handle(0, { type: "start" });
+    room.timeout(); // draw: now in Play, as an old saved room would be
+    const saved = JSON.parse(JSON.stringify(room.snapshot()));
+    const restored = Room.restore({ ...options, makeId: () => "id-old" }, saved);
+    expect(restored.awaitingSeat()?.kind).toBe("play");
+    restored.timeout();
+    expect(restored.awaitingSeat()?.kind).toBe("draw");
   });
 
   it("historyFor returns exactly the entries since a player's last move; a reconnect gets it automatically", () => {
@@ -207,7 +223,8 @@ describe("Room game", () => {
       room.handle(0, { type: "addBot", bot });
     let out = [...room.handle(0, { type: "start" }), ...room.runBots()];
     expect(room.awaitingSeat()?.seat).toBe(0);
-    // Ana ends her turn (discarding down to the hand limit if she has to).
+    // Ana draws, then ends her turn (discarding down to the hand limit if she has to).
+    room.handle(0, { type: "intent", move: { type: "draw", player: "p1" } });
     out = room.handle(0, { type: "intent", move: { type: "endTurn", player: "p1" } });
     while (room.awaitingSeat()?.seat === 0) out = playFirst(room, 0, out);
     expect(room.historyFor(0)).toEqual([]); // nothing has happened since her last move
@@ -287,6 +304,7 @@ describe("Room steal cards, end to end (#86)", () => {
     const room = newRoom();
     for (const name of ["Ana", "Ben", "Cy"]) join(room, name);
     room.handle(0, { type: "start" });
+    room.timeout(); // the first player's draw, so the staged turn is in Play
     const saved = JSON.parse(JSON.stringify(room.snapshot())) as Saved;
     const g = saved.game as Game;
     for (const p of g.players) {

@@ -34,12 +34,21 @@ export function rules(overrides: Record<string, unknown> = {}): RuleSet {
 export function game(n = 3, r: RuleSet = baseRules(), seed = "turn"): GameState {
   const g = createGame(r, durhamContent(), ids(n), seed);
   if (!g.ok) throw new Error(g.error);
-  return JSON.parse(JSON.stringify(g.value)); // a private copy tests may edit
+  const drawn = applyMove(g.value, { type: "draw", player: g.value.currentPlayer });
+  if (!drawn.ok) throw new Error(drawn.error);
+  return JSON.parse(JSON.stringify(drawn.value.state)); // a private copy tests may edit; the first turn's draw is taken
 }
 export function apply(s: GameState, move: Move) {
   const r = applyMove(s, move);
   if (!r.ok) throw new Error(r.error);
   return r.value;
+}
+/** Ends the turn, then takes the next player's draw (§3.2 step 1), with both moves' events. */
+export function endTurnDraw(s: GameState, player: string) {
+  const ended = apply(s, { type: "endTurn", player });
+  if (ended.state.phase !== "draw") return ended;
+  const drawn = apply(ended.state, { type: "draw", player: ended.state.currentPlayer });
+  return { state: drawn.state, events: [...ended.events, ...drawn.events] };
 }
 export const current = (s: GameState) =>
   s.players.find((p) => p.id === s.currentPlayer) as PlayerState;
